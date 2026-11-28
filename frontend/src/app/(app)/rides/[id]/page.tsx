@@ -20,7 +20,6 @@ import {
   relativeDayLabel,
   rideState,
   seatDetail,
-  seatWords,
 } from "@/lib/ride";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
 import { RequireProfile } from "@/components/RouteGate";
@@ -184,23 +183,6 @@ export default function RideDetailsPage() {
           <span className="text-[14px] text-t2">
             {departs ? relativeDayLabel(dayKey(departs)) : "Time unavailable"}
           </span>
-          {/*
-            The seat count left this line because it was redundant with the
-            Seats row. "Cancelled" and "Departed" stay: they are not counts,
-            and without one here a cancelled ride is identical to a live one
-            apart from a single word further down the page.
-          */}
-          {(state === "cancelled" || state === "past") && (
-            <>
-              <span
-                className="h-3 w-px shrink-0 self-center bg-[var(--line)]"
-                aria-hidden="true"
-              />
-              <span className="text-[13px] font-semibold text-t2">
-                {seatWords(ride)}
-              </span>
-            </>
-          )}
         </p>
       </div>
 
