@@ -7,7 +7,7 @@
     "generate": "buf generate --include-imports ../proto",
     "build": "next build",
     "lint": "oxlint src tests playwright.config.ts",
-    "test": "node --import tsx --test src/lib/ride.test.ts src/lib/returnTo.test.ts",
+    "test": "node --import tsx --test src/lib/ride.test.ts src/lib/returnTo.test.ts src/lib/requestError.test.ts src/lib/phone.test.ts",
     "test:e2e": "playwright test",
     "preview": "next start"
   },
@@ -16,7 +16,6 @@
     "@connectrpc/connect": "^2.1.2",
     "@connectrpc/connect-query": "^2.3.1",
     "@connectrpc/connect-web": "^2.1.2",
-    "@phosphor-icons/react": "^2.1.10",
     "@supabase/supabase-js": "^2.114.0",
     "@tanstack/react-query": "^5.102.8",
     "class-variance-authority": "^0.7.1",

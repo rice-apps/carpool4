@@ -5,40 +5,50 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "./ui/button";
-import { Card, CardContent } from "./ui/card";
-import { Input } from "./ui/input";
 import {
   getUser,
   updateUser,
-} from "../gen/carpool/v1/user-UserService_connectquery";
-import { type User } from "../gen/carpool/v1/user_pb";
-import { useAuth } from "../lib/auth";
-import { requestErrorMessage } from "../lib/requestError";
-import { safeReturnTo } from "../lib/returnTo";
-import { Brand } from "./AppShell";
+} from "@/gen/carpool/v1/user-UserService_connectquery";
+import { type User } from "@/gen/carpool/v1/user_pb";
+import { useAuth } from "@/lib/auth";
+import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
+import { formatPhone, phoneDigits } from "@/lib/phone";
+import { safeReturnTo } from "@/lib/returnTo";
+import { useSignOut } from "@/hooks/useSignOut";
+import { Button } from "./ui/button";
+import { ProfileError } from "./ProfileError";
+import { FormError, FormPanel, ReadOnlyField, TextField } from "./form/Fields";
 
 export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
   const profile = useQuery(getUser, {});
+
   if (profile.isLoading)
     return (
-      <div className="loading-screen" role="status">
+      <p className="px-4 py-12 text-center text-[14px] text-t2" role="status">
         Loading your profile…
-      </div>
+      </p>
     );
-  if (profile.error && ConnectError.from(profile.error).code !== Code.NotFound)
+
+  const code = profile.error && ConnectError.from(profile.error).code;
+  /*
+   * NotFound is the normal onboarding case — an empty form is the right answer.
+   * Unimplemented passes through for the same reason RouteGate lets it through:
+   * the rest of the product stays usable while the profile service is built.
+   * Anything else is a real failure, and it offers a way out rather than a
+   * Try-again that may never succeed.
+   */
+  if (
+    profile.error &&
+    code !== Code.NotFound &&
+    !isUnimplemented(profile.error)
+  )
     return (
-      <div className="gate-error" role="alert">
-        <h1>
-          {requestErrorMessage(
-            profile.error,
-            "Getting your profile",
-            "We couldn’t load your profile",
-          )}
-        </h1>
-        <Button onClick={() => void profile.refetch()}>Try again</Button>
-      </div>
+      <ProfileError
+        error={profile.error}
+        onRetry={() => void profile.refetch()}
+      />
     );
+
   return <ProfileFields onboarding={onboarding} initial={profile.data?.user} />;
 }
 
@@ -51,11 +61,12 @@ function ProfileFields({
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { session, signOut } = useAuth();
+  const { session } = useAuth();
+  const signOut = useSignOut();
   const update = useMutation(updateUser);
   const [firstName, setFirstName] = useState(initial?.firstName || "");
   const [lastName, setLastName] = useState(initial?.lastName || "");
-  const [phone, setPhone] = useState(initial?.phone || "");
+  const [phone, setPhone] = useState(formatPhone(initial?.phone || ""));
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -71,7 +82,7 @@ function ProfileFields({
       await update.mutateAsync({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phone: phone.trim(),
+        phone: phoneDigits(phone),
       });
       await queryClient.invalidateQueries();
       if (onboarding) {
@@ -85,9 +96,7 @@ function ProfileFields({
         requestErrorMessage(
           cause,
           "Saving your profile",
-          cause instanceof Error
-            ? cause.message
-            : "Couldn’t save your profile. Try again.",
+          "Couldn’t save your profile.",
         ),
       );
     }
@@ -96,118 +105,84 @@ function ProfileFields({
   async function leave() {
     try {
       await signOut();
-      queryClient.clear();
-      router.replace("/login");
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Couldn’t sign out. Try again.",
-      );
+    } catch {
+      setError("Couldn’t sign out. Try again.");
     }
   }
 
   return (
-    <div className={`profile-wrap ${onboarding ? "profile-onboarding" : ""}`}>
-      {onboarding && (
-        <div className="onboarding-brand">
-          <Brand />
-        </div>
-      )}
-      <div className="form-intro">
+    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
+      <div className="px-4 pt-4 sm:px-0">
         <h1>{onboarding ? "Complete your profile" : "Your profile"}</h1>
-        <p>
+        <p className="mt-0.5 text-[14px] text-t2">
           {onboarding
             ? "Add your name to post or join a ride."
             : "Manage your name and contact details."}
         </p>
       </div>
-      <Card className="shadow-none">
-        <CardContent>
-          <form className="space-y-6" onSubmit={(event) => void save(event)}>
-            <div className="form-grid two-columns">
-              <label className="field">
-                <span>First name</span>
-                <Input
-                  value={firstName}
-                  onChange={(event) => setFirstName(event.target.value)}
-                  required
-                  maxLength={100}
-                  autoComplete="given-name"
-                  placeholder="Your first name"
-                />
-              </label>
-              <label className="field">
-                <span>Last name</span>
-                <Input
-                  value={lastName}
-                  onChange={(event) => setLastName(event.target.value)}
-                  required
-                  maxLength={100}
-                  autoComplete="family-name"
-                  placeholder="Your last name"
-                />
-              </label>
-            </div>
-            <label className="field">
-              <span>Rice email</span>
-              <Input
-                value={session?.user.email || ""}
-                readOnly
-                className="bg-muted"
-                aria-describedby="email-help"
-              />
-              <small id="email-help">
-                Your email comes from your Rice Google account.
-              </small>
-            </label>
-            <label className="field">
-              <span>Phone number</span>
-              <Input
-                type="tel"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value)}
-                maxLength={32}
-                autoComplete="tel"
-                placeholder="(713) 555-0123"
-                aria-describedby="phone-help"
-              />
-              <small id="phone-help">
-                Required to post a ride. Only people who share a ride with you
-                can see it.
-              </small>
-            </label>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-            {saved && (
-              <p className="form-success" role="status">
-                Profile saved.
-              </p>
-            )}
-            <div className="form-actions">
-              <Button type="submit" disabled={update.isPending}>
-                {update.isPending
-                  ? "Saving…"
-                  : onboarding
-                    ? "Finish profile"
-                    : "Save changes"}
-              </Button>
-              {!onboarding && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => void leave()}
-                >
-                  Sign out
-                </Button>
-              )}
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+
+      <form className="mt-4" onSubmit={(event) => void save(event)}>
+        <FormPanel>
+          <TextField
+            label="First name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+            required
+            maxLength={100}
+            autoComplete="given-name"
+            placeholder="Your first name"
+          />
+          <TextField
+            label="Last name"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+            required
+            maxLength={100}
+            autoComplete="family-name"
+            placeholder="Your last name"
+          />
+          <ReadOnlyField
+            label="Rice email"
+            help="Your email comes from your Rice Google account."
+            value={session?.user.email || ""}
+          />
+          <TextField
+            label="Phone number"
+            help="Required to post a ride. Only people on your ride can see it."
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            maxLength={32}
+            autoComplete="tel"
+            placeholder="(713) 555-0123"
+          />
+        </FormPanel>
+
+        {error && <FormError>{error}</FormError>}
+        {saved && (
+          <p
+            className="px-4 pt-2 text-[14px] font-medium text-primary"
+            role="status"
+          >
+            Profile saved.
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+          <Button type="submit" disabled={update.isPending}>
+            {update.isPending
+              ? "Saving…"
+              : onboarding
+                ? "Finish profile"
+                : "Save changes"}
+          </Button>
+          {/* Also on onboarding: a signed-in user who does not want to fill
+              this in had no way off the page at all. */}
+          <Button type="button" variant="quiet" onClick={() => void leave()}>
+            Sign out
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

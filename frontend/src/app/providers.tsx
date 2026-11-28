@@ -3,9 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TransportProvider } from "@connectrpc/connect-query";
-import { AuthProvider, useAuth } from "../lib/auth";
-import { isUnimplemented } from "../lib/requestError";
-import { transport } from "../lib/transport";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { isPermanent } from "@/lib/requestError";
+import { transport } from "@/lib/transport";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -31,7 +31,7 @@ function DataProviders({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 20_000,
-            retry: (failures, error) => failures < 1 && !isUnimplemented(error),
+            retry: (failures, error) => failures < 1 && !isPermanent(error),
           },
         },
       }),

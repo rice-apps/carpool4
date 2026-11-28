@@ -1,4 +1,4 @@
-# Carpool frontend
+# Rice Carpool frontend
 
 Next.js App Router frontend for the RiceApps student carpool project. It supports public ride and location browsing once the assigned backend reads are implemented. Posting, joining, ride history, and profile pages require sign-in and onboarding.
 

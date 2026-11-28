@@ -1,167 +1,200 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
 import {
   listLocations,
   listRides,
-} from "../../gen/carpool/v1/ride-RideService_connectquery";
-import { RideCard } from "../../components/RideCard";
-import { Button } from "../../components/ui/button";
+} from "@/gen/carpool/v1/ride-RideService_connectquery";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
-import { NativeSelect } from "../../components/ui/native-select";
-import { requestErrorMessage } from "../../lib/requestError";
-import { useAuth } from "../../lib/auth";
-import { returnToKey, safeReturnTo } from "../../lib/returnTo";
+  DayGroup,
+  PostFooter,
+  RideRowSkeleton,
+} from "@/components/ride/RideList";
+import { RouteControl } from "@/components/ride/RouteControl";
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
+import { requestErrorMessage } from "@/lib/requestError";
+import { useAuth } from "@/lib/auth";
+import { returnToKey } from "@/lib/returnTo";
+import { usePendingReturn } from "@/hooks/usePendingReturn";
+import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
   const router = useRouter();
   const { session, loading } = useAuth();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [date, setDate] = useState("");
   const locations = useQuery(listLocations, {});
+
+  const bounds = dayBounds(date);
   const rides = useQuery(listRides, {
     departureLocationId: from || undefined,
     arrivalLocationId: to || undefined,
+    departureAfter: bounds ? timestampFromDate(bounds.start) : undefined,
+    departureBefore: bounds ? timestampFromDate(bounds.end) : undefined,
   });
 
+  /*
+   * Sign-in always returns to "/" because Supabase is given the origin as its
+   * redirect, so this route is the hand-off point for a deep-link sign-in.
+   * Read the pending destination before first paint: rendering the board and
+   * then navigating away is what made every such sign-in flash the ride list.
+   */
+  const pendingReturn = usePendingReturn();
+
   useEffect(() => {
-    if (loading || !session) return;
-    const destination = safeReturnTo(sessionStorage.getItem(returnToKey));
-    sessionStorage.removeItem(returnToKey);
-    if (destination !== "/") router.replace(destination);
-  }, [loading, session, router]);
+    if (loading || !pendingReturn) return;
+    try {
+      // Consume it either way; a key that outlived its sign-in is stale.
+      sessionStorage.removeItem(returnToKey);
+    } catch {
+      /* Private mode: nothing to clear. */
+    }
+    if (session) router.replace(pendingReturn);
+  }, [loading, session, router, pendingReturn]);
+
+  /*
+   * Hold the screen only while a hand-off is still possible — during the auth
+   * bootstrap, or for a signed-in visitor, and only until the look for a
+   * destination comes back empty. A signed-out browser gets the board at once,
+   * which is the common case and the one that must never stall.
+   */
+  const returning = (loading || Boolean(session)) && pendingReturn !== null;
+
+  const days = useMemo(
+    () => groupRidesByDay(rides.data?.rides ?? []),
+    [rides.data],
+  );
+
+  const named = (id: string) =>
+    locations.data?.locations.find((location) => location.id === id)?.title;
+
+  if (returning) return <LoadingScreen />;
 
   return (
-    <div className="page-container interior-page">
-      <div className="page-heading">
-        <div>
-          <h1>Find a ride</h1>
-          <p>Browse upcoming trips.</p>
-        </div>
-        <Button asChild>
-          <Link href="/rides/new">Post a ride</Link>
-        </Button>
-      </div>
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle>
-            <h2>Filter rides</h2>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form
-            className="space-y-4"
-            onSubmit={(event) => event.preventDefault()}
+    <div className="mx-auto w-full max-w-measure sm:px-4">
+      <h1 className="sr-only">Find a ride</h1>
+
+      <RouteControl
+        locations={locations.data?.locations ?? []}
+        from={from}
+        to={to}
+        date={date}
+        disabled={locations.isLoading}
+        onFrom={setFrom}
+        onTo={setTo}
+        onDate={setDate}
+        onSwap={() => {
+          setFrom(to);
+          setTo(from);
+        }}
+      />
+
+      {locations.error && (
+        <p className="px-4 py-2 text-[13px] text-destructive" role="alert">
+          {requestErrorMessage(
+            locations.error,
+            "Getting locations",
+            "Couldn’t load locations.",
+          )}{" "}
+          <button
+            onClick={() => void locations.refetch()}
+            className="underline"
           >
-            <div className="form-grid two-columns">
-              <label className="field">
-                <span>Leaving from</span>
-                <NativeSelect
-                  value={from}
-                  onChange={(event) => setFrom(event.target.value)}
-                  disabled={locations.isLoading}
-                >
-                  <option value="">Anywhere</option>
-                  {locations.data?.locations.map((location) => (
-                    <option value={location.id} key={location.id}>
-                      {location.title}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-              <label className="field">
-                <span>Going to</span>
-                <NativeSelect
-                  value={to}
-                  onChange={(event) => setTo(event.target.value)}
-                  disabled={locations.isLoading}
-                >
-                  <option value="">Anywhere</option>
-                  {locations.data?.locations.map((location) => (
-                    <option value={location.id} key={location.id}>
-                      {location.title}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              type="button"
-              onClick={() => {
-                setFrom(to);
-                setTo(from);
-              }}
-            >
-              Swap departure and arrival
+            Try again
+          </button>
+        </p>
+      )}
+
+      {rides.isLoading ? (
+        <section aria-busy="true">
+          <p className="tt-day" role="status">
+            <b>Loading rides…</b>
+          </p>
+          <div className="tt-group">
+            <RideRowSkeleton />
+            <RideRowSkeleton />
+            <RideRowSkeleton />
+          </div>
+        </section>
+      ) : rides.error ? (
+        <section role="alert" className="px-4 pt-8 text-center">
+          <h2>The board didn’t load</h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-[14px] text-t2">
+            {requestErrorMessage(
+              rides.error,
+              "Getting rides",
+              "Couldn’t load rides.",
+            )}
+          </p>
+          <Button onClick={() => void rides.refetch()} className="mt-4">
+            Try again
+          </Button>
+        </section>
+      ) : days.length ? (
+        <>
+          {/* Every location is in Houston, and so is every time on this board.
+              "Houston time" over "Central Time" because it is what a student
+              would say, and it stays right across daylight saving. */}
+          {/* t2, not t3: Ink 3 clears 4.5:1 on a white card but only reaches
+              4.3:1 on the warm page ground this line sits on. */}
+          <p className="px-4 pb-1 text-[12px] text-t2">
+            All times are Houston time
+          </p>
+          {days.map((day) => (
+            <DayGroup
+              key={day.key}
+              day={day}
+              /* Only a lone filtered end drops back. With both set there is
+                 nothing left to contrast against, and the row reads disabled. */
+              dimFrom={Boolean(from) && !to}
+              dimTo={Boolean(to) && !from}
+            />
+          ))}
+          <PostFooter />
+        </>
+      ) : (
+        /* The most-seen screen on the site. An exact-day filter is the quickest
+           way to land here, so it always offers a way back out. */
+        <section className="px-6 pt-10 text-center">
+          <h2>
+            {from || to
+              ? "No rides on this route yet"
+              : date
+                ? `No rides on ${formatDayLabel(date)}`
+                : "No rides posted yet"}
+          </h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-[14px] leading-relaxed text-t2">
+            Nobody has posted a ride
+            {from && to
+              ? ` from ${named(from)} to ${named(to)}`
+              : from
+                ? ` out of ${named(from)}`
+                : to
+                  ? ` to ${named(to)}`
+                  : ""}
+            {date ? ` on ${formatDayLabel(date)}` : ""}. Post yours and anyone
+            searching will find you.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Button asChild>
+              <Link href="/rides/new" aria-label="Post a ride on this route">
+                Post a ride
+              </Link>
             </Button>
-          </form>
-          {locations.error && (
-            <p className="inline-error" role="alert">
-              {requestErrorMessage(
-                locations.error,
-                "Getting locations",
-                "Couldn’t load locations.",
-              )}{" "}
-              <button onClick={() => void locations.refetch()}>
-                Try again
-              </button>
-            </p>
-          )}
-        </CardContent>
-      </Card>
-      <section className="mt-6" aria-labelledby="available-rides">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="available-rides">Available rides</h2>
-          {rides.data && (
-            <span className="text-sm text-muted-foreground">
-              {rides.data.rides.length}{" "}
-              {rides.data.rides.length === 1 ? "ride" : "rides"}
-            </span>
-          )}
-        </div>
-        {rides.isLoading ? (
-          <div className="list-message" role="status">
-            Loading rides…
+            {date && (
+              <Button variant="outline" onClick={() => setDate("")}>
+                Show all dates
+              </Button>
+            )}
           </div>
-        ) : rides.error ? (
-          <div className="list-message" role="alert">
-            <p>
-              {requestErrorMessage(
-                rides.error,
-                "Getting rides",
-                "Couldn’t load rides.",
-              )}
-            </p>
-            <Button variant="outline" onClick={() => void rides.refetch()}>
-              Try again
-            </Button>
-          </div>
-        ) : rides.data?.rides.length ? (
-          <div className="ride-list">
-            {rides.data.rides.map((ride) => (
-              <RideCard key={ride.id} ride={ride} />
-            ))}
-          </div>
-        ) : (
-          <div className="empty-state">
-            <h2>No rides found</h2>
-            <p>Try another route, or post your trip.</p>
-            <Button variant="outline" asChild>
-              <Link href="/rides/new">Post a ride</Link>
-            </Button>
-          </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

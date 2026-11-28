@@ -3,32 +3,35 @@
 import { useEffect, type ReactNode } from "react";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { useQuery } from "@connectrpc/connect-query";
-import { usePathname, useRouter } from "next/navigation";
-import { getUser } from "../gen/carpool/v1/user-UserService_connectquery";
-import { useAuth } from "../lib/auth";
-import { isUnimplemented } from "../lib/requestError";
-import { safeReturnTo } from "../lib/returnTo";
-import { Button } from "./ui/button";
+import { useRouter } from "next/navigation";
+import { getUser } from "@/gen/carpool/v1/user-UserService_connectquery";
+import { useAuth } from "@/lib/auth";
+import { isUnimplemented } from "@/lib/requestError";
+import { safeReturnTo } from "@/lib/returnTo";
+import { LoadingScreen } from "./LoadingScreen";
+import { ProfileError } from "./ProfileError";
 
-export function LoadingScreen() {
-  return (
-    <div className="loading-screen" role="status">
-      Loading…
-    </div>
-  );
+/**
+ * Where to come back to after signing in. Read from the live URL because
+ * usePathname drops the query string and the hash, which a filtered or
+ * deep-linked page needs. Reading `window` also avoids `useSearchParams`,
+ * which would force a Suspense boundary on all four layouts that mount this.
+ */
+function currentDestination(): string {
+  if (typeof window === "undefined") return "/";
+  const { pathname, search, hash } = window.location;
+  return safeReturnTo(`${pathname}${search}${hash}`);
 }
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !session) {
-      const next = encodeURIComponent(safeReturnTo(pathname));
-      router.replace(`/login?next=${next}`);
+      router.replace(`/login?next=${encodeURIComponent(currentDestination())}`);
     }
-  }, [loading, session, router, pathname]);
+  }, [loading, session, router]);
 
   if (loading || !session) return <LoadingScreen />;
   return children;
@@ -36,29 +39,25 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
 function ProfileGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const { data, error, isLoading, refetch } = useQuery(getUser, {});
   const missing = error && ConnectError.from(error).code === Code.NotFound;
-  const needsProfile = missing || (data && !data.user?.firstName);
+  /* Matches what the form actually requires, so nobody is asked twice. */
+  const incomplete = data && !(data.user?.firstName && data.user?.lastName);
+  const needsProfile = missing || incomplete;
 
   useEffect(() => {
     if (needsProfile) {
-      const next = encodeURIComponent(safeReturnTo(pathname));
-      router.replace(`/onboarding?next=${next}`);
+      router.replace(
+        `/onboarding?next=${encodeURIComponent(currentDestination())}`,
+      );
     }
-  }, [needsProfile, router, pathname]);
+  }, [needsProfile, router]);
 
   if (isLoading || needsProfile) return <LoadingScreen />;
   // Other operations can still be used while profile lookup is being built.
   if (error && isUnimplemented(error)) return children;
   if (error)
-    return (
-      <div className="gate-error" role="alert">
-        <h1>We couldn’t load your profile</h1>
-        <p>{error.message}</p>
-        <Button onClick={() => void refetch()}>Try again</Button>
-      </div>
-    );
+    return <ProfileError error={error} onRetry={() => void refetch()} />;
   return children;
 }
 

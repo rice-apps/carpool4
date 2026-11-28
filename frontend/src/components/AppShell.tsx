@@ -2,31 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "../lib/auth";
+import type { ComponentType, ReactNode, SVGProps } from "react";
+import { useAuth } from "@/lib/auth";
+import { PersonIcon, PlusIcon, SearchIcon, TripsIcon } from "./icons";
+import { Wordmark } from "./Logo";
 import { Button } from "./ui/button";
 
-const navigation = [
-  { href: "/", label: "Find a ride" },
-  { href: "/my-rides", label: "My rides" },
-  { href: "/rides/new", label: "Post a ride" },
-  { href: "/profile", label: "Profile" },
+type Item = {
+  href: string;
+  label: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+};
+
+const navigation: Item[] = [
+  { href: "/", label: "Find a ride", icon: SearchIcon },
+  { href: "/rides/new", label: "Post a ride", icon: PlusIcon },
+  { href: "/my-rides", label: "My rides", icon: TripsIcon },
+  { href: "/profile", label: "Profile", icon: PersonIcon },
 ];
 
 export function Brand() {
   return (
-    <Link
-      href="/"
-      className="text-lg font-semibold tracking-tight"
-      aria-label="Carpool home"
-    >
-      Carpool
+    <Link href="/" aria-label="Rice Carpool home">
+      <Wordmark />
     </Link>
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+/*
+ * Sign-in and onboarding carry the bar but not the navigation. Every
+ * destination in it is gated, so from either page a link would bounce the
+ * visitor straight back to the page they are already on, and a "Sign in"
+ * button on the sign-in page is circular. The wordmark still gets them out.
+ */
+const UNNAVIGABLE = new Set(["/login", "/onboarding"]);
+
+export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { session } = useAuth();
+  const isCurrent = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const bare = UNNAVIGABLE.has(pathname);
 
   return (
     <>
@@ -36,34 +52,94 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="border-b bg-card">
-        <div className="page-container flex flex-wrap items-center justify-between gap-3 py-4">
+
+      {/*
+        One compact bar at every width. No large title: the board is the page.
+        Fixed height rather than padded, because the contents are not a fixed
+        height — a Sign in button stands 31.5px against a bare wordmark's 26px,
+        and the bar must not change height between routes.
+      */}
+      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[52px] w-full max-w-measure items-center gap-2 px-4">
           <Brand />
-          <nav className="flex flex-wrap gap-1" aria-label="Main navigation">
-            {navigation.map(({ href, label }) => (
-              <Button
-                key={href}
-                variant={pathname === href ? "secondary" : "ghost"}
-                size="sm"
-                asChild
-              >
+
+          {!bare && (
+            <nav
+              className="ml-auto hidden items-center gap-4 sm:flex"
+              aria-label="Main"
+            >
+              {navigation.map(({ href, label }) => (
                 <Link
+                  key={href}
                   href={href}
-                  aria-current={pathname === href ? "page" : undefined}
+                  aria-current={isCurrent(href) ? "page" : undefined}
+                  className={`text-[14px] font-semibold ${
+                    isCurrent(href) ? "text-primary" : "text-t2 hover:text-t1"
+                  }`}
                 >
                   {label}
                 </Link>
-              </Button>
-            ))}
-            {!session && (
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/login">Sign in</Link>
-              </Button>
-            )}
-          </nav>
+              ))}
+              {!session && (
+                <Button asChild size="sm">
+                  <Link href="/login">Sign in</Link>
+                </Button>
+              )}
+            </nav>
+          )}
+
+          {/* Phones had no way in at all: the bottom bar offers gated tabs and
+              the header offered only the post action. */}
+          {bare ? null : session ? (
+            <Link
+              href="/rides/new"
+              aria-label="Post a ride"
+              className="-mr-1.5 ml-auto flex size-10 items-center justify-center rounded-lg text-primary transition-[background-color] active:bg-fill sm:hidden"
+            >
+              <PlusIcon className="size-[22px]" />
+            </Link>
+          ) : (
+            <Button asChild size="sm" className="ml-auto sm:hidden">
+              <Link href="/login">Sign in</Link>
+            </Button>
+          )}
         </div>
       </header>
-      <main id="main-content">{children}</main>
+
+      <main
+        id="main-content"
+        className={
+          bare
+            ? "pb-10"
+            : "pb-[max(4.75rem,env(safe-area-inset-bottom))] sm:pb-10"
+        }
+      >
+        {children}
+      </main>
+
+      {!bare && (
+        <nav
+          aria-label="Main"
+          className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden"
+        >
+          {navigation.map(({ href, label, icon: Icon }) => {
+            const current = isCurrent(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={`flex flex-col items-center gap-1 px-1 pb-2.5 pt-2 text-[11px] font-semibold ${
+                  current ? "text-primary" : "text-t3"
+                }`}
+              >
+                <Icon className="size-[21px]" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </>
   );
 }

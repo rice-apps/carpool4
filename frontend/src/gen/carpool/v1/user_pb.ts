@@ -2,16 +2,28 @@
 // @generated from file carpool/v1/user.proto (package carpool.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type {
+  GenFile,
+  GenMessage,
+  GenService,
+} from "@bufbuild/protobuf/codegenv2";
+import {
+  fileDesc,
+  messageDesc,
+  serviceDesc,
+} from "@bufbuild/protobuf/codegenv2";
 import { file_buf_validate_validate } from "../../buf/validate/validate_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file carpool/v1/user.proto.
  */
-export const file_carpool_v1_user: GenFile = /*@__PURE__*/
-  fileDesc("ChVjYXJwb29sL3YxL3VzZXIucHJvdG8SCmNhcnBvb2wudjEiVwoEVXNlchIKCgJpZBgBIAEoCRISCgpmaXJzdF9uYW1lGAIgASgJEhEKCWxhc3RfbmFtZRgDIAEoCRINCgVwaG9uZRgEIAEoCRINCgVlbWFpbBgFIAEoCSI8Cg5HZXRVc2VyUmVxdWVzdBIeCgd1c2VyX2lkGAEgASgJQgi6SAVyA7ABAUgAiAEBQgoKCF91c2VyX2lkIjEKD0dldFVzZXJSZXNwb25zZRIeCgR1c2VyGAEgASgLMhAuY2FycG9vbC52MS5Vc2VyIoMBChFVcGRhdGVVc2VyUmVxdWVzdBIlCgpmaXJzdF9uYW1lGAEgASgJQhG6SA5yDBABGGQyBi4qXFMuKhIkCglsYXN0X25hbWUYAiABKAlCEbpIDnIMEAEYZDIGLipcUy4qEiEKBXBob25lGAMgASgJQhK6SA9yDRggMgleJHwuKlxTLioiNAoSVXBkYXRlVXNlclJlc3BvbnNlEh4KBHVzZXIYASABKAsyEC5jYXJwb29sLnYxLlVzZXIyngEKC1VzZXJTZXJ2aWNlEkIKB0dldFVzZXISGi5jYXJwb29sLnYxLkdldFVzZXJSZXF1ZXN0GhsuY2FycG9vbC52MS5HZXRVc2VyUmVzcG9uc2USSwoKVXBkYXRlVXNlchIdLmNhcnBvb2wudjEuVXBkYXRlVXNlclJlcXVlc3QaHi5jYXJwb29sLnYxLlVwZGF0ZVVzZXJSZXNwb25zZUJJWkdnaXRodWIuY29tL3JpY2UtYXBwcy9jYXJwb29sNC9iYWNrZW5kL2ludGVybmFsL2dlbi9jYXJwb29sL3YxO2NhcnBvb2x2MWIGcHJvdG8z", [file_buf_validate_validate]);
+export const file_carpool_v1_user: GenFile =
+  /*@__PURE__*/
+  fileDesc(
+    "ChVjYXJwb29sL3YxL3VzZXIucHJvdG8SCmNhcnBvb2wudjEiVwoEVXNlchIKCgJpZBgBIAEoCRISCgpmaXJzdF9uYW1lGAIgASgJEhEKCWxhc3RfbmFtZRgDIAEoCRINCgVwaG9uZRgEIAEoCRINCgVlbWFpbBgFIAEoCSI8Cg5HZXRVc2VyUmVxdWVzdBIeCgd1c2VyX2lkGAEgASgJQgi6SAVyA7ABAUgAiAEBQgoKCF91c2VyX2lkIjEKD0dldFVzZXJSZXNwb25zZRIeCgR1c2VyGAEgASgLMhAuY2FycG9vbC52MS5Vc2VyIoMBChFVcGRhdGVVc2VyUmVxdWVzdBIlCgpmaXJzdF9uYW1lGAEgASgJQhG6SA5yDBABGGQyBi4qXFMuKhIkCglsYXN0X25hbWUYAiABKAlCEbpIDnIMEAEYZDIGLipcUy4qEiEKBXBob25lGAMgASgJQhK6SA9yDRggMgleJHwuKlxTLioiNAoSVXBkYXRlVXNlclJlc3BvbnNlEh4KBHVzZXIYASABKAsyEC5jYXJwb29sLnYxLlVzZXIyngEKC1VzZXJTZXJ2aWNlEkIKB0dldFVzZXISGi5jYXJwb29sLnYxLkdldFVzZXJSZXF1ZXN0GhsuY2FycG9vbC52MS5HZXRVc2VyUmVzcG9uc2USSwoKVXBkYXRlVXNlchIdLmNhcnBvb2wudjEuVXBkYXRlVXNlclJlcXVlc3QaHi5jYXJwb29sLnYxLlVwZGF0ZVVzZXJSZXNwb25zZUJJWkdnaXRodWIuY29tL3JpY2UtYXBwcy9jYXJwb29sNC9iYWNrZW5kL2ludGVybmFsL2dlbi9jYXJwb29sL3YxO2NhcnBvb2x2MWIGcHJvdG8z",
+    [file_buf_validate_validate],
+  );
 
 /**
  * User is a profile projected for the viewer. Contact fields may be blank
@@ -50,7 +62,8 @@ export type User = Message<"carpool.v1.User"> & {
  * Describes the message carpool.v1.User.
  * Use `create(UserSchema)` to create a new message.
  */
-export const UserSchema: GenMessage<User> = /*@__PURE__*/
+export const UserSchema: GenMessage<User> =
+  /*@__PURE__*/
   messageDesc(file_carpool_v1_user, 0);
 
 /**
@@ -69,7 +82,8 @@ export type GetUserRequest = Message<"carpool.v1.GetUserRequest"> & {
  * Describes the message carpool.v1.GetUserRequest.
  * Use `create(GetUserRequestSchema)` to create a new message.
  */
-export const GetUserRequestSchema: GenMessage<GetUserRequest> = /*@__PURE__*/
+export const GetUserRequestSchema: GenMessage<GetUserRequest> =
+  /*@__PURE__*/
   messageDesc(file_carpool_v1_user, 1);
 
 /**
@@ -88,7 +102,8 @@ export type GetUserResponse = Message<"carpool.v1.GetUserResponse"> & {
  * Describes the message carpool.v1.GetUserResponse.
  * Use `create(GetUserResponseSchema)` to create a new message.
  */
-export const GetUserResponseSchema: GenMessage<GetUserResponse> = /*@__PURE__*/
+export const GetUserResponseSchema: GenMessage<GetUserResponse> =
+  /*@__PURE__*/
   messageDesc(file_carpool_v1_user, 2);
 
 /**
@@ -120,7 +135,8 @@ export type UpdateUserRequest = Message<"carpool.v1.UpdateUserRequest"> & {
  * Describes the message carpool.v1.UpdateUserRequest.
  * Use `create(UpdateUserRequestSchema)` to create a new message.
  */
-export const UpdateUserRequestSchema: GenMessage<UpdateUserRequest> = /*@__PURE__*/
+export const UpdateUserRequestSchema: GenMessage<UpdateUserRequest> =
+  /*@__PURE__*/
   messageDesc(file_carpool_v1_user, 3);
 
 /**
@@ -139,7 +155,8 @@ export type UpdateUserResponse = Message<"carpool.v1.UpdateUserResponse"> & {
  * Describes the message carpool.v1.UpdateUserResponse.
  * Use `create(UpdateUserResponseSchema)` to create a new message.
  */
-export const UpdateUserResponseSchema: GenMessage<UpdateUserResponse> = /*@__PURE__*/
+export const UpdateUserResponseSchema: GenMessage<UpdateUserResponse> =
+  /*@__PURE__*/
   messageDesc(file_carpool_v1_user, 4);
 
 /**
@@ -157,7 +174,7 @@ export const UserService: GenService<{
     methodKind: "unary";
     input: typeof GetUserRequestSchema;
     output: typeof GetUserResponseSchema;
-  },
+  };
   /**
    * UpdateUser creates or changes the caller's profile from verified identity.
    *
@@ -167,7 +184,5 @@ export const UserService: GenService<{
     methodKind: "unary";
     input: typeof UpdateUserRequestSchema;
     output: typeof UpdateUserResponseSchema;
-  },
-}> = /*@__PURE__*/
-  serviceDesc(file_carpool_v1_user, 0);
-
+  };
+}> = /*@__PURE__*/ serviceDesc(file_carpool_v1_user, 0);

@@ -227,7 +227,7 @@ test("signing out removes cached people and notes", async ({ page }) => {
   await mockServices(page, { value: true });
   await signInAsFixture(page);
 
-  await expect(page.getByText("Alice is driving")).toBeVisible();
+  await expect(page.getByText("Private pickup instructions")).toBeVisible();
   await page.getByRole("link", { name: "View ride from Rice to IAH" }).click();
   await expect(page.getByText("Private pickup instructions")).toBeVisible();
   await expect(
@@ -240,7 +240,10 @@ test("signing out removes cached people and notes", async ({ page }) => {
   await page
     .getByRole("link", { name: "Browse rides without signing in" })
     .click();
-  await expect(page.getByText("Rice student is driving")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+  await expect(page.getByText("Private pickup instructions")).toHaveCount(0);
   await page.getByRole("link", { name: "View ride from Rice to IAH" }).click();
   await expect(page.getByText("Private pickup instructions")).toHaveCount(0);
   await expect(
@@ -270,6 +273,12 @@ test("missing profile completes onboarding before returning to the ride", async 
   expect(calls.joinCalls()).toBe(0);
 });
 
+/** Picks a location from the pointer-device filter listbox. */
+async function chooseLocation(page: Page, field: "From" | "To", name: string) {
+  await page.getByRole("combobox", { name: field, exact: true }).click();
+  await page.getByRole("option", { name, exact: true }).click();
+}
+
 test("guests filter rides, recover from an empty result, and sign in to join", async ({
   page,
 }) => {
@@ -284,11 +293,17 @@ test("guests filter rides, recover from an empty result, and sign in to join", a
     fullPage: true,
   });
 
-  await page.getByLabel("Leaving from").selectOption(airport.id);
+  // At this width with a mouse the filter is our own listbox, not a <select>,
+  // so it is driven the way a visitor drives it.
+  await chooseLocation(page, "From", airport.title);
   await expect(
-    page.getByRole("heading", { name: "No rides found" }),
+    page.getByRole("heading", { name: "No rides on this route yet" }),
   ).toBeVisible();
-  await page.getByLabel("Going to").selectOption(rice.id);
+  await page.screenshot({
+    path: test.info().outputPath("browse-empty-desktop.png"),
+    fullPage: true,
+  });
+  await chooseLocation(page, "To", rice.title);
   await page
     .getByRole("button", { name: "Swap departure and arrival" })
     .click();

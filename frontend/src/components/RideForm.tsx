@@ -6,20 +6,29 @@ import { useRouter } from "next/navigation";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { Button } from "./ui/button";
-import { Card, CardContent } from "./ui/card";
-import { Input } from "./ui/input";
-import { NativeSelect } from "./ui/native-select";
-import { Textarea } from "./ui/textarea";
 import {
   createRide,
   listLocations,
   updateRide,
-} from "../gen/carpool/v1/ride-RideService_connectquery";
-import { getUser } from "../gen/carpool/v1/user-UserService_connectquery";
-import type { Ride } from "../gen/carpool/v1/ride_pb";
-import { departureTime, localDateTime } from "../lib/ride";
-import { requestErrorMessage } from "../lib/requestError";
+} from "@/gen/carpool/v1/ride-RideService_connectquery";
+import {
+  getUser,
+  updateUser,
+} from "@/gen/carpool/v1/user-UserService_connectquery";
+import type { Ride } from "@/gen/carpool/v1/ride_pb";
+import { departureTime, localDateTime } from "@/lib/ride";
+import { phoneDigits } from "@/lib/phone";
+import { requestErrorMessage } from "@/lib/requestError";
+import { BackLink } from "./BackLink";
+import { Button } from "./ui/button";
+import {
+  DateTimeField,
+  FormError,
+  FormPanel,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from "./form/Fields";
 
 export function RideForm({ ride }: { ride?: Ride }) {
   const router = useRouter();
@@ -28,6 +37,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
   const profile = useQuery(getUser, {});
   const create = useMutation(createRide);
   const update = useMutation(updateRide);
+  const saveProfile = useMutation(updateUser);
   const submitting = useRef(false);
   const [from, setFrom] = useState(ride?.departureLocation?.id || "");
   const [to, setTo] = useState(ride?.arrivalLocation?.id || "");
@@ -36,9 +46,22 @@ export function RideForm({ ride }: { ride?: Ride }) {
   );
   const [capacity, setCapacity] = useState(ride?.capacity || 4);
   const [notes, setNotes] = useState(ride?.notes || "");
+  const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
   const minCapacity = ride?.riders.length || 1;
-  const isPending = create.isPending || update.isPending;
+  const isPending =
+    create.isPending || update.isPending || saveProfile.isPending;
+
+  const user = profile.data?.user;
+  /* Riders need a way to reach you, so the field appears here rather than
+     sending anyone out to /profile and back. */
+  const needsPhone = !ride && Boolean(user) && !user?.phone;
+
+  const options =
+    locations.data?.locations.map((location) => ({
+      value: location.id,
+      label: location.title,
+    })) ?? [];
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,9 +85,19 @@ export function RideForm({ ride }: { ride?: Ride }) {
       );
     if (notes.length > 500)
       return setError("Keep notes to 500 characters or fewer.");
+    if (needsPhone && !phone.trim())
+      return setError("Add a phone number so riders can reach you.");
 
     submitting.current = true;
     try {
+      if (needsPhone && user) {
+        // Names come along because the server requires them; only phone changes.
+        await saveProfile.mutateAsync({
+          firstName: user.firstName,
+          lastName: user.lastName,
+          phone: phoneDigits(phone),
+        });
+      }
       const input = {
         departureLocationId: from,
         arrivalLocationId: to,
@@ -83,156 +116,117 @@ export function RideForm({ ride }: { ride?: Ride }) {
         requestErrorMessage(
           cause,
           ride ? "Updating rides" : "Posting rides",
-          cause instanceof Error
-            ? cause.message
-            : "Couldn’t save the ride. Try again.",
+          ride ? "Couldn’t save your changes." : "Couldn’t post the ride.",
         ),
       );
       submitting.current = false;
     }
   }
 
+  const back = ride ? `/rides/${ride.id}` : "/";
+
   return (
-    <div className="page-container form-page">
-      <Link href={ride ? `/rides/${ride.id}` : "/"} className="back-link">
-        {ride ? "Back to ride" : "Back to rides"}
-      </Link>
-      <div className="form-intro">
-        <h1>{ride ? "Edit your ride" : "Post a ride"}</h1>
-        <p>Add your route, departure time, and available space.</p>
-      </div>
-      {!ride && profile.data?.user && !profile.data.user.phone && (
-        <p className="mb-5 rounded-md border bg-muted p-4">
-          Add a phone number to your{" "}
-          <Link className="text-link" href="/profile">
-            profile
-          </Link>{" "}
-          before posting. Riders need a way to reach you.
+    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
+      <div className="px-4 pt-3 sm:px-0">
+        <BackLink href={back}>{ride ? "Back to ride" : "Find a ride"}</BackLink>
+        <h1 className="mt-3">{ride ? "Edit your ride" : "Post a ride"}</h1>
+        <p className="mt-0.5 text-[14px] text-t2">
+          Add your route, departure time, and available space.
         </p>
-      )}
-      <Card className="shadow-none">
-        <CardContent>
-          <form className="space-y-6" onSubmit={(event) => void save(event)}>
-            <div className="form-grid two-columns">
-              <label className="field">
-                <span>Leaving from</span>
-                <NativeSelect
-                  required
-                  value={from}
-                  onChange={(event) => setFrom(event.target.value)}
-                >
-                  <option value="">Select a location</option>
-                  {locations.data?.locations.map((location) => (
-                    <option value={location.id} key={location.id}>
-                      {location.title}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-              <label className="field">
-                <span>Going to</span>
-                <NativeSelect
-                  required
-                  value={to}
-                  onChange={(event) => setTo(event.target.value)}
-                >
-                  <option value="">Select a location</option>
-                  {locations.data?.locations.map((location) => (
-                    <option value={location.id} key={location.id}>
-                      {location.title}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </label>
-            </div>
-            {locations.error && (
-              <p className="form-error" role="alert">
-                {requestErrorMessage(
-                  locations.error,
-                  "Getting locations",
-                  "Couldn’t load locations.",
-                )}{" "}
-                <button type="button" onClick={() => void locations.refetch()}>
-                  Try again
-                </button>
-              </p>
+      </div>
+
+      <form className="mt-4" onSubmit={(event) => void save(event)}>
+        <FormPanel>
+          <SelectField
+            label="Leaving from"
+            value={from}
+            options={options}
+            placeholder="Select a location"
+            required
+            disabled={locations.isLoading}
+            onChange={setFrom}
+          />
+          <SelectField
+            label="Going to"
+            value={to}
+            options={options}
+            placeholder="Select a location"
+            required
+            disabled={locations.isLoading}
+            onChange={setTo}
+          />
+          <DateTimeField
+            label="Departure date and time"
+            value={when}
+            min={localDateTime(new Date())}
+            onChange={setWhen}
+          />
+          <TextField
+            label="Total seats, including you"
+            help={
+              ride
+                ? `${ride.riders.length} people are already on this ride.`
+                : "For example, 4 means you and 3 riders."
+            }
+            type="number"
+            min={minCapacity}
+            step={1}
+            required
+            value={capacity}
+            onChange={(event) => setCapacity(Number(event.target.value))}
+          />
+          <TextAreaField
+            label="Notes for riders (optional)"
+            help={`${notes.length}/500 characters`}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            maxLength={500}
+            rows={3}
+            placeholder="Where to meet, luggage space, or anything else helpful"
+          />
+          {needsPhone && (
+            <TextField
+              label="Phone number"
+              help="Only people on your ride can see this."
+              type="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              maxLength={32}
+              autoComplete="tel"
+              placeholder="(713) 555-0123"
+            />
+          )}
+        </FormPanel>
+
+        {locations.error && (
+          <FormError onRetry={() => void locations.refetch()}>
+            {requestErrorMessage(
+              locations.error,
+              "Getting locations",
+              "Couldn’t load locations.",
             )}
-            {!ride && profile.error && (
-              <p className="form-error" role="alert">
-                {requestErrorMessage(
-                  profile.error,
-                  "Getting your profile",
-                  "Couldn’t load your profile.",
-                )}{" "}
-                <button type="button" onClick={() => void profile.refetch()}>
-                  Try again
-                </button>
-              </p>
+          </FormError>
+        )}
+        {!ride && profile.error && (
+          <FormError onRetry={() => void profile.refetch()}>
+            {requestErrorMessage(
+              profile.error,
+              "Getting your profile",
+              "Couldn’t load your profile.",
             )}
-            <div className="form-grid two-columns">
-              <label className="field">
-                <span>Departure date and time</span>
-                <Input
-                  type="datetime-local"
-                  required
-                  value={when}
-                  min={localDateTime(new Date())}
-                  onChange={(event) => setWhen(event.target.value)}
-                />
-              </label>
-              <label className="field">
-                <span>Total seats, including you</span>
-                <Input
-                  type="number"
-                  min={minCapacity}
-                  step={1}
-                  required
-                  value={capacity}
-                  onChange={(event) => setCapacity(Number(event.target.value))}
-                  aria-describedby="capacity-help"
-                />
-                <small id="capacity-help">
-                  {ride
-                    ? `${ride.riders.length} people are already on this ride.`
-                    : "For example, 4 means you and 3 riders."}
-                </small>
-              </label>
-            </div>
-            <label className="field">
-              <span>Notes for riders (optional)</span>
-              <Textarea
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                maxLength={500}
-                rows={4}
-                placeholder="Where to meet, luggage space, or anything else helpful"
-                aria-describedby="notes-help"
-              />
-              <small id="notes-help">{notes.length}/500 characters</small>
-            </label>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
-            <div className="form-actions">
-              <Button
-                type="submit"
-                disabled={
-                  isPending ||
-                  locations.isLoading ||
-                  (!ride && !profile.data?.user?.phone)
-                }
-              >
-                {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href={ride ? `/rides/${ride.id}` : "/"}>Cancel</Link>
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+          </FormError>
+        )}
+        {error && <FormError>{error}</FormError>}
+
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+          <Button type="submit" disabled={isPending || locations.isLoading}>
+            {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
+          </Button>
+          <Button asChild variant="quiet">
+            <Link href={back}>Cancel</Link>
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }
