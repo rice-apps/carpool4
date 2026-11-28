@@ -66,24 +66,6 @@ export function departureTime(ride: Ride): Date | null {
   return ride.departureTime ? timestampDate(ride.departureTime) : null;
 }
 
-export function formatDeparture(
-  ride: Ride,
-  options?: Intl.DateTimeFormatOptions,
-): string {
-  const date = departureTime(ride);
-  if (!date) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: DISPLAY_ZONE,
-    ...(options ?? {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }),
-  }).format(date);
-}
-
 export function availableSeats(ride: Ride): number {
   return Math.max(0, ride.capacity - ride.occupiedSeats);
 }
@@ -119,9 +101,6 @@ export function seatDetail(ride: Ride): string {
   if (open === 0) return `All ${total} taken`;
   return `${open} of ${total} open`;
 }
-
-/** The flexibility window students name for themselves most often. */
-export const NEAR_MISS_MINUTES = 30;
 
 /** A Houston calendar day as YYYY-MM-DD, with the rides leaving on it. */
 export type RideDay = { key: string; rides: Ride[] };
@@ -183,25 +162,6 @@ export function groupRidesByDay(
   }
   ordered.sort((a, b) => direction * a.key.localeCompare(b.key));
   return ordered;
-}
-
-/**
- * Smallest gap in whole minutes between any two joinable rides in the list, or
- * null when fewer than two can still be joined. Cancelled, past and full rides
- * cannot absorb anyone, so they are not near misses.
- */
-export function closestGapMinutes(rides: readonly Ride[]): number | null {
-  const times = rides
-    .filter((ride) => rideState(ride) === "open")
-    .map((ride) => departureTime(ride)?.getTime())
-    .filter((time): time is number => typeof time === "number")
-    .sort((a, b) => a - b);
-  if (times.length < 2) return null;
-  let smallest = Infinity;
-  for (let i = 1; i < times.length; i += 1) {
-    smallest = Math.min(smallest, times[i] - times[i - 1]);
-  }
-  return Math.round(smallest / 60000);
 }
 
 /** "Sat, Dec 5" for a day key, read as a calendar date rather than an instant. */

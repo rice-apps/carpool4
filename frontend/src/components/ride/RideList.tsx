@@ -72,18 +72,16 @@ export function DayGroup({
   dimFrom,
   dimTo,
   captionFor,
-  now,
 }: {
   day: RideDay;
   dimFrom?: boolean;
   dimTo?: boolean;
   captionFor?: (ride: Ride) => string | undefined;
-  now?: Date;
 }) {
   return (
     <section>
       <h2 className="tt-day">
-        <b>{relativeDayLabel(day.key, now)}</b>
+        <b>{relativeDayLabel(day.key)}</b>
       </h2>
       <div className="tt-group">
         {day.rides.map((ride) => (

@@ -1,5 +1,3 @@
-"use client";
-
 import { RequireAuth } from "@/components/RouteGate";
 import { ProfileForm } from "@/components/ProfileForm";
 

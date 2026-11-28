@@ -12,7 +12,7 @@ import {
 import { type User } from "@/gen/carpool/v1/user_pb";
 import { useAuth } from "@/lib/auth";
 import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
-import { formatPhone, phoneDigits } from "@/lib/phone";
+import { formatPhone } from "@/lib/phone";
 import { safeReturnTo } from "@/lib/returnTo";
 import { useSignOut } from "@/hooks/useSignOut";
 import { Button } from "./ui/button";
@@ -82,7 +82,7 @@ function ProfileFields({
       await update.mutateAsync({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phone: phoneDigits(phone),
+        phone: phone.trim(),
       });
       await queryClient.invalidateQueries();
       if (onboarding) {

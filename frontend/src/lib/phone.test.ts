@@ -1,26 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatPhone, phoneDigits, telHref } from "./phone";
+import { formatPhone, telHref } from "./phone";
 
-test("a stored ten-digit number is grouped for reading", () => {
+test("a North American number is grouped for reading", () => {
   assert.equal(formatPhone("7135550123"), "(713) 555-0123");
+  assert.equal(formatPhone("713-555-0123"), "(713) 555-0123");
+  assert.equal(formatPhone("+1 (713) 555-0123"), "(713) 555-0123");
+  assert.equal(formatPhone("1 713 555 0123"), "(713) 555-0123");
 });
 
-test("an already-grouped number survives a round trip", () => {
-  assert.equal(formatPhone("(713) 555-0123"), "(713) 555-0123");
-  assert.equal(phoneDigits("(713) 555-0123"), "7135550123");
+test("a number from anywhere else is shown exactly as written", () => {
+  for (const typed of ["+44 20 7946 0958", "07700 900461", "+81 3-1234-5678"]) {
+    assert.equal(formatPhone(typed), typed, `${typed} was rewritten`);
+  }
 });
 
-test("a leading country code is dropped from the display but kept for dialling", () => {
-  assert.equal(formatPhone("17135550123"), "(713) 555-0123");
-  assert.equal(telHref("17135550123"), "tel:+17135550123");
+test("an extension or a note survives", () => {
+  assert.equal(formatPhone("713-555-0123 ext 4"), "713-555-0123 ext 4");
+  assert.equal(formatPhone("text only"), "text only");
 });
 
-test("anything not a North American number is left alone", () => {
-  assert.equal(formatPhone("+44 20 7946 0958"), "+44 20 7946 0958");
-  assert.equal(formatPhone("ask me"), "ask me");
-});
-
-test("a ten-digit number dials with its country code", () => {
+test("a North American number dials with its country code", () => {
   assert.equal(telHref("7135550123"), "tel:+17135550123");
+  assert.equal(telHref("+1 (713) 555-0123"), "tel:+17135550123");
+});
+
+test("an international number keeps its plus, so it does not dial as domestic", () => {
+  assert.equal(telHref("+44 20 7946 0958"), "tel:+442079460958");
+  assert.equal(telHref("+81 3-1234-5678"), "tel:+81312345678");
+});
+
+test("a value a dialler cannot take is not linked at all", () => {
+  // Stripping the separators here would dial 7135550123 *4*, a wrong number.
+  assert.equal(telHref("713-555-0123 ext 4"), null);
+  assert.equal(telHref("text only"), null);
 });

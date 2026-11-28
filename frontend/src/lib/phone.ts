@@ -1,29 +1,34 @@
 /**
- * Numbers are stored as bare digits and grouped for display. Reading one off a
- * screen to dial it is the moment this product exists for.
+ * Display helpers only. Numbers are stored exactly as the person typed them —
+ * the API accepts any non-blank string up to 32 characters, and normalising
+ * here would destroy a leading `+` or an extension that the owner needs.
+ *
+ * Formatting is deliberately North-American-only rather than a full E.164
+ * library: everyone on this board is travelling to one of two Houston
+ * airports. Anything that is not plainly a NANP number is shown as written.
  */
 
-/** Digits only, which is what the API stores. */
-export function phoneDigits(value: string): string {
-  return value.replace(/\D/g, "");
+/** `+1 (713) 555-0123`, `713-555-0123`, `7135550123` — but nothing with an extension or another country code. */
+const NANP = /^\+?1?[\s().-]*(\d{3})[\s().-]*(\d{3})[\s().-]*(\d{4})$/;
+
+/** Grouped for reading when it is clearly a NANP number, else left as typed. */
+export function formatPhone(value: string): string {
+  const match = value.trim().match(NANP);
+  return match ? `(${match[1]}) ${match[2]}-${match[3]}` : value.trim();
 }
+
+/** Digits and separators, with an optional leading `+`: nothing a dialler would choke on. */
+const DIALABLE = /^\+?[\d\s().-]+$/;
 
 /**
- * Grouped for reading. Anything that isn't a recognisable North American
- * number is returned untouched rather than forced into a shape it isn't.
+ * A dialable href, or null when the value is not a number a dialler can take —
+ * `713-555-0123 ext 4` has no unambiguous URI, and a tel: link that drops the
+ * extension dials the wrong person. Callers render those as plain text.
  */
-export function formatPhone(value: string): string {
-  const digits = phoneDigits(value);
-  const local =
-    digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
-  if (local.length !== 10) return value.trim();
-  return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6)}`;
-}
-
-/** A dialable href, so a number on a phone is one tap rather than a copy. */
-export function telHref(value: string): string {
-  const digits = phoneDigits(value);
-  if (digits.length === 10) return `tel:+1${digits}`;
-  if (digits.length === 11 && digits.startsWith("1")) return `tel:+${digits}`;
-  return `tel:${digits}`;
+export function telHref(value: string): string | null {
+  const trimmed = value.trim();
+  const match = trimmed.match(NANP);
+  if (match) return `tel:+1${match[1]}${match[2]}${match[3]}`;
+  if (!DIALABLE.test(trimmed)) return null;
+  return `tel:${trimmed.replace(/[\s().-]/g, "")}`;
 }

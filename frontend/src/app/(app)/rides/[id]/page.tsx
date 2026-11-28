@@ -59,6 +59,29 @@ function Pair({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+/**
+ * A number, linked when a dialler can take it. An extension or a note has no
+ * unambiguous tel: URI, and a link that drops it rings the wrong person.
+ */
+function Phone({ value }: { value: string }) {
+  const dial = telHref(value);
+  const shown = formatPhone(value);
+  if (!dial) {
+    return (
+      <span className="py-0.5 text-[14px] font-semibold text-t1">{shown}</span>
+    );
+  }
+  return (
+    <a
+      href={dial}
+      className="py-0.5 text-[14px] font-semibold text-primary"
+      data-numeric
+    >
+      {shown}
+    </a>
+  );
+}
+
 function Section({
   title,
   children,
@@ -243,15 +266,7 @@ export default function RideDetailsPage() {
                 </div>
                 {(rider.phone || rider.email) && (
                   <div className="mt-1 flex flex-col items-start">
-                    {rider.phone && (
-                      <a
-                        href={telHref(rider.phone)}
-                        className="py-0.5 text-[14px] font-semibold text-primary"
-                        data-numeric
-                      >
-                        {formatPhone(rider.phone)}
-                      </a>
-                    )}
+                    {rider.phone && <Phone value={rider.phone} />}
                     {rider.email && (
                       <a
                         href={`mailto:${rider.email}`}

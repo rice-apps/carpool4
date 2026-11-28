@@ -5,7 +5,6 @@ import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { RideSchema, RideStatus } from "@/gen/carpool/v1/ride_pb";
 import {
   availableSeats,
-  closestGapMinutes,
   dayBounds,
   dayKey,
   formatDayLabel,
@@ -166,28 +165,6 @@ test("rides without a departure time are left out of the grouping", () => {
     groupRidesByDay([create(RideSchema, { id: "undated" })]),
     [],
   );
-});
-
-test("closest gap finds the tightest pair in minutes", () => {
-  const gap = closestGapMinutes([
-    rideAt("2099-03-01T14:00"),
-    rideAt("2099-03-01T14:35"),
-    rideAt("2099-03-01T18:00"),
-  ]);
-  assert.equal(gap, 35);
-});
-
-test("a ride nobody can join is not a near miss", () => {
-  const gap = closestGapMinutes([
-    rideAt("2099-03-01T14:00"),
-    rideAt("2099-03-01T14:20", { capacity: 2, occupied: 2 }),
-    rideAt("2099-03-01T14:25", { cancelled: true }),
-  ]);
-  assert.equal(gap, null);
-});
-
-test("a single joinable ride has no gap", () => {
-  assert.equal(closestGapMinutes([rideAt("2099-03-01T14:00")]), null);
 });
 
 test("relative day labels are decided in Houston", () => {

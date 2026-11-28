@@ -17,7 +17,6 @@ import {
 } from "@/gen/carpool/v1/user-UserService_connectquery";
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
 import { departureTime, localDateTime } from "@/lib/ride";
-import { phoneDigits } from "@/lib/phone";
 import { requestErrorMessage } from "@/lib/requestError";
 import { BackLink } from "./BackLink";
 import { Button } from "./ui/button";
@@ -95,7 +94,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
         await saveProfile.mutateAsync({
           firstName: user.firstName,
           lastName: user.lastName,
-          phone: phoneDigits(phone),
+          phone: phone.trim(),
         });
       }
       const input = {
