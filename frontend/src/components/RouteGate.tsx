@@ -23,14 +23,18 @@ function currentDestination(): string {
 }
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, justSignedOut } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
     if (!loading && !session) {
-      router.replace(`/login?next=${encodeURIComponent(currentDestination())}`);
+      router.replace(
+        justSignedOut
+          ? "/"
+          : `/login?next=${encodeURIComponent(currentDestination())}`,
+      );
     }
-  }, [loading, session, router]);
+  }, [loading, session, justSignedOut, router]);
 
   if (loading || !session) return <LoadingScreen />;
   return children;

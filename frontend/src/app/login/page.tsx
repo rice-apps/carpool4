@@ -2,13 +2,13 @@
 
 import { Suspense, useEffect, useState } from "react";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
 import { returnToKey, safeReturnTo } from "@/lib/returnTo";
 import { supabase } from "@/lib/supabase";
 
+import { BackLink } from "@/components/BackLink";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 
@@ -70,7 +70,8 @@ function SignIn() {
 
   return (
     <div className="mx-auto w-full max-w-measure px-4 py-10">
-      <h1>Sign in</h1>
+      <BackLink href="/">Find a ride</BackLink>
+      <h1 className="mt-5">Sign in</h1>
       <p className="mt-1 text-pretty text-[15px] leading-snug text-t2">
         {reasonFor(next)}
       </p>
@@ -89,16 +90,6 @@ function SignIn() {
           {error}
         </p>
       )}
-
-      <p className="mt-3 text-[13px] text-t2">
-        A Rice-managed Google account is required.
-      </p>
-      <Link
-        href="/"
-        className="mt-6 inline-block text-[14px] font-semibold text-primary underline"
-      >
-        Browse rides without signing in
-      </Link>
     </div>
   );
 }

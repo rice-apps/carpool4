@@ -21,10 +21,8 @@ test("signing out removes cached people and notes", async ({ page }) => {
 
   await page.getByRole("link", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
-  await page
-    .getByRole("link", { name: "Browse rides without signing in" })
-    .click();
+
+  await expect(page).toHaveURL("/");
   await expect(
     page.getByRole("link", { name: "View ride from Rice to IAH" }),
   ).toBeVisible();
@@ -35,6 +33,33 @@ test("signing out removes cached people and notes", async ({ page }) => {
     page.getByRole("heading", { name: /People on this ride/ }),
   ).toHaveCount(0);
   await expect(page.getByText("Alice Driver")).toHaveCount(0);
+});
+
+test("a gated page visited after signing out still offers sign-in", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await signInAsFixture(page);
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL("/");
+
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await expect(page).toHaveURL("/login?next=%2Fprofile");
+});
+
+test("a gated page reached without a session asks you to sign in, and remembers where", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await page.goto("/profile");
+
+  await expect(page).toHaveURL("/login?next=%2Fprofile");
+  await expect(
+    page.getByRole("button", { name: "Continue with Rice Google" }),
+  ).toBeVisible();
+
+  await expect(page.getByRole("link", { name: "Find a ride" })).toBeVisible();
 });
 
 test("missing profile completes onboarding before returning to the ride", async ({

@@ -39,12 +39,15 @@ export function Brand() {
 
 const UNNAVIGABLE = new Set(["/login", "/onboarding"]);
 
+const TABLESS = new Set(["/onboarding"]);
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { session } = useAuth();
   const isCurrent = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const bare = UNNAVIGABLE.has(pathname);
+  const tabless = TABLESS.has(pathname);
 
   return (
     <>
@@ -114,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         className={
-          bare
+          tabless
             ? "pb-10"
             : "pb-[max(4.75rem,env(safe-area-inset-bottom))] sm:pb-10"
         }
@@ -122,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      {!bare && (
+      {!tabless && (
         <nav
           aria-label="Main"
           className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-card pb-[env(safe-area-inset-bottom)] sm:hidden"
