@@ -110,7 +110,7 @@ func TestJoinRideEnforcesItsPreconditions(t *testing.T) {
 	t.Run("departed before the lookback", func(t *testing.T) {
 		t.Parallel()
 		rejects(t, ErrRideDeparted, func(f *rideFixture) {
-			f.editRide(func(r *LoadedRide) { r.DepartureTime = time.Now().Add(-rideDiscoveryLookback - time.Minute) })
+			f.editRide(func(r *LoadedRide) { r.DepartureTime = time.Now().Add(-rideChangeWindow - time.Minute) })
 		}, join)
 	})
 }
@@ -118,10 +118,41 @@ func TestJoinRideEnforcesItsPreconditions(t *testing.T) {
 func TestJoinRideAllowsARideWithinTheLookback(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
-	f.editRide(func(r *LoadedRide) { r.DepartureTime = time.Now().Add(-rideDiscoveryLookback / 2) })
+	f.editRide(func(r *LoadedRide) { r.DepartureTime = time.Now().Add(-rideChangeWindow / 2) })
 
 	if _, err := NewService(f.fake).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
 		t.Errorf("JoinRide() within the lookback error = %v, want success", err)
+	}
+}
+
+func TestLeaveRideEnforcesItsPreconditions(t *testing.T) {
+	t.Parallel()
+	leave := func(s *Service, f rideFixture) error {
+		_, err := s.LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
+		return err
+	}
+
+	t.Run("departed before the lookback", func(t *testing.T) {
+		t.Parallel()
+		rejects(t, ErrRideDeparted, func(f *rideFixture) {
+			f.seatPassenger()
+			f.editRide(func(r *LoadedRide) {
+				r.DepartureTime = time.Now().Add(-rideChangeWindow - time.Minute)
+			})
+		}, leave)
+	})
+}
+
+func TestLeaveRideAllowsARideWithinTheLookback(t *testing.T) {
+	t.Parallel()
+	f := newRideFixture(t)
+	f.seatPassenger()
+	f.editRide(func(r *LoadedRide) {
+		r.DepartureTime = time.Now().Add(-rideChangeWindow / 2)
+	})
+
+	if _, err := NewService(f.fake).LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
+		t.Errorf("LeaveRide() within the lookback error = %v, want success", err)
 	}
 }
 

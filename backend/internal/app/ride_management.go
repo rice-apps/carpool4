@@ -11,6 +11,16 @@ import (
 	"github.com/google/uuid"
 )
 
+// rideChangeWindow is how long after departure a ride can still be joined,
+// left, edited or cancelled.
+const rideChangeWindow = time.Hour
+
+// acceptsChanges reports whether a ride leaving at departure is still open to
+// changes.
+func acceptsChanges(departure time.Time) bool {
+	return !departure.Before(time.Now().Add(-rideChangeWindow))
+}
+
 // CreateRide creates a ride owned by currentUser and returns it with contacts the
 // caller may see.
 //
@@ -133,6 +143,10 @@ func (s *Service) UpdateRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, ErrRideCancelled
 	}
 
+	if !acceptsChanges(ride.DepartureTime) {
+		return Ride{}, ErrRideDeparted
+	}
+
 	if err := validateRideWrite(input); err != nil {
 		return Ride{}, err
 	}
@@ -191,6 +205,11 @@ func (s *Service) CancelRide(ctx context.Context, currentUser CurrentUser, id uu
 	if ride.Owner.ID != currentUser.ID {
 		return Ride{}, ErrPermissionDenied
 	}
+
+	if !acceptsChanges(ride.DepartureTime) {
+		return Ride{}, ErrRideDeparted
+	}
+
 	err = ridesRepo.CancelRide(ctx, id)
 	if err != nil {
 		return Ride{}, err

@@ -146,6 +146,56 @@ func TestRideWritesRequireTheOwner(t *testing.T) {
 	})
 }
 
+func TestRideWritesRejectDepartedRides(t *testing.T) {
+	t.Parallel()
+	departed := func(f *rideFixture) {
+		f.editRide(func(r *LoadedRide) {
+			r.DepartureTime = time.Now().Add(-rideChangeWindow - time.Minute)
+		})
+	}
+
+	t.Run("update", func(t *testing.T) {
+		t.Parallel()
+		rejects(t, ErrRideDeparted, departed, func(s *Service, f rideFixture) error {
+			_, err := s.UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input)
+			return err
+		})
+	})
+	t.Run("cancel", func(t *testing.T) {
+		t.Parallel()
+		rejects(t, ErrRideDeparted, departed, func(s *Service, f rideFixture) error {
+			_, err := s.CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
+			return err
+		})
+	})
+}
+
+func TestRideWritesAllowARideWithinTheLookback(t *testing.T) {
+	t.Parallel()
+	justLeft := func() rideFixture {
+		f := newRideFixture(t)
+		f.editRide(func(r *LoadedRide) {
+			r.DepartureTime = time.Now().Add(-rideChangeWindow / 2)
+		})
+		return f
+	}
+
+	t.Run("update", func(t *testing.T) {
+		t.Parallel()
+		f := justLeft()
+		if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
+			t.Errorf("UpdateRide() within the lookback error = %v, want success", err)
+		}
+	})
+	t.Run("cancel", func(t *testing.T) {
+		t.Parallel()
+		f := justLeft()
+		if _, err := NewService(f.fake).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID); err != nil {
+			t.Errorf("CancelRide() within the lookback error = %v, want success", err)
+		}
+	})
+}
+
 func TestRideWriteValidationRejectsInvalidInput(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {

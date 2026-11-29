@@ -3,7 +3,6 @@ package app
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/google/uuid"
 )
@@ -46,7 +45,7 @@ func (s *Service) JoinRide(ctx context.Context, currentUser CurrentUser, rideID 
 	}
 
 	// prevent users from joining a historic ride (e.g. through shared links)
-	if ride.DepartureTime.Before(time.Now().Add(-rideDiscoveryLookback)) {
+	if !acceptsChanges(ride.DepartureTime) {
 		return Ride{}, ErrRideDeparted
 	}
 
@@ -117,6 +116,11 @@ func (s *Service) LeaveRide(ctx context.Context, currentUser CurrentUser, rideID
 	if err != nil {
 		return Ride{}, err
 	}
+
+	if !acceptsChanges(ride.DepartureTime) {
+		return Ride{}, ErrRideDeparted
+	}
+
 	if ride.Owner.ID == currentUser.ID {
 		return Ride{}, ErrOwnerCannotChangeMembership
 	}
