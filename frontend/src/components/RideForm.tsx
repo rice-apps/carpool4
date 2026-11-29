@@ -19,6 +19,7 @@ import type { Ride } from "@/gen/carpool/v1/ride_pb";
 import { departureTime, localDateTime } from "@/lib/ride";
 import { requestErrorMessage } from "@/lib/requestError";
 import { BackLink } from "./BackLink";
+import { PageShell } from "./PageShell";
 import { Button } from "./ui/button";
 import {
   DateTimeField,
@@ -83,7 +84,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
         `Capacity must be at least ${minCapacity}, including everyone already on this ride.`,
       );
     if (notes.length > 500)
-      return setError("Keep notes to 500 characters or fewer.");
+      return setError("Notes must be 500 characters or fewer.");
     if (needsPhone && !phone.trim())
       return setError("Add a phone number so riders can reach you.");
 
@@ -125,7 +126,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
   const back = ride ? `/rides/${ride.id}` : "/";
 
   return (
-    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
+    <PageShell>
       <div className="px-4 pt-3 sm:px-0">
         <BackLink href={back}>{ride ? "Back to ride" : "Find a ride"}</BackLink>
         <h1 className="mt-3">{ride ? "Edit your ride" : "Post a ride"}</h1>
@@ -165,7 +166,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
             help={
               ride
                 ? `${ride.riders.length} people are already on this ride.`
-                : "For example, 4 means you and 3 riders."
+                : "For example, 4 means you and 3 other students."
             }
             type="number"
             min={minCapacity}
@@ -181,7 +182,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
             onChange={(event) => setNotes(event.target.value)}
             maxLength={500}
             rows={3}
-            placeholder="Where to meet, luggage space, or anything else helpful"
+            placeholder="Where to meet, airport terminal, luggage space, or anything else"
           />
           {needsPhone && (
             <TextField
@@ -226,6 +227,6 @@ export function RideForm({ ride }: { ride?: Ride }) {
           </Button>
         </div>
       </form>
-    </div>
+    </PageShell>
   );
 }

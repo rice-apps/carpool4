@@ -10,6 +10,8 @@ import { DayGroup, RideRowSkeleton } from "@/components/ride/RideList";
 import { groupRidesByDay, rideState } from "@/lib/ride";
 import { requestErrorMessage } from "@/lib/requestError";
 import { useAuth } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
+import { PageHeading, PageShell } from "@/components/PageShell";
 import { Button } from "@/components/ui/button";
 
 const HISTORY = ["past", "cancelled"];
@@ -43,21 +45,20 @@ export default function MyRidesPage() {
   const captionFor = (ride: Ride) =>
     ride.owner?.id === session?.user.id
       ? "You’re organizing"
-      : `${ride.owner?.firstName || "A Rice student"} is organizing`;
+      : `${ride.owner?.firstName} is organizing`;
 
   return (
-    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
-      <div className="flex items-end justify-between gap-3 px-4 pt-4 sm:px-0">
-        <div>
-          <h1>My rides</h1>
-          <p className="mt-0.5 text-[14px] text-t2">
-            Rides you have posted or joined.
-          </p>
-        </div>
-        <Button asChild size="sm" className="hidden sm:inline-flex">
-          <Link href="/rides/new">Post a ride</Link>
-        </Button>
-      </div>
+    <PageShell>
+      <PageHeading
+        title="My rides"
+        action={
+          <Button asChild size="sm" className="hidden sm:inline-flex">
+            <Link href="/rides/new">Post a ride</Link>
+          </Button>
+        }
+      >
+        Rides you have posted or joined.
+      </PageHeading>
 
       <Tabs value={view} onValueChange={setView}>
         <TabsList className="mx-4 mt-3 sm:mx-0" aria-label="Ride history">
@@ -76,40 +77,39 @@ export default function MyRidesPage() {
               </div>
             </section>
           ) : error ? (
-            <section className="px-6 pt-10 text-center" role="alert">
-              <h2>Your rides didn’t load</h2>
-              <p className="mx-auto mt-1.5 max-w-sm text-[14px] text-t2">
-                {requestErrorMessage(
-                  error,
-                  "Getting your rides",
-                  "Couldn’t load your rides.",
-                )}
-              </p>
-              <Button onClick={() => void refetch()} className="mt-4">
-                Try again
-              </Button>
-            </section>
+            <Notice
+              alert
+              title="Your rides didn’t load"
+              action={<Button onClick={() => void refetch()}>Try again</Button>}
+            >
+              {requestErrorMessage(
+                error,
+                "Getting your rides",
+                "Check your connection and try again.",
+              )}
+            </Notice>
           ) : days.length ? (
             days.map((day) => (
               <DayGroup key={day.key} day={day} captionFor={captionFor} />
             ))
           ) : (
-            <section className="px-6 pt-10 text-center">
-              <h2>{history ? "No past rides yet" : "No upcoming rides"}</h2>
-              <p className="mx-auto mt-1.5 max-w-sm text-[14px] leading-relaxed text-t2">
-                {history
-                  ? "Your past and cancelled rides will appear here."
-                  : "Find a ride going your way, or post your own."}
-              </p>
-              {!history && (
-                <Button asChild className="mt-4">
-                  <Link href="/">Find a ride</Link>
-                </Button>
-              )}
-            </section>
+            <Notice
+              title={history ? "No past rides yet" : "No upcoming rides"}
+              action={
+                history ? undefined : (
+                  <Button asChild>
+                    <Link href="/">Find a ride</Link>
+                  </Button>
+                )
+              }
+            >
+              {history
+                ? "Your past and cancelled rides will appear here."
+                : "Find a ride, or post your own."}
+            </Notice>
           )}
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }

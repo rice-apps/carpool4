@@ -16,6 +16,7 @@ import {
 } from "@/components/ride/RideList";
 import { RouteControl } from "@/components/ride/RouteControl";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { Notice } from "@/components/Notice";
 import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
 import { requestErrorMessage } from "@/lib/requestError";
 import { useAuth } from "@/lib/auth";
@@ -123,19 +124,19 @@ export default function HomePage() {
           </div>
         </section>
       ) : rides.error ? (
-        <section role="alert" className="px-4 pt-8 text-center">
-          <h2>The board didn’t load</h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-[14px] text-t2">
-            {requestErrorMessage(
-              rides.error,
-              "Getting rides",
-              "Couldn’t load rides.",
-            )}
-          </p>
-          <Button onClick={() => void rides.refetch()} className="mt-4">
-            Try again
-          </Button>
-        </section>
+        <Notice
+          alert
+          title="The board didn’t load"
+          action={
+            <Button onClick={() => void rides.refetch()}>Try again</Button>
+          }
+        >
+          {requestErrorMessage(
+            rides.error,
+            "Getting rides",
+            "Check your connection and try again.",
+          )}
+        </Notice>
       ) : days.length ? (
         <>
           {/* Every location is in Houston, and so is every time on this board.
@@ -144,7 +145,7 @@ export default function HomePage() {
           {/* t2, not t3: Ink 3 clears 4.5:1 on a white card but only reaches
               4.3:1 on the warm page ground this line sits on. */}
           <p className="px-4 pb-1 text-[12px] text-t2">
-            All times are Houston time
+            All times are in local Houston time.
           </p>
           {days.map((day) => (
             <DayGroup
@@ -161,39 +162,40 @@ export default function HomePage() {
       ) : (
         /* The most-seen screen on the site. An exact-day filter is the quickest
            way to land here, so it always offers a way back out. */
-        <section className="px-6 pt-10 text-center">
-          <h2>
-            {from || to
+        <Notice
+          title={
+            from || to
               ? "No rides on this route yet"
               : date
                 ? `No rides on ${formatDayLabel(date)}`
-                : "No rides posted yet"}
-          </h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-[14px] leading-relaxed text-t2">
-            Nobody has posted a ride
-            {from && to
-              ? ` from ${named(from)} to ${named(to)}`
-              : from
-                ? ` out of ${named(from)}`
-                : to
-                  ? ` to ${named(to)}`
-                  : ""}
-            {date ? ` on ${formatDayLabel(date)}` : ""}. Post yours and anyone
-            searching will find you.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <Button asChild>
-              <Link href="/rides/new" aria-label="Post a ride on this route">
-                Post a ride
-              </Link>
-            </Button>
-            {date && (
-              <Button variant="outline" onClick={() => setDate("")}>
-                Show all dates
+                : "No rides posted yet"
+          }
+          action={
+            <>
+              <Button asChild>
+                <Link href="/rides/new" aria-label="Post a ride on this route">
+                  Post a ride
+                </Link>
               </Button>
-            )}
-          </div>
-        </section>
+              {date && (
+                <Button variant="outline" onClick={() => setDate("")}>
+                  Show all dates
+                </Button>
+              )}
+            </>
+          }
+        >
+          Nobody has posted a ride
+          {from && to
+            ? ` from ${named(from)} to ${named(to)}`
+            : from
+              ? ` leaving from ${named(from)}`
+              : to
+                ? ` to ${named(to)}`
+                : ""}
+          {date ? ` on ${formatDayLabel(date)}` : ""}. Post yours, and other
+          students will be able to join your ride!
+        </Notice>
       )}
     </div>
   );

@@ -73,7 +73,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={isCurrent(href) ? "page" : undefined}
-                  className={`text-[14px] font-semibold ${
+                  /* -my-1/py-1 lifts the hit area to 29px without changing
+                     the bar's layout: the text alone is 21px, under WCAG
+                     2.5.8's 24px floor. */
+                  className={`-my-1 py-1 text-[14px] font-semibold ${
                     isCurrent(href) ? "text-primary" : "text-t2 hover:text-t1"
                   }`}
                 >

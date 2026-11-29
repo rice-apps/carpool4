@@ -1,5 +1,6 @@
 "use client";
 
+import { CAPTION } from "@/components/form/classes";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -30,6 +31,7 @@ import {
 } from "@/components/ride/RideFallback";
 import { RouteArrowIcon } from "@/components/icons";
 import { BackLink } from "@/components/BackLink";
+import { PageShell } from "@/components/PageShell";
 import { Clock } from "@/components/ride/Clock";
 import { formatPhone, telHref } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
@@ -51,9 +53,7 @@ function Pair({ label, children }: { label: string; children: ReactNode }) {
     /* first:border-t-0 is load-bearing: .tt-group's own rule only reaches a
        direct child, and here that is the <dl>, not this row. */
     <div className="border-t px-4 py-3 first:border-t-0">
-      <dt className="text-[11px] font-bold uppercase tracking-[0.09em] text-t3">
-        {label}
-      </dt>
+      <dt className={CAPTION}>{label}</dt>
       <dd className="mt-1 text-[15px] leading-snug">{children}</dd>
     </div>
   );
@@ -157,7 +157,7 @@ export default function RideDetailsPage() {
         message={requestErrorMessage(
           error,
           "Getting ride details",
-          "Couldn’t load this ride.",
+          "Check your connection and try again.",
         )}
         onRetry={() => void refetch()}
       />
@@ -174,22 +174,23 @@ export default function RideDetailsPage() {
    * "Ride is full" already do. Past keeps a line, because its button still
    * reads "Join this ride".
    */
-  const actionBlurb = isOwner
-    ? null
-    : isRider
-      ? "Your seat is saved."
-      : state === "full"
-        ? null
-        : state === "past"
-          ? "This ride has already left."
-          : "Join to save a seat and get the organizer’s number.";
+  /*
+   * Only someone who might join needs words here. The organizer, a rider and a
+   * full ride all have a heading and a button that already say it.
+   */
+  const actionBlurb =
+    isOwner || isRider || state === "full"
+      ? null
+      : state === "past"
+        ? "This ride is in the past."
+        : "Joining adds you to the ride and shows everyone’s contact details.";
   const pending = join.isPending || leave.isPending || cancel.isPending;
   const departs = departureTime(ride);
   const from = ride.departureLocation?.title || "Departure";
   const to = ride.arrivalLocation?.title || "Arrival";
 
   return (
-    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
+    <PageShell>
       <div className="px-4 pt-4 sm:px-0">
         <BackLink href="/">Find a ride</BackLink>
 
@@ -282,7 +283,7 @@ export default function RideDetailsPage() {
           </ul>
           {!ride.riders.some((rider) => rider.phone || rider.email) && (
             <p className="tt-foot px-4 py-2.5 text-[13px] text-t2">
-              Phone and email appear once you join.
+              Contact information will appear once you join.
             </p>
           )}
         </Section>
@@ -292,7 +293,7 @@ export default function RideDetailsPage() {
         <Section title="Join this ride">
           <div className="px-4 py-3">
             <p className="text-[14px] leading-snug text-t2">
-              Sign in with your Rice account to join.
+              Sign in with your Rice Google account to join.
             </p>
             <Button asChild className="mt-3">
               <Link href={`/login?next=${encodeURIComponent(`/rides/${id}`)}`}>
@@ -341,7 +342,7 @@ export default function RideDetailsPage() {
                               Cancel this ride?
                             </AlertDialogTitle>
                             <AlertDialogDescription>
-                              Everyone on it will see that it was cancelled.
+                              All riders will be notified.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -407,6 +408,6 @@ export default function RideDetailsPage() {
       <p className="sr-only" role="status">
         {actionSuccess}
       </p>
-    </div>
+    </PageShell>
   );
 }

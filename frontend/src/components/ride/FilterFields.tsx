@@ -1,5 +1,6 @@
 "use client";
 
+import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { useState, type ReactNode } from "react";
 import { Popover, Select } from "radix-ui";
 import type { Location } from "@/gen/carpool/v1/ride_pb";
@@ -27,9 +28,7 @@ export function Trigger({
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5">
       <span className="grid min-w-0 flex-1 gap-px text-left">
-        <span className="text-[11px] font-bold uppercase tracking-[0.09em] text-t3">
-          {label}
-        </span>
+        <span className={CAPTION}>{label}</span>
         <span className="truncate text-[15px] font-semibold text-t1">
           {children}
         </span>
@@ -63,7 +62,7 @@ export function NativeLeg({
       </Trigger>
       <select
         aria-label={label}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className={OVERLAY}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
@@ -157,7 +156,7 @@ export function NativeDate({ value, onChange }: DateProps) {
             /* Older browsers fall back to keyboard entry. */
           }
         }}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className={OVERLAY}
       />
     </span>
   );

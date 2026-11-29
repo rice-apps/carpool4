@@ -1,5 +1,6 @@
 "use client";
 
+import { CAPTION, OVERLAY } from "./classes";
 import { useState, type ReactNode, type ComponentProps } from "react";
 import { Popover, Select } from "radix-ui";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
@@ -36,9 +37,7 @@ export function Field({
 }) {
   return (
     <label className="block border-t px-4 py-2.5">
-      <span className="block text-[11px] font-bold uppercase tracking-[0.09em] text-t3">
-        {label}
-      </span>
+      <span className={`block ${CAPTION}`}>{label}</span>
       {children}
       {help && (
         <span className="mt-1 block text-[12px] leading-snug text-t2">
@@ -120,9 +119,7 @@ function Row({
   return (
     <span className="flex w-full items-center gap-2 px-4 py-2.5 text-left">
       <span className="grid min-w-0 flex-1 gap-px">
-        <span className="text-[11px] font-bold uppercase tracking-[0.09em] text-t3">
-          {label}
-        </span>
+        <span className={CAPTION}>{label}</span>
         <span
           className={`truncate text-[15px] ${value ? "text-t1" : "text-t3"}`}
         >
@@ -183,7 +180,7 @@ function NativeSelect({
         disabled={disabled}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className={OVERLAY}
       >
         <option value="">{placeholder}</option>
         {options.map((option) => (
@@ -315,7 +312,7 @@ function NativeDateTime({ label, value, min, onChange }: DateTimeProps) {
         value={value}
         min={min}
         onChange={(event) => onChange(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className={OVERLAY}
       />
     </div>
   );

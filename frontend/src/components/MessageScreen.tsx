@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BackLink } from "./BackLink";
+import { PageShell } from "./PageShell";
 
 /**
  * A whole-page message: the 404, a ride that does not exist, a ride that would
@@ -22,7 +23,7 @@ export function MessageScreen({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
+    <PageShell>
       <div className="px-4 pt-4 sm:px-0">
         <BackLink href={back}>{backLabel}</BackLink>
       </div>
@@ -36,6 +37,6 @@ export function MessageScreen({
         </p>
         {action && <div className="mt-4">{action}</div>}
       </section>
-    </div>
+    </PageShell>
   );
 }

@@ -1,15 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { MessageScreen } from "@/components/MessageScreen";
 
 /** The three states a single-ride route can be in before it has a ride. */
 export function RideLoading() {
-  return (
-    <p className="px-4 py-12 text-center text-[14px] text-t2" role="status">
-      Loading ride…
-    </p>
-  );
+  return <LoadingScreen label="Loading ride…" />;
 }
 
 export function RideError({

@@ -108,7 +108,7 @@ export function PostFooter() {
     <div className="tt-group mt-6">
       <div className="tt-foot flex items-center gap-3 bg-card px-4 py-3">
         <p className="min-w-0 flex-1 text-[13px] leading-snug text-t2">
-          Not seeing your trip? Post it and anyone searching will find you.
+          Not seeing your ride? Post it and other students can join you.
         </p>
         <Button asChild variant="outline" size="sm">
           <Link href="/rides/new" aria-label="Post a ride on this route">

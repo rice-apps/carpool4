@@ -15,7 +15,7 @@ const sans = Schibsted_Grotesk({
 // oxlint-disable-next-line react/only-export-components -- Next.js expects metadata beside the layout.
 export const metadata: Metadata = {
   title: "Rice Carpool",
-  description: "Find a seat or share a trip with Rice students.",
+  description: "Find a seat or share a ride with a fellow Rice student.",
 };
 
 // oxlint-disable-next-line react/only-export-components -- Next.js expects viewport beside the layout.

@@ -26,20 +26,27 @@ export default function EditRidePage() {
         message={requestErrorMessage(
           error,
           "Getting ride details",
-          "Couldn’t load this ride.",
+          "Check your connection and try again.",
         )}
         onRetry={() => void refetch()}
       />
     );
   if (!data?.ride) return <RideMissing />;
-  if (
-    data.ride.owner?.id !== session?.user.id ||
-    data.ride.status === RideStatus.CANCELLED
-  )
+  /* Two different refusals: say the one that applies. */
+  if (data.ride.owner?.id !== session?.user.id)
     return (
       <RideMissing
         title="You can’t edit this ride"
-        note="Only its organizer can, and a cancelled ride can’t be changed."
+        note="Only the organizer can change a ride."
+        back={`/rides/${id}`}
+        backLabel="Back to ride"
+      />
+    );
+  if (data.ride.status === RideStatus.CANCELLED)
+    return (
+      <RideMissing
+        title="You can’t edit this ride"
+        note="This ride was cancelled, so it can’t be changed."
         back={`/rides/${id}`}
         backLabel="Back to ride"
       />

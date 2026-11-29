@@ -13,7 +13,7 @@ export function BackLink({
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-0.5 text-[14px] font-semibold text-primary"
+      className="-my-1 inline-flex items-center gap-0.5 py-1 text-[14px] font-semibold text-primary"
     >
       <ChevronLeftIcon className="size-4" />
       {children}

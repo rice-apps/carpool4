@@ -79,7 +79,7 @@ test("seat words never leak the rideState discriminant", () => {
 test("seat detail is the same fact as a sentence", () => {
   assert.equal(
     seatDetail(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),
-    "3 of 4 open",
+    "3 of 4 remaining",
   );
   assert.equal(
     seatDetail(rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 })),

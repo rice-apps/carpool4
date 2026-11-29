@@ -16,18 +16,15 @@ import { formatPhone } from "@/lib/phone";
 import { safeReturnTo } from "@/lib/returnTo";
 import { useSignOut } from "@/hooks/useSignOut";
 import { Button } from "./ui/button";
+import { LoadingScreen } from "./LoadingScreen";
+import { PageHeading, PageShell } from "./PageShell";
 import { ProfileError } from "./ProfileError";
 import { FormError, FormPanel, ReadOnlyField, TextField } from "./form/Fields";
 
 export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
   const profile = useQuery(getUser, {});
 
-  if (profile.isLoading)
-    return (
-      <p className="px-4 py-12 text-center text-[14px] text-t2" role="status">
-        Loading your profile…
-      </p>
-    );
+  if (profile.isLoading) return <LoadingScreen label="Loading your profile…" />;
 
   const code = profile.error && ConnectError.from(profile.error).code;
   /*
@@ -111,15 +108,14 @@ function ProfileFields({
   }
 
   return (
-    <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">
-      <div className="px-4 pt-4 sm:px-0">
-        <h1>{onboarding ? "Complete your profile" : "Your profile"}</h1>
-        <p className="mt-0.5 text-[14px] text-t2">
-          {onboarding
-            ? "Add your name to post or join a ride."
-            : "Manage your name and contact details."}
-        </p>
-      </div>
+    <PageShell>
+      <PageHeading
+        title={onboarding ? "Complete your profile" : "Your profile"}
+      >
+        {onboarding
+          ? "Add your name to post or join a ride."
+          : "Manage your name and contact details."}
+      </PageHeading>
 
       <form className="mt-4" onSubmit={(event) => void save(event)}>
         <FormPanel>
@@ -143,7 +139,7 @@ function ProfileFields({
           />
           <ReadOnlyField
             label="Rice email"
-            help="Your email comes from your Rice Google account."
+            help="Set by your Rice Google account."
             value={session?.user.email || ""}
           />
           <TextField
@@ -183,6 +179,6 @@ function ProfileFields({
           </Button>
         </div>
       </form>
-    </div>
+    </PageShell>
   );
 }

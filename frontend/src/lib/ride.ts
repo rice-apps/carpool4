@@ -99,7 +99,7 @@ export function seatDetail(ride: Ride): string {
   const total = Math.max(ride.capacity, 0);
   const open = availableSeats(ride);
   if (open === 0) return `All ${total} taken`;
-  return `${open} of ${total} open`;
+  return `${open} of ${total} remaining`;
 }
 
 /** A Houston calendar day as YYYY-MM-DD, with the rides leaving on it. */
