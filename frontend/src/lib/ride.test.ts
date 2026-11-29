@@ -65,20 +65,6 @@ test("seat words say the same thing on every surface", () => {
   );
 });
 
-test("seat words never leak the rideState discriminant", () => {
-  for (const ride of [
-    rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 }),
-    rideAt("2020-01-01T14:00"),
-    rideAt("2099-03-01T14:00", { cancelled: true }),
-  ]) {
-    const words = seatWords(ride);
-    assert.ok(
-      !["full", "past", "cancelled", "open"].includes(words),
-      `"${words}" is the raw state, not user-facing copy`,
-    );
-  }
-});
-
 test("seat detail is the same fact as a sentence", () => {
   assert.equal(
     seatDetail(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),

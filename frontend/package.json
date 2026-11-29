@@ -7,7 +7,7 @@
     "generate": "buf generate --include-imports ../proto",
     "build": "next build",
     "lint": "oxlint src tests playwright.config.ts",
-    "test": "node --import tsx --test src/lib/ride.test.ts src/lib/returnTo.test.ts src/lib/requestError.test.ts src/lib/phone.test.ts",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "preview": "next start"
   },
