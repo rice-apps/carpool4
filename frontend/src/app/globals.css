@@ -1,145 +1,163 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
-  --color-popover: var(--card);
-  --color-popover-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--muted);
-  --color-secondary-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--muted);
-  --color-accent-foreground: var(--foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+    --color-background: var(--bg);
+    --color-card: var(--card);
+    --color-primary: var(--brand);
+    --color-primary-foreground: var(--brand-fg);
+    --color-muted: var(--fill);
+    --color-muted-foreground: var(--t2);
+    --color-destructive: var(--danger);
+    --color-destructive-strong: var(--danger-strong);
+    --color-primary-strong: var(--brand-strong);
+    --color-brand-soft: var(--brand-soft);
+
+    --color-t2: var(--t2);
+    --color-t3: var(--t3);
+    --color-fill: var(--fill);
+
+    --container-measure: 35rem;
+
+    --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.25);
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 11px;
+
+    --font-sans:
+        var(--font-sans-face), ui-sans-serif, system-ui, -apple-system,
+        sans-serif;
 }
 
 :root {
-  --background: oklch(0.985 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.96 0 0);
-  --muted-foreground: oklch(0.45 0 0);
-  --destructive: oklch(0.5 0.2 25);
-  --border: oklch(0.88 0 0);
-  --input: oklch(0.65 0 0);
-  --ring: oklch(0.55 0 0);
-  --radius: 0.5rem;
+    --bg: #f8f8f5;
+    --card: #ffffff;
+    --line: #e5e6e0;
+    --fill: #f0f1ec;
+    --t1: #14171a;
+    --t2: #52585f;
+    --t3: #70767d;
+    --brand: #1f5d4c;
+    --brand-fg: #ffffff;
+    --brand-soft: #e9f0ed;
+    --brand-strong: #18493b;
+    --danger: #a3291f;
+    --danger-strong: #851f17;
+    color-scheme: light;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground font-sans text-sm antialiased;
-  }
-  h1 {
-    @apply text-2xl font-semibold tracking-tight;
-  }
-  h2 {
-    @apply text-base font-semibold;
-  }
-  button:not(:disabled),
-  select:not(:disabled) {
-    cursor: pointer;
-  }
-  a:focus-visible {
-    @apply outline-ring outline-2 outline-offset-4;
-  }
+    * {
+        border-color: var(--line);
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--t1);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        letter-spacing: -0.009em;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--brand) 20%, transparent);
+        color: var(--t1);
+    }
+    input,
+    textarea,
+    select {
+        caret-color: var(--brand);
+    }
+    * {
+        scrollbar-color: var(--t3) transparent;
+        scrollbar-width: thin;
+    }
+    :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+    a {
+        text-underline-offset: 3px;
+    }
+    time,
+    [data-numeric] {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+    }
+
+    h1 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+    }
+    h2 {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+    button:not(:disabled),
+    select:not(:disabled) {
+        cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 @layer components {
-  .page-container {
-    @apply mx-auto w-full max-w-4xl px-4 sm:px-6;
-  }
-  .interior-page,
-  .form-page,
-  .detail-page {
-    @apply py-8;
-  }
-  .form-page {
-    @apply max-w-3xl;
-  }
-  .page-heading {
-    @apply mb-6 flex flex-wrap items-center justify-between gap-4;
-  }
-  .page-heading p,
-  .form-intro p {
-    @apply mt-2 text-muted-foreground;
-  }
-  .form-intro {
-    @apply mb-6;
-  }
-  .form-grid {
-    @apply grid gap-5;
-  }
-  .two-columns {
-    @apply sm:grid-cols-2;
-  }
-  .field {
-    @apply grid min-w-0 gap-2 text-sm font-medium;
-  }
-  .field small {
-    @apply text-xs font-normal text-muted-foreground;
-  }
-  .form-actions {
-    @apply flex flex-wrap items-center gap-3;
-  }
-  .back-link {
-    @apply mb-5 inline-block text-sm text-muted-foreground underline-offset-4 hover:underline;
-  }
-  .text-link {
-    @apply font-medium underline underline-offset-4;
-  }
-  .form-error,
-  .inline-error {
-    @apply my-4 text-sm text-destructive;
-  }
-  .form-error button,
-  .inline-error button {
-    @apply underline underline-offset-4;
-  }
-  .form-success {
-    @apply rounded-md border bg-muted p-3 text-sm;
-  }
-  .list-message,
-  .gate-error,
-  .loading-screen {
-    @apply space-y-4 py-10 text-center text-muted-foreground;
-  }
-  .gate-error {
-    @apply mx-auto max-w-lg px-4;
-  }
-  .ride-list {
-    @apply grid gap-3;
-  }
-  .empty-state {
-    @apply space-y-3 rounded-lg border bg-card p-6;
-  }
-  .empty-state p {
-    @apply text-muted-foreground;
-  }
-  .profile-wrap {
-    @apply max-w-2xl;
-  }
-  .profile-onboarding {
-    @apply mx-auto px-4 py-10;
-  }
-  .onboarding-brand {
-    @apply mb-8;
-  }
+    .tt-day {
+        @apply flex items-baseline justify-between gap-3 bg-background px-4 pb-1.5 pt-3;
+    }
+    .tt-day b {
+        @apply text-[12px] font-bold uppercase tracking-[0.08em];
+    }
+    .tt-group {
+        @apply border-y bg-card;
+    }
+    .tt-row {
+        @apply flex w-full gap-3 border-t bg-card px-4 py-2.5 text-left;
+    }
+    .tt-group > :first-child {
+        @apply border-t-0;
+    }
+    .tt-foot {
+        @apply border-t;
+    }
+    @media (width >= 40rem) {
+        .tt-group {
+            @apply overflow-hidden rounded-lg border;
+        }
+    }
+    .tt-time {
+        @apply w-[60px] shrink-0;
+    }
+    .tt-time b {
+        @apply block text-[20px] font-bold leading-[1.1] tracking-[-0.035em];
+    }
+    .tt-time i {
+        @apply block text-[11px] font-bold not-italic tracking-[0.07em] text-t3;
+    }
+    /* See components/ride/Clock.tsx — recovers the tabular colon's extra
+     advance so a five-character time still fits the 60px column. */
+    .tt-colon {
+        @apply mx-[-0.165em];
+    }
+    .tt-route {
+        @apply text-[14px] font-medium leading-[1.4];
+    }
+    .tt-seats {
+        @apply shrink-0 self-center whitespace-nowrap text-[12px] font-semibold text-t2;
+    }
 }

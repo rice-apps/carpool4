@@ -3,7 +3,26 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { CancelRideRequest, CancelRideResponse, CreateRideRequest, CreateRideResponse, GetRideRequest, GetRideResponse, JoinRideRequest, JoinRideResponse, LeaveRideRequest, LeaveRideResponse, ListLocationsRequest, ListLocationsResponse, ListMyRidesRequest, ListMyRidesResponse, ListRidesRequest, ListRidesResponse, UpdateRideRequest, UpdateRideResponse } from "./ride_pb.js";
+import {
+  CancelRideRequest,
+  CancelRideResponse,
+  CreateRideRequest,
+  CreateRideResponse,
+  GetRideRequest,
+  GetRideResponse,
+  JoinRideRequest,
+  JoinRideResponse,
+  LeaveRideRequest,
+  LeaveRideResponse,
+  ListLocationsRequest,
+  ListLocationsResponse,
+  ListMyRidesRequest,
+  ListMyRidesResponse,
+  ListRidesRequest,
+  ListRidesResponse,
+  UpdateRideRequest,
+  UpdateRideResponse,
+} from "./ride_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -93,6 +112,5 @@ export const RideService = {
       O: ListLocationsResponse,
       kind: MethodKind.Unary,
     },
-  }
+  },
 } as const;
-

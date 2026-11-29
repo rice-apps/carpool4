@@ -1,0 +1,187 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+
+import { useRouter } from "next/navigation";
+
+import { Code, ConnectError } from "@connectrpc/connect";
+import { useMutation, useQuery } from "@connectrpc/connect-query";
+import { useQueryClient } from "@tanstack/react-query";
+
+import {
+  getUser,
+  updateUser,
+} from "@/gen/carpool/v1/user-UserService_connectquery";
+import type { User } from "@/gen/carpool/v1/user_pb";
+
+import { useAuth } from "@/lib/auth";
+import { formatPhone } from "@/lib/phone";
+import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
+import { safeReturnTo } from "@/lib/returnTo";
+
+import { useSignOut } from "@/hooks/useSignOut";
+
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHeading, PageShell } from "@/components/PageShell";
+import { ProfileError } from "@/components/profile/ProfileError";
+import {
+  FormError,
+  FormPanel,
+  ReadOnlyField,
+  TextField,
+} from "@/components/form/Fields";
+import { Button } from "@/components/ui/button";
+
+export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
+  const profile = useQuery(getUser, {});
+
+  if (profile.isLoading) return <LoadingScreen label="Loading your profile…" />;
+
+  const code = profile.error && ConnectError.from(profile.error).code;
+
+  if (
+    profile.error &&
+    code !== Code.NotFound &&
+    !isUnimplemented(profile.error)
+  )
+    return (
+      <ProfileError
+        error={profile.error}
+        onRetry={() => void profile.refetch()}
+      />
+    );
+
+  return <ProfileFields onboarding={onboarding} initial={profile.data?.user} />;
+}
+
+function ProfileFields({
+  onboarding,
+  initial,
+}: {
+  onboarding: boolean;
+  initial?: User;
+}) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { session } = useAuth();
+  const signOut = useSignOut();
+  const update = useMutation(updateUser);
+  const [firstName, setFirstName] = useState(initial?.firstName || "");
+  const [lastName, setLastName] = useState(initial?.lastName || "");
+  const [phone, setPhone] = useState(formatPhone(initial?.phone || ""));
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setSaved(false);
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("Enter your first and last name.");
+      return;
+    }
+    try {
+      await update.mutateAsync({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+      });
+      await queryClient.invalidateQueries();
+      if (onboarding) {
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.replace(safeReturnTo(next));
+      } else {
+        setSaved(true);
+      }
+    } catch (cause) {
+      setError(
+        requestErrorMessage(
+          cause,
+          "Saving your profile",
+          "Couldn’t save your profile.",
+        ),
+      );
+    }
+  }
+
+  async function leave() {
+    try {
+      await signOut();
+    } catch {
+      setError("Couldn’t sign out. Try again.");
+    }
+  }
+
+  return (
+    <PageShell>
+      <PageHeading
+        title={onboarding ? "Complete your profile" : "Your profile"}
+      >
+        {onboarding
+          ? "Add your name to post or join a ride."
+          : "Manage your name and contact details."}
+      </PageHeading>
+
+      <form className="mt-4" onSubmit={(event) => void save(event)}>
+        <FormPanel>
+          <TextField
+            label="First name"
+            value={firstName}
+            onChange={(event) => setFirstName(event.target.value)}
+            required
+            maxLength={100}
+            autoComplete="given-name"
+            placeholder="Your first name"
+          />
+          <TextField
+            label="Last name"
+            value={lastName}
+            onChange={(event) => setLastName(event.target.value)}
+            required
+            maxLength={100}
+            autoComplete="family-name"
+            placeholder="Your last name"
+          />
+          <ReadOnlyField
+            label="Rice email"
+            help="Set by your Rice Google account."
+            value={session?.user.email || ""}
+          />
+          <TextField
+            label="Phone number"
+            help="Required to post a ride. Only people on your ride can see it."
+            type="tel"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            maxLength={32}
+            autoComplete="tel"
+            placeholder="(713) 555-0123"
+          />
+        </FormPanel>
+
+        {error && <FormError>{error}</FormError>}
+        {saved && (
+          <p
+            className="px-4 pt-2 text-[14px] font-medium text-primary"
+            role="status"
+          >
+            Profile saved.
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+          <Button type="submit" disabled={update.isPending}>
+            {update.isPending
+              ? "Saving…"
+              : onboarding
+                ? "Finish profile"
+                : "Save changes"}
+          </Button>
+          <Button type="button" variant="quiet" onClick={() => void leave()}>
+            Sign out
+          </Button>
+        </div>
+      </form>
+    </PageShell>
+  );
+}

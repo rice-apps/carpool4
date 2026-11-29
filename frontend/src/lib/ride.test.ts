@@ -1,10 +1,205 @@
-import test from "node:test";
-import assert from "node:assert/strict";
 import { create } from "@bufbuild/protobuf";
-import { RideSchema } from "../gen/carpool/v1/ride_pb";
-import { availableSeats } from "./ride";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { RideSchema, RideStatus } from "@/gen/carpool/v1/ride_pb";
+
+import {
+  acceptsChanges,
+  availableSeats,
+  dayBounds,
+  dayKey,
+  formatDayLabel,
+  groupRidesByDay,
+  relativeDayLabel,
+  seatDetail,
+  seatWords,
+  shiftDayKey,
+} from "@/lib/ride";
+
+function rideAt(
+  iso: string,
+  options: { capacity?: number; occupied?: number; cancelled?: boolean } = {},
+) {
+  const { capacity = 4, occupied = 1, cancelled = false } = options;
+  return create(RideSchema, {
+    id: iso,
+    capacity,
+    occupiedSeats: occupied,
+    departureTime: timestampFromDate(new Date(iso)),
+    status: cancelled ? RideStatus.CANCELLED : RideStatus.ACTIVE,
+  });
+}
 
 test("full guest ride has no available seats", () => {
-  const ride = create(RideSchema, { capacity: 2, occupiedSeats: 2, riders: [] });
+  const ride = create(RideSchema, {
+    capacity: 2,
+    occupiedSeats: 2,
+    riders: [],
+  });
   assert.equal(availableSeats(ride), 0);
+});
+
+/*
+ * One vocabulary, locked here: `rideState` returns a lowercase discriminant
+ * that must never reach the screen on its own.
+ */
+test("seat words say the same thing on every surface", () => {
+  assert.equal(
+    seatWords(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),
+    "3 seats",
+  );
+  assert.equal(
+    seatWords(rideAt("2099-03-01T14:00", { capacity: 3, occupied: 2 })),
+    "1 seat",
+  );
+  assert.equal(
+    seatWords(rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 })),
+    "Full",
+  );
+  assert.equal(seatWords(rideAt("2020-01-01T14:00")), "Departed");
+  assert.equal(
+    seatWords(rideAt("2099-03-01T14:00", { cancelled: true })),
+    "Cancelled",
+  );
+});
+
+test("seat detail is the same fact as a sentence", () => {
+  assert.equal(
+    seatDetail(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),
+    "3 of 4 open",
+  );
+  assert.equal(
+    seatDetail(rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 })),
+    "0 of 2 open",
+  );
+  assert.equal(
+    seatDetail(rideAt("2020-01-01T14:00", { capacity: 4, occupied: 1 })),
+    "3 of 4 open",
+    "a departed ride still reports its seats",
+  );
+  assert.equal(
+    seatDetail(
+      rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1, cancelled: true }),
+    ),
+    "3 of 4 open",
+    "a cancelled ride still reports its seats",
+  );
+});
+
+test("day keys follow Houston, not the machine's own zone", () => {
+  // 05:30 UTC on 19 Dec is still the evening of the 18th in Houston.
+  assert.equal(dayKey(new Date("2026-12-19T05:30:00Z")), "2026-12-18");
+  // 06:30 UTC has crossed midnight there.
+  assert.equal(dayKey(new Date("2026-12-19T06:30:00Z")), "2026-12-19");
+});
+
+test("day bounds wrap a Houston day, in standard time and in daylight time", () => {
+  // December: CST, UTC-6.
+  const winter = dayBounds("2026-12-18");
+  assert.ok(winter);
+  assert.equal(winter.start.toISOString(), "2026-12-18T06:00:00.000Z");
+  assert.equal(winter.end.toISOString(), "2026-12-19T05:59:59.999Z");
+
+  // July: CDT, UTC-5.
+  const summer = dayBounds("2026-07-15");
+  assert.ok(summer);
+  assert.equal(summer.start.toISOString(), "2026-07-15T05:00:00.000Z");
+  assert.equal(summer.end.toISOString(), "2026-07-16T04:59:59.999Z");
+});
+
+test("day bounds survive the days daylight saving starts and ends", () => {
+  // 8 March 2026: clocks jump forward, so this day is 23 hours long.
+  const springs = dayBounds("2026-03-08");
+  assert.ok(springs);
+  assert.equal(springs.start.toISOString(), "2026-03-08T06:00:00.000Z");
+  assert.equal(
+    Math.round((springs.end.getTime() - springs.start.getTime()) / 3_600_000),
+    23,
+  );
+
+  // 1 November 2026: clocks fall back, so this day is 25 hours long.
+  const falls = dayBounds("2026-11-01");
+  assert.ok(falls);
+  assert.equal(falls.start.toISOString(), "2026-11-01T05:00:00.000Z");
+  assert.equal(
+    Math.round((falls.end.getTime() - falls.start.getTime()) / 3_600_000),
+    25,
+  );
+});
+
+test("day bounds reject junk and impossible dates", () => {
+  assert.equal(dayBounds(""), null);
+  assert.equal(dayBounds("2026-13-01"), null);
+  assert.equal(dayBounds("2026-02-30"), null);
+});
+
+test("day keys shift across month and daylight-saving edges", () => {
+  assert.equal(shiftDayKey("2026-12-31", 1), "2027-01-01");
+  assert.equal(shiftDayKey("2026-03-08", 1), "2026-03-09");
+  assert.equal(shiftDayKey("2026-11-01", -1), "2026-10-31");
+});
+
+test("groups rides into Houston days in departure order", () => {
+  const days = groupRidesByDay([
+    rideAt("2099-03-02T21:00:00Z"),
+    rideAt("2099-03-02T02:00:00Z"),
+    rideAt("2099-03-01T20:00:00Z"),
+  ]);
+  // 02:00 UTC on the 2nd is the evening of the 1st in Houston.
+  assert.deepEqual(
+    days.map((day) => day.key),
+    ["2099-03-01", "2099-03-02"],
+  );
+  assert.equal(days[0].rides.length, 2);
+  assert.equal(days[0].rides[0].id, "2099-03-01T20:00:00Z");
+});
+
+test("rides without a departure time are left out of the grouping", () => {
+  assert.deepEqual(
+    groupRidesByDay([create(RideSchema, { id: "undated" })]),
+    [],
+  );
+});
+
+test("relative day labels are decided in Houston", () => {
+  // 02:00 UTC on 19 Dec is still the 18th in Houston, so that is "today".
+  const now = new Date("2026-12-19T02:00:00Z");
+  assert.equal(relativeDayLabel("2026-12-18", now), "Today");
+  assert.equal(relativeDayLabel("2026-12-19", now), "Tomorrow");
+  assert.equal(
+    relativeDayLabel("2026-12-22", now),
+    formatDayLabel("2026-12-22"),
+  );
+});
+
+test("day labels read the key as a calendar date, not an instant", () => {
+  assert.equal(formatDayLabel("2026-12-05"), "Sat, Dec 5");
+  assert.equal(formatDayLabel("nonsense"), "nonsense");
+});
+
+/*
+ * The window the server allows, mirrored: a ride reads as Departed the moment
+ * it leaves, but stays changeable for an hour after, so the UI must not
+ * disable what the server would still accept.
+ */
+test("changes are accepted for an hour after departure, then refused", () => {
+  const at = (minutesAgo: number) =>
+    create(RideSchema, {
+      departureTime: timestampFromDate(
+        new Date(Date.now() - minutesAgo * 60_000),
+      ),
+    });
+
+  assert.equal(acceptsChanges(at(-60)), true, "an hour before departure");
+  assert.equal(acceptsChanges(at(30)), true, "half an hour after");
+  assert.equal(acceptsChanges(at(90)), false, "an hour and a half after");
+});
+
+test("a cancelled ride accepts no changes, whenever it leaves", () => {
+  assert.equal(
+    acceptsChanges(rideAt("2099-03-01T14:00", { cancelled: true })),
+    false,
+  );
 });

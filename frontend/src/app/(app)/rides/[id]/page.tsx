@@ -1,28 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
+
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
+
 import {
   cancelRide,
   getRide,
   joinRide,
   leaveRide,
-} from "../../../../gen/carpool/v1/ride-RideService_connectquery";
-import { RideStatus } from "../../../../gen/carpool/v1/ride_pb";
-import { useAuth } from "../../../../lib/auth";
+} from "@/gen/carpool/v1/ride-RideService_connectquery";
+import { RideStatus } from "@/gen/carpool/v1/ride_pb";
+
+import { useAuth } from "@/lib/auth";
+import { formatPhone, telHref } from "@/lib/phone";
+import { isNotFound, requestErrorMessage } from "@/lib/requestError";
 import {
-  availableSeats,
-  formatDeparture,
+  acceptsChanges,
+  dayKey,
+  departureTime,
+  formatTimeOfDay,
+  relativeDayLabel,
   rideState,
-} from "../../../../lib/ride";
-import { requestErrorMessage } from "../../../../lib/requestError";
-import { RequireProfile } from "../../../../components/RouteGate";
-import { Badge } from "../../../../components/ui/badge";
-import { Button } from "../../../../components/ui/button";
-import { Card, CardContent, CardHeader } from "../../../../components/ui/card";
+  rideStateWord,
+  seatDetail,
+} from "@/lib/ride";
+
+import { BackLink } from "@/components/BackLink";
+import { PageShell } from "@/components/PageShell";
+import { RequireProfile } from "@/components/RouteGate";
+import { CAPTION } from "@/components/form/classes";
+import { RouteArrowIcon } from "@/components/icons";
+import { Clock } from "@/components/ride/Clock";
+import {
+  RideError,
+  RideLoading,
+  RideMissing,
+} from "@/components/ride/RideFallback";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,7 +51,78 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../../../../components/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+
+/**
+ * The line above the action buttons, or null where the heading and the button
+ * already say it — the organizer, a rider and a full ride. A departed ride
+ * always needs a line, because the buttons it shows are all disabled.
+ */
+function actionNote({
+  isMember,
+  canChange,
+  state,
+}: {
+  isMember: boolean;
+  canChange: boolean;
+  state: ReturnType<typeof rideState>;
+}): string | null {
+  if (isMember)
+    return canChange
+      ? null
+      : "This ride has departed, so it can no longer be changed.";
+  if (state === "full") return null;
+  if (state === "past") return "This ride is in the past.";
+  return "Joining adds you to the ride and shows everyone’s contact details.";
+}
+
+function Pair({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border-t px-4 py-3 first:border-t-0">
+      <dt className={CAPTION}>{label}</dt>
+      <dd className="mt-1 text-[15px] leading-snug">{children}</dd>
+    </div>
+  );
+}
+
+function Phone({ value }: { value: string }) {
+  const dial = telHref(value);
+  const shown = formatPhone(value);
+  if (!dial) {
+    return (
+      <span className="py-0.5 text-[14px] font-semibold text-t1">{shown}</span>
+    );
+  }
+  return (
+    <a
+      href={dial}
+      className="py-0.5 text-[14px] font-semibold text-primary"
+      data-numeric
+    >
+      {shown}
+    </a>
+  );
+}
+
+function Section({
+  title,
+  children,
+  className = "mt-3",
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={className}>
+      <h2 className="tt-day">
+        <b>{title}</b>
+      </h2>
+      <div className="tt-group">{children}</div>
+    </section>
+  );
+}
 
 export default function RideDetailsPage() {
   const id = useParams<{ id: string }>()?.id || "";
@@ -43,6 +132,7 @@ export default function RideDetailsPage() {
   const join = useMutation(joinRide);
   const leave = useMutation(leaveRide);
   const cancel = useMutation(cancelRide);
+
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
 
@@ -70,275 +160,254 @@ export default function RideDetailsPage() {
             : action === "leave"
               ? "Leaving rides"
               : "Cancelling rides",
-          cause instanceof Error
-            ? cause.message
-            : "The ride couldn’t be updated. Try again.",
+          "The ride couldn’t be updated. Try again.",
         ),
       );
     }
   }
 
-  if (isLoading)
-    return (
-      <div className="page-container list-message" role="status">
-        Loading ride…
-      </div>
-    );
+  if (isLoading) return <RideLoading />;
+  if (error && isNotFound(error)) return <RideMissing />;
   if (error)
     return (
-      <div className="page-container list-message" role="alert">
-        <p>
-          {requestErrorMessage(
-            error,
-            "Getting ride details",
-            "Couldn’t load this ride.",
-          )}
-        </p>
-        <Button variant="outline" onClick={() => void refetch()}>
-          Try again
-        </Button>
-      </div>
+      <RideError
+        message={requestErrorMessage(
+          error,
+          "Getting ride details",
+          "Check your connection and try again.",
+        )}
+        onRetry={() => void refetch()}
+      />
     );
-  if (!data?.ride)
-    return <div className="page-container list-message">Ride not found.</div>;
+  if (!data?.ride) return <RideMissing />;
 
   const ride = data.ride;
   const state = rideState(ride);
-  const seats = availableSeats(ride);
   const isOwner = ride.owner?.id === session?.user.id;
   const isRider = ride.riders.some((rider) => rider.id === session?.user.id);
+
+  const stateWord = rideStateWord(ride);
+  const canChange = acceptsChanges(ride);
+  const actionBlurb = actionNote({
+    isMember: isOwner || isRider,
+    canChange,
+    state,
+  });
   const pending = join.isPending || leave.isPending || cancel.isPending;
+  const departs = departureTime(ride);
+  const from = ride.departureLocation?.title || "Departure";
+  const to = ride.arrivalLocation?.title || "Arrival";
 
   return (
-    <div className="page-container detail-page">
-      <Link href="/" className="back-link">
-        Back to rides
-      </Link>
-      <div className="page-heading">
-        <h1>
-          {ride.departureLocation?.title || "Departure"} to{" "}
-          {ride.arrivalLocation?.title || "Arrival"}
+    <PageShell>
+      <div className="px-4 pt-4 sm:px-0">
+        <BackLink href="/">Find a ride</BackLink>
+
+        <h1 className="mt-2.5 leading-tight">
+          {from}
+          <RouteArrowIcon className="mx-1.5 inline size-[0.8em] text-t3 [vertical-align:-0.02em]" />
+          {to}
         </h1>
-        <Badge variant={state === "cancelled" ? "outline" : "secondary"}>
-          {state === "open"
-            ? `${seats} ${seats === 1 ? "seat" : "seats"} left`
-            : state}
-        </Badge>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <time className="text-[18px] font-bold tracking-[-0.035em]">
+            <Clock value={formatTimeOfDay(ride)} />
+          </time>
+          <span className="text-[14px] text-t2">
+            {departs ? relativeDayLabel(dayKey(departs)) : "Time unavailable"}
+          </span>
+        </p>
       </div>
-      <div className="grid gap-5">
-        <Card className="shadow-none">
-          <CardHeader>
-            <h2>Trip details</h2>
-          </CardHeader>
-          <CardContent>
-            <dl className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <dt className="text-sm text-muted-foreground">Leaving from</dt>
-                <dd className="mt-1 font-medium">
-                  {ride.departureLocation?.title}
-                </dd>
-                <dd className="text-sm text-muted-foreground">
-                  {ride.departureLocation?.address}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Going to</dt>
-                <dd className="mt-1 font-medium">
-                  {ride.arrivalLocation?.title}
-                </dd>
-                <dd className="text-sm text-muted-foreground">
-                  {ride.arrivalLocation?.address}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Departure</dt>
-                <dd className="mt-1 font-medium">
-                  {formatDeparture(ride, {
-                    weekday: "long",
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted-foreground">Seats</dt>
-                <dd className="mt-1 font-medium">
-                  {ride.occupiedSeats} of {ride.capacity} seats taken, including
-                  the driver
-                </dd>
-              </div>
-            </dl>
-          </CardContent>
-        </Card>
-        {session && ride.notes && (
-          <Card className="shadow-none">
-            <CardHeader>
-              <h2>Notes from the driver</h2>
-            </CardHeader>
-            <CardContent>
-              <p className="whitespace-pre-wrap break-words">{ride.notes}</p>
-            </CardContent>
-          </Card>
-        )}
-        {session && (
-          <>
-            <Card className="shadow-none">
-              <CardHeader>
-                <h2>People on this ride ({ride.riders.length})</h2>
-              </CardHeader>
-              <CardContent>
-                <ul className="divide-y">
-                  {ride.riders.map((rider) => (
-                    <li
-                      className="flex flex-wrap justify-between gap-2 py-3 first:pt-0 last:pb-0"
-                      key={rider.id}
-                    >
-                      <span className="break-words">
-                        {rider.firstName} {rider.lastName}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {rider.id === ride.owner?.id ? "Driver" : "Rider"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-            <Card className="shadow-none">
-              <CardHeader>
-                <h2>Driver contact</h2>
-              </CardHeader>
-              <CardContent className="space-y-2 break-words">
-                <p className="font-medium">
-                  {ride.owner?.firstName} {ride.owner?.lastName}
-                </p>
-                {ride.owner?.phone || ride.owner?.email ? (
-                  <>
-                    {ride.owner.phone && <p>{ride.owner.phone}</p>}
-                    {ride.owner.email && <p>{ride.owner.email}</p>}
-                  </>
-                ) : (
-                  <p className="text-muted-foreground">
-                    Contact details are visible when you share a ride with this
-                    driver.
+
+      <Section title="Ride details" className="mt-5">
+        <dl>
+          <Pair label="Leaving from">
+            <span className="font-medium">{from}</span>
+            {ride.departureLocation?.address && (
+              <span className="mt-0.5 block text-[13px] text-t2">
+                {ride.departureLocation.address}
+              </span>
+            )}
+          </Pair>
+          <Pair label="Going to">
+            <span className="font-medium">{to}</span>
+            {ride.arrivalLocation?.address && (
+              <span className="mt-0.5 block text-[13px] text-t2">
+                {ride.arrivalLocation.address}
+              </span>
+            )}
+          </Pair>
+          {stateWord && <Pair label="Status">{stateWord}</Pair>}
+          <Pair label="Seats">{seatDetail(ride)}</Pair>
+        </dl>
+      </Section>
+
+      {session && ride.notes && (
+        <Section title="Notes from the organizer">
+          <p className="whitespace-pre-wrap break-words px-4 py-2.5 text-[15px] leading-snug">
+            {ride.notes}
+          </p>
+        </Section>
+      )}
+
+      {session && (
+        <Section title={`People on this ride (${ride.riders.length})`}>
+          <ul>
+            {ride.riders.map((rider) => (
+              <li
+                className="border-t px-4 py-3 first:border-t-0"
+                key={rider.id}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <span className="break-words text-[15px] font-medium">
+                    {rider.firstName} {rider.lastName}
+                  </span>
+                  <span className="shrink-0 text-[13px] text-t2">
+                    {rider.id === ride.owner?.id
+                      ? "Organizer"
+                      : rider.id === session.user.id
+                        ? "You"
+                        : "Rider"}
+                  </span>
+                </div>
+                {(rider.phone || rider.email) && (
+                  <div className="mt-1 flex flex-col items-start">
+                    {rider.phone && <Phone value={rider.phone} />}
+                    {rider.email && (
+                      <a
+                        href={`mailto:${rider.email}`}
+                        className="break-all py-0.5 text-[13px] text-primary underline"
+                      >
+                        {rider.email}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!ride.riders.some((rider) => rider.phone || rider.email) && (
+            <p className="tt-foot px-4 py-2.5 text-[13px] text-t2">
+              Contact information will appear once you join.
+            </p>
+          )}
+        </Section>
+      )}
+
+      {!session && state === "open" && (
+        <Section title="Join this ride">
+          <div className="px-4 py-3">
+            <p className="text-[14px] leading-snug text-t2">
+              Sign in with your Rice Google account to join.
+            </p>
+            <Button asChild className="mt-3">
+              <Link href={`/login?next=${encodeURIComponent(`/rides/${id}`)}`}>
+                Sign in to join
+              </Link>
+            </Button>
+          </div>
+        </Section>
+      )}
+
+      {session && ride.status !== RideStatus.CANCELLED && (
+        <>
+          <RequireProfile>
+            <Section
+              title={
+                isOwner
+                  ? "You’re organizing"
+                  : isRider
+                    ? "You’re on this ride"
+                    : "Join this ride"
+              }
+            >
+              <div className="px-4 py-3.5">
+                {actionBlurb && (
+                  <p className="text-[14px] leading-snug text-t2">
+                    {actionBlurb}
                   </p>
                 )}
-              </CardContent>
-            </Card>
-          </>
-        )}
-        {!session && state === "open" && (
-          <Card className="shadow-none">
-            <CardHeader>
-              <h2>Join this ride</h2>
-              <p className="text-muted-foreground">
-                Sign in with your Rice account to join this ride.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <Button asChild>
-                <Link
-                  href={`/login?next=${encodeURIComponent(`/rides/${id}`)}`}
+                <div
+                  className={`flex flex-wrap items-center gap-2 ${actionBlurb ? "mt-3.5" : ""}`}
                 >
-                  Sign in to join
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-        {session && ride.status !== RideStatus.CANCELLED && (
-          <RequireProfile>
-            <Card className="shadow-none">
-              <CardHeader>
-                <h2>
-                  {isOwner
-                    ? "You’re driving"
-                    : isRider
-                      ? "You’re on this ride"
-                      : "Join this ride"}
-                </h2>
-                <p className="text-muted-foreground">
-                  {isOwner
-                    ? "Edit the details or cancel if plans change."
-                    : isRider
-                      ? "Your seat is saved. You can leave if your plans change."
-                      : state === "full"
-                        ? "This ride is full."
-                        : state === "past"
-                          ? "This ride has departed."
-                          : "Join to save a seat and see your driver’s contact details."}
-                </p>
-              </CardHeader>
-              <CardContent>
-                {isOwner ? (
-                  <div className="form-actions">
-                    <Button asChild>
-                      <Link href={`/rides/${id}/edit`}>Edit ride</Link>
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="outline" disabled={pending}>
-                          Cancel ride
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            Everyone on it will see that it was cancelled.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Keep ride</AlertDialogCancel>
-                          <AlertDialogAction
-                            variant="destructive"
-                            disabled={pending}
-                            onClick={() => void act("cancel")}
+                  {isOwner ? (
+                    <>
+                      <Button asChild={canChange} disabled={!canChange}>
+                        {canChange ? (
+                          <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                        ) : (
+                          "Edit ride"
+                        )}
+                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            variant="outline"
+                            disabled={pending || !canChange}
                           >
                             Cancel ride
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                ) : isRider ? (
-                  <Button
-                    variant="outline"
-                    disabled={pending}
-                    onClick={() => void act("leave")}
-                  >
-                    {pending ? "Leaving…" : "Leave ride"}
-                  </Button>
-                ) : (
-                  <Button
-                    disabled={pending || state === "full" || state === "past"}
-                    onClick={() => void act("join")}
-                  >
-                    {pending
-                      ? "Joining…"
-                      : state === "full"
-                        ? "Ride is full"
-                        : "Join this ride"}
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              Cancel this ride?
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              All riders will be notified.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Keep ride</AlertDialogCancel>
+                            <AlertDialogAction
+                              variant="destructive"
+                              disabled={pending}
+                              onClick={() => void act("cancel")}
+                            >
+                              Cancel ride
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </>
+                  ) : isRider ? (
+                    <Button
+                      variant="outline"
+                      disabled={pending || !canChange}
+                      onClick={() => void act("leave")}
+                    >
+                      {pending ? "Leaving…" : "Leave ride"}
+                    </Button>
+                  ) : (
+                    <Button
+                      disabled={pending || state === "full" || state === "past"}
+                      onClick={() => void act("join")}
+                    >
+                      {pending
+                        ? "Joining…"
+                        : state === "full"
+                          ? "Ride is full"
+                          : "Join this ride"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </Section>
           </RequireProfile>
-        )}
-        {actionError && (
-          <p className="form-error" role="alert">
-            {actionError}
-          </p>
-        )}
-        {actionSuccess && (
-          <p className="form-success" role="status">
-            {actionSuccess}
-          </p>
-        )}
-      </div>
-    </div>
+        </>
+      )}
+
+      {actionError && (
+        <p
+          className="px-4 pt-3 text-[14px] text-destructive sm:px-0"
+          role="alert"
+        >
+          {actionError}
+        </p>
+      )}
+
+      <p className="sr-only" role="status">
+        {actionSuccess}
+      </p>
+    </PageShell>
   );
 }

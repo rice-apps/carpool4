@@ -3,7 +3,12 @@
 /* eslint-disable */
 // @ts-nocheck
 
-import { GetUserRequest, GetUserResponse, UpdateUserRequest, UpdateUserResponse } from "./user_pb.js";
+import {
+  GetUserRequest,
+  GetUserResponse,
+  UpdateUserRequest,
+  UpdateUserResponse,
+} from "./user_pb.js";
 import { MethodKind } from "@bufbuild/protobuf";
 
 /**
@@ -30,6 +35,5 @@ export const UserService = {
       O: UpdateUserResponse,
       kind: MethodKind.Unary,
     },
-  }
+  },
 } as const;
-

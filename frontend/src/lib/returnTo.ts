@@ -1,7 +1,11 @@
 export const returnToKey = "carpool-return-to";
 
 export function safeReturnTo(value: string | null): string {
-  if (!value?.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+  if (
+    !value?.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
     return "/";
   }
   for (const character of value) {

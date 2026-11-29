@@ -1,47 +1,74 @@
 "use client";
 
 import { useParams } from "next/navigation";
+
 import { useQuery } from "@connectrpc/connect-query";
-import { getRide } from "../../../../../gen/carpool/v1/ride-RideService_connectquery";
-import { RideForm } from "../../../../../components/RideForm";
-import { useAuth } from "../../../../../lib/auth";
-import { RideStatus } from "../../../../../gen/carpool/v1/ride_pb";
-import { requestErrorMessage } from "../../../../../lib/requestError";
-import { Button } from "../../../../../components/ui/button";
+
+import { getRide } from "@/gen/carpool/v1/ride-RideService_connectquery";
+import { RideStatus } from "@/gen/carpool/v1/ride_pb";
+
+import { useAuth } from "@/lib/auth";
+import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { acceptsChanges } from "@/lib/ride";
+
+import { MessageScreen } from "@/components/MessageScreen";
+import { RideForm } from "@/components/ride/RideForm";
+import {
+  RideError,
+  RideLoading,
+  RideMissing,
+} from "@/components/ride/RideFallback";
+
+function CannotEdit({ id, reason }: { id: string; reason: string }) {
+  return (
+    <MessageScreen
+      title="You can’t edit this ride"
+      back={`/rides/${id}`}
+      backLabel="Back to ride"
+    >
+      {reason}
+    </MessageScreen>
+  );
+}
 
 export default function EditRidePage() {
   const id = useParams<{ id: string }>()?.id || "";
   const { session } = useAuth();
   const { data, error, isLoading, refetch } = useQuery(getRide, { id });
-  if (isLoading)
-    return (
-      <div className="page-container list-message" role="status">
-        Loading ride…
-      </div>
-    );
+
+  if (isLoading) return <RideLoading />;
+  if (error && isNotFound(error)) return <RideMissing />;
   if (error)
     return (
-      <div className="page-container list-message" role="alert">
-        {requestErrorMessage(
+      <RideError
+        message={requestErrorMessage(
           error,
           "Getting ride details",
-          "Couldn’t load this ride.",
-        )}{" "}
-        <Button variant="outline" onClick={() => void refetch()}>
-          Try again
-        </Button>
-      </div>
+          "Check your connection and try again.",
+        )}
+        onRetry={() => void refetch()}
+      />
     );
-  if (!data?.ride)
-    return <div className="page-container list-message">Ride not found.</div>;
-  if (
-    data.ride.owner?.id !== session?.user.id ||
-    data.ride.status === RideStatus.CANCELLED
-  )
+  if (!data?.ride) return <RideMissing />;
+
+  if (data.ride.owner?.id !== session?.user.id)
     return (
-      <div className="page-container list-message">
-        This ride can’t be edited.
-      </div>
+      <CannotEdit id={id} reason="Only the organizer can change a ride." />
     );
+  if (data.ride.status === RideStatus.CANCELLED)
+    return (
+      <CannotEdit
+        id={id}
+        reason="This ride was cancelled, so it can’t be changed."
+      />
+    );
+  if (!acceptsChanges(data.ride))
+    return (
+      <CannotEdit
+        id={id}
+        reason="This ride has departed, so it can’t be changed."
+      />
+    );
+
   return <RideForm ride={data.ride} />;
 }
