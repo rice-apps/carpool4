@@ -144,6 +144,7 @@ export function MonthGrid({
           const day = index + 1;
           const key = keyOf(cursor.year, cursor.month, day);
           const selected = key === value;
+          const isToday = key === today;
           const disabled = Boolean(min) && key < min!;
           return (
             <button
@@ -156,13 +157,14 @@ export function MonthGrid({
               tabIndex={key === active ? 0 : -1}
               onFocus={() => setActive(key)}
               onClick={() => onChange(key)}
-              className={`h-8 rounded-md text-[14px] tabular-nums outline-none ${
+              /* Today is outlined, the chosen day is filled. */
+              className={`mx-auto size-8 rounded-full text-[14px] tabular-nums ${
                 disabled
                   ? "text-t3 opacity-40"
                   : selected
                     ? "bg-primary font-bold text-primary-foreground"
-                    : key === today
-                      ? "font-bold text-primary hover:bg-fill"
+                    : isToday
+                      ? "ring-1 ring-inset ring-primary font-bold text-primary hover:bg-fill"
                       : "hover:bg-fill"
               }`}
             >
