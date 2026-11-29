@@ -2,18 +2,8 @@
 // @generated from file carpool/v1/ride.proto (package carpool.v1, syntax proto3)
 /* eslint-disable */
 
-import type {
-  GenEnum,
-  GenFile,
-  GenMessage,
-  GenService,
-} from "@bufbuild/protobuf/codegenv2";
-import {
-  enumDesc,
-  fileDesc,
-  messageDesc,
-  serviceDesc,
-} from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { User } from "./user_pb";
 import { file_carpool_v1_user } from "./user_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
@@ -24,16 +14,8 @@ import type { Message } from "@bufbuild/protobuf";
 /**
  * Describes the file carpool/v1/ride.proto.
  */
-export const file_carpool_v1_ride: GenFile =
-  /*@__PURE__*/
-  fileDesc(
-    "ChVjYXJwb29sL3YxL3JpZGUucHJvdG8SCmNhcnBvb2wudjEiNgoITG9jYXRpb24SCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDwoHYWRkcmVzcxgDIAEoCSLMAgoEUmlkZRIKCgJpZBgBIAEoCRIyCg5kZXBhcnR1cmVfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoSZGVwYXJ0dXJlX2xvY2F0aW9uGAMgASgLMhQuY2FycG9vbC52MS5Mb2NhdGlvbhIuChBhcnJpdmFsX2xvY2F0aW9uGAQgASgLMhQuY2FycG9vbC52MS5Mb2NhdGlvbhIfCgVvd25lchgFIAEoCzIQLmNhcnBvb2wudjEuVXNlchIgCgZyaWRlcnMYBiADKAsyEC5jYXJwb29sLnYxLlVzZXISDQoFbm90ZXMYByABKAkSEAoIY2FwYWNpdHkYCCABKAUSJgoGc3RhdHVzGAkgASgOMhYuY2FycG9vbC52MS5SaWRlU3RhdHVzEhYKDm9jY3VwaWVkX3NlYXRzGAogASgFIiYKDkdldFJpZGVSZXF1ZXN0EhQKAmlkGAEgASgJQgi6SAVyA7ABASIxCg9HZXRSaWRlUmVzcG9uc2USHgoEcmlkZRgBIAEoCzIQLmNhcnBvb2wudjEuUmlkZSLIAgoQTGlzdFJpZGVzUmVxdWVzdBIsChVkZXBhcnR1cmVfbG9jYXRpb25faWQYASABKAlCCLpIBXIDsAEBSACIAQESKgoTYXJyaXZhbF9sb2NhdGlvbl9pZBgCIAEoCUIIukgFcgOwAQFIAYgBARI4Cg9kZXBhcnR1cmVfYWZ0ZXIYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSAKIAQESOQoQZGVwYXJ0dXJlX2JlZm9yZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIA4gBAUIYChZfZGVwYXJ0dXJlX2xvY2F0aW9uX2lkQhYKFF9hcnJpdmFsX2xvY2F0aW9uX2lkQhIKEF9kZXBhcnR1cmVfYWZ0ZXJCEwoRX2RlcGFydHVyZV9iZWZvcmVKBAgFEAZKBAgGEAciOgoRTGlzdFJpZGVzUmVzcG9uc2USHwoFcmlkZXMYASADKAsyEC5jYXJwb29sLnYxLlJpZGVKBAgCEAMiIAoSTGlzdE15UmlkZXNSZXF1ZXN0SgQIARACSgQIAhADIjwKE0xpc3RNeVJpZGVzUmVzcG9uc2USHwoFcmlkZXMYASADKAsyEC5jYXJwb29sLnYxLlJpZGVKBAgCEAMi0wEKEUNyZWF0ZVJpZGVSZXF1ZXN0EjoKDmRlcGFydHVyZV90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGukgDyAEBEicKFWRlcGFydHVyZV9sb2NhdGlvbl9pZBgCIAEoCUIIukgFcgOwAQESJQoTYXJyaXZhbF9sb2NhdGlvbl9pZBgDIAEoCUIIukgFcgOwAQESFwoFbm90ZXMYBCABKAlCCLpIBXIDGPQDEhkKCGNhcGFjaXR5GAUgASgFQge6SAQaAiAAIjQKEkNyZWF0ZVJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIukBChFVcGRhdGVSaWRlUmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQESOgoOZGVwYXJ0dXJlX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQga6SAPIAQESJwoVZGVwYXJ0dXJlX2xvY2F0aW9uX2lkGAMgASgJQgi6SAVyA7ABARIlChNhcnJpdmFsX2xvY2F0aW9uX2lkGAQgASgJQgi6SAVyA7ABARIXCgVub3RlcxgFIAEoCUIIukgFcgMY9AMSGQoIY2FwYWNpdHkYBiABKAVCB7pIBBoCIAAiNAoSVXBkYXRlUmlkZVJlc3BvbnNlEh4KBHJpZGUYASABKAsyEC5jYXJwb29sLnYxLlJpZGUiKQoRQ2FuY2VsUmlkZVJlcXVlc3QSFAoCaWQYASABKAlCCLpIBXIDsAEBIjQKEkNhbmNlbFJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIiwKD0pvaW5SaWRlUmVxdWVzdBIZCgdyaWRlX2lkGAEgASgJQgi6SAVyA7ABASIyChBKb2luUmlkZVJlc3BvbnNlEh4KBHJpZGUYASABKAsyEC5jYXJwb29sLnYxLlJpZGUiLQoQTGVhdmVSaWRlUmVxdWVzdBIZCgdyaWRlX2lkGAEgASgJQgi6SAVyA7ABASIzChFMZWF2ZVJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIhYKFExpc3RMb2NhdGlvbnNSZXF1ZXN0IkAKFUxpc3RMb2NhdGlvbnNSZXNwb25zZRInCglsb2NhdGlvbnMYASADKAsyFC5jYXJwb29sLnYxLkxvY2F0aW9uKlwKClJpZGVTdGF0dXMSGwoXUklERV9TVEFUVVNfVU5TUEVDSUZJRUQQABIWChJSSURFX1NUQVRVU19BQ1RJVkUQARIZChVSSURFX1NUQVRVU19DQU5DRUxMRUQQAjK5BQoLUmlkZVNlcnZpY2USQgoHR2V0UmlkZRIaLmNhcnBvb2wudjEuR2V0UmlkZVJlcXVlc3QaGy5jYXJwb29sLnYxLkdldFJpZGVSZXNwb25zZRJICglMaXN0UmlkZXMSHC5jYXJwb29sLnYxLkxpc3RSaWRlc1JlcXVlc3QaHS5jYXJwb29sLnYxLkxpc3RSaWRlc1Jlc3BvbnNlEk4KC0xpc3RNeVJpZGVzEh4uY2FycG9vbC52MS5MaXN0TXlSaWRlc1JlcXVlc3QaHy5jYXJwb29sLnYxLkxpc3RNeVJpZGVzUmVzcG9uc2USSwoKQ3JlYXRlUmlkZRIdLmNhcnBvb2wudjEuQ3JlYXRlUmlkZVJlcXVlc3QaHi5jYXJwb29sLnYxLkNyZWF0ZVJpZGVSZXNwb25zZRJLCgpVcGRhdGVSaWRlEh0uY2FycG9vbC52MS5VcGRhdGVSaWRlUmVxdWVzdBoeLmNhcnBvb2wudjEuVXBkYXRlUmlkZVJlc3BvbnNlEksKCkNhbmNlbFJpZGUSHS5jYXJwb29sLnYxLkNhbmNlbFJpZGVSZXF1ZXN0Gh4uY2FycG9vbC52MS5DYW5jZWxSaWRlUmVzcG9uc2USRQoISm9pblJpZGUSGy5jYXJwb29sLnYxLkpvaW5SaWRlUmVxdWVzdBocLmNhcnBvb2wudjEuSm9pblJpZGVSZXNwb25zZRJICglMZWF2ZVJpZGUSHC5jYXJwb29sLnYxLkxlYXZlUmlkZVJlcXVlc3QaHS5jYXJwb29sLnYxLkxlYXZlUmlkZVJlc3BvbnNlElQKDUxpc3RMb2NhdGlvbnMSIC5jYXJwb29sLnYxLkxpc3RMb2NhdGlvbnNSZXF1ZXN0GiEuY2FycG9vbC52MS5MaXN0TG9jYXRpb25zUmVzcG9uc2VCSVpHZ2l0aHViLmNvbS9yaWNlLWFwcHMvY2FycG9vbDQvYmFja2VuZC9pbnRlcm5hbC9nZW4vY2FycG9vbC92MTtjYXJwb29sdjFiBnByb3RvMw",
-    [
-      file_carpool_v1_user,
-      file_google_protobuf_timestamp,
-      file_buf_validate_validate,
-    ],
-  );
+export const file_carpool_v1_ride: GenFile = /*@__PURE__*/
+  fileDesc("ChVjYXJwb29sL3YxL3JpZGUucHJvdG8SCmNhcnBvb2wudjEiNgoITG9jYXRpb24SCgoCaWQYASABKAkSDQoFdGl0bGUYAiABKAkSDwoHYWRkcmVzcxgDIAEoCSLMAgoEUmlkZRIKCgJpZBgBIAEoCRIyCg5kZXBhcnR1cmVfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoSZGVwYXJ0dXJlX2xvY2F0aW9uGAMgASgLMhQuY2FycG9vbC52MS5Mb2NhdGlvbhIuChBhcnJpdmFsX2xvY2F0aW9uGAQgASgLMhQuY2FycG9vbC52MS5Mb2NhdGlvbhIfCgVvd25lchgFIAEoCzIQLmNhcnBvb2wudjEuVXNlchIgCgZyaWRlcnMYBiADKAsyEC5jYXJwb29sLnYxLlVzZXISDQoFbm90ZXMYByABKAkSEAoIY2FwYWNpdHkYCCABKAUSJgoGc3RhdHVzGAkgASgOMhYuY2FycG9vbC52MS5SaWRlU3RhdHVzEhYKDm9jY3VwaWVkX3NlYXRzGAogASgFIiYKDkdldFJpZGVSZXF1ZXN0EhQKAmlkGAEgASgJQgi6SAVyA7ABASIxCg9HZXRSaWRlUmVzcG9uc2USHgoEcmlkZRgBIAEoCzIQLmNhcnBvb2wudjEuUmlkZSLIAgoQTGlzdFJpZGVzUmVxdWVzdBIsChVkZXBhcnR1cmVfbG9jYXRpb25faWQYASABKAlCCLpIBXIDsAEBSACIAQESKgoTYXJyaXZhbF9sb2NhdGlvbl9pZBgCIAEoCUIIukgFcgOwAQFIAYgBARI4Cg9kZXBhcnR1cmVfYWZ0ZXIYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSAKIAQESOQoQZGVwYXJ0dXJlX2JlZm9yZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIA4gBAUIYChZfZGVwYXJ0dXJlX2xvY2F0aW9uX2lkQhYKFF9hcnJpdmFsX2xvY2F0aW9uX2lkQhIKEF9kZXBhcnR1cmVfYWZ0ZXJCEwoRX2RlcGFydHVyZV9iZWZvcmVKBAgFEAZKBAgGEAciOgoRTGlzdFJpZGVzUmVzcG9uc2USHwoFcmlkZXMYASADKAsyEC5jYXJwb29sLnYxLlJpZGVKBAgCEAMiIAoSTGlzdE15UmlkZXNSZXF1ZXN0SgQIARACSgQIAhADIjwKE0xpc3RNeVJpZGVzUmVzcG9uc2USHwoFcmlkZXMYASADKAsyEC5jYXJwb29sLnYxLlJpZGVKBAgCEAMi0wEKEUNyZWF0ZVJpZGVSZXF1ZXN0EjoKDmRlcGFydHVyZV90aW1lGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGukgDyAEBEicKFWRlcGFydHVyZV9sb2NhdGlvbl9pZBgCIAEoCUIIukgFcgOwAQESJQoTYXJyaXZhbF9sb2NhdGlvbl9pZBgDIAEoCUIIukgFcgOwAQESFwoFbm90ZXMYBCABKAlCCLpIBXIDGPQDEhkKCGNhcGFjaXR5GAUgASgFQge6SAQaAiAAIjQKEkNyZWF0ZVJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIukBChFVcGRhdGVSaWRlUmVxdWVzdBIUCgJpZBgBIAEoCUIIukgFcgOwAQESOgoOZGVwYXJ0dXJlX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQga6SAPIAQESJwoVZGVwYXJ0dXJlX2xvY2F0aW9uX2lkGAMgASgJQgi6SAVyA7ABARIlChNhcnJpdmFsX2xvY2F0aW9uX2lkGAQgASgJQgi6SAVyA7ABARIXCgVub3RlcxgFIAEoCUIIukgFcgMY9AMSGQoIY2FwYWNpdHkYBiABKAVCB7pIBBoCIAAiNAoSVXBkYXRlUmlkZVJlc3BvbnNlEh4KBHJpZGUYASABKAsyEC5jYXJwb29sLnYxLlJpZGUiKQoRQ2FuY2VsUmlkZVJlcXVlc3QSFAoCaWQYASABKAlCCLpIBXIDsAEBIjQKEkNhbmNlbFJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIiwKD0pvaW5SaWRlUmVxdWVzdBIZCgdyaWRlX2lkGAEgASgJQgi6SAVyA7ABASIyChBKb2luUmlkZVJlc3BvbnNlEh4KBHJpZGUYASABKAsyEC5jYXJwb29sLnYxLlJpZGUiLQoQTGVhdmVSaWRlUmVxdWVzdBIZCgdyaWRlX2lkGAEgASgJQgi6SAVyA7ABASIzChFMZWF2ZVJpZGVSZXNwb25zZRIeCgRyaWRlGAEgASgLMhAuY2FycG9vbC52MS5SaWRlIhYKFExpc3RMb2NhdGlvbnNSZXF1ZXN0IkAKFUxpc3RMb2NhdGlvbnNSZXNwb25zZRInCglsb2NhdGlvbnMYASADKAsyFC5jYXJwb29sLnYxLkxvY2F0aW9uKlwKClJpZGVTdGF0dXMSGwoXUklERV9TVEFUVVNfVU5TUEVDSUZJRUQQABIWChJSSURFX1NUQVRVU19BQ1RJVkUQARIZChVSSURFX1NUQVRVU19DQU5DRUxMRUQQAjK5BQoLUmlkZVNlcnZpY2USQgoHR2V0UmlkZRIaLmNhcnBvb2wudjEuR2V0UmlkZVJlcXVlc3QaGy5jYXJwb29sLnYxLkdldFJpZGVSZXNwb25zZRJICglMaXN0UmlkZXMSHC5jYXJwb29sLnYxLkxpc3RSaWRlc1JlcXVlc3QaHS5jYXJwb29sLnYxLkxpc3RSaWRlc1Jlc3BvbnNlEk4KC0xpc3RNeVJpZGVzEh4uY2FycG9vbC52MS5MaXN0TXlSaWRlc1JlcXVlc3QaHy5jYXJwb29sLnYxLkxpc3RNeVJpZGVzUmVzcG9uc2USSwoKQ3JlYXRlUmlkZRIdLmNhcnBvb2wudjEuQ3JlYXRlUmlkZVJlcXVlc3QaHi5jYXJwb29sLnYxLkNyZWF0ZVJpZGVSZXNwb25zZRJLCgpVcGRhdGVSaWRlEh0uY2FycG9vbC52MS5VcGRhdGVSaWRlUmVxdWVzdBoeLmNhcnBvb2wudjEuVXBkYXRlUmlkZVJlc3BvbnNlEksKCkNhbmNlbFJpZGUSHS5jYXJwb29sLnYxLkNhbmNlbFJpZGVSZXF1ZXN0Gh4uY2FycG9vbC52MS5DYW5jZWxSaWRlUmVzcG9uc2USRQoISm9pblJpZGUSGy5jYXJwb29sLnYxLkpvaW5SaWRlUmVxdWVzdBocLmNhcnBvb2wudjEuSm9pblJpZGVSZXNwb25zZRJICglMZWF2ZVJpZGUSHC5jYXJwb29sLnYxLkxlYXZlUmlkZVJlcXVlc3QaHS5jYXJwb29sLnYxLkxlYXZlUmlkZVJlc3BvbnNlElQKDUxpc3RMb2NhdGlvbnMSIC5jYXJwb29sLnYxLkxpc3RMb2NhdGlvbnNSZXF1ZXN0GiEuY2FycG9vbC52MS5MaXN0TG9jYXRpb25zUmVzcG9uc2VCSVpHZ2l0aHViLmNvbS9yaWNlLWFwcHMvY2FycG9vbDQvYmFja2VuZC9pbnRlcm5hbC9nZW4vY2FycG9vbC92MTtjYXJwb29sdjFiBnByb3RvMw", [file_carpool_v1_user, file_google_protobuf_timestamp, file_buf_validate_validate]);
 
 /**
  * Location is a curated place riders can select; clients cannot create one.
@@ -61,8 +43,7 @@ export type Location = Message<"carpool.v1.Location"> & {
  * Describes the message carpool.v1.Location.
  * Use `create(LocationSchema)` to create a new message.
  */
-export const LocationSchema: GenMessage<Location> =
-  /*@__PURE__*/
+export const LocationSchema: GenMessage<Location> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 0);
 
 /**
@@ -134,8 +115,7 @@ export type Ride = Message<"carpool.v1.Ride"> & {
  * Describes the message carpool.v1.Ride.
  * Use `create(RideSchema)` to create a new message.
  */
-export const RideSchema: GenMessage<Ride> =
-  /*@__PURE__*/
+export const RideSchema: GenMessage<Ride> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 1);
 
 /**
@@ -154,8 +134,7 @@ export type GetRideRequest = Message<"carpool.v1.GetRideRequest"> & {
  * Describes the message carpool.v1.GetRideRequest.
  * Use `create(GetRideRequestSchema)` to create a new message.
  */
-export const GetRideRequestSchema: GenMessage<GetRideRequest> =
-  /*@__PURE__*/
+export const GetRideRequestSchema: GenMessage<GetRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 2);
 
 /**
@@ -174,8 +153,7 @@ export type GetRideResponse = Message<"carpool.v1.GetRideResponse"> & {
  * Describes the message carpool.v1.GetRideResponse.
  * Use `create(GetRideResponseSchema)` to create a new message.
  */
-export const GetRideResponseSchema: GenMessage<GetRideResponse> =
-  /*@__PURE__*/
+export const GetRideResponseSchema: GenMessage<GetRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 3);
 
 /**
@@ -211,8 +189,7 @@ export type ListRidesRequest = Message<"carpool.v1.ListRidesRequest"> & {
  * Describes the message carpool.v1.ListRidesRequest.
  * Use `create(ListRidesRequestSchema)` to create a new message.
  */
-export const ListRidesRequestSchema: GenMessage<ListRidesRequest> =
-  /*@__PURE__*/
+export const ListRidesRequestSchema: GenMessage<ListRidesRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 4);
 
 /**
@@ -231,8 +208,7 @@ export type ListRidesResponse = Message<"carpool.v1.ListRidesResponse"> & {
  * Describes the message carpool.v1.ListRidesResponse.
  * Use `create(ListRidesResponseSchema)` to create a new message.
  */
-export const ListRidesResponseSchema: GenMessage<ListRidesResponse> =
-  /*@__PURE__*/
+export const ListRidesResponseSchema: GenMessage<ListRidesResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 5);
 
 /**
@@ -240,14 +216,14 @@ export const ListRidesResponseSchema: GenMessage<ListRidesResponse> =
  *
  * @generated from message carpool.v1.ListMyRidesRequest
  */
-export type ListMyRidesRequest = Message<"carpool.v1.ListMyRidesRequest"> & {};
+export type ListMyRidesRequest = Message<"carpool.v1.ListMyRidesRequest"> & {
+};
 
 /**
  * Describes the message carpool.v1.ListMyRidesRequest.
  * Use `create(ListMyRidesRequestSchema)` to create a new message.
  */
-export const ListMyRidesRequestSchema: GenMessage<ListMyRidesRequest> =
-  /*@__PURE__*/
+export const ListMyRidesRequestSchema: GenMessage<ListMyRidesRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 6);
 
 /**
@@ -266,8 +242,7 @@ export type ListMyRidesResponse = Message<"carpool.v1.ListMyRidesResponse"> & {
  * Describes the message carpool.v1.ListMyRidesResponse.
  * Use `create(ListMyRidesResponseSchema)` to create a new message.
  */
-export const ListMyRidesResponseSchema: GenMessage<ListMyRidesResponse> =
-  /*@__PURE__*/
+export const ListMyRidesResponseSchema: GenMessage<ListMyRidesResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 7);
 
 /**
@@ -308,8 +283,7 @@ export type CreateRideRequest = Message<"carpool.v1.CreateRideRequest"> & {
  * Describes the message carpool.v1.CreateRideRequest.
  * Use `create(CreateRideRequestSchema)` to create a new message.
  */
-export const CreateRideRequestSchema: GenMessage<CreateRideRequest> =
-  /*@__PURE__*/
+export const CreateRideRequestSchema: GenMessage<CreateRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 8);
 
 /**
@@ -328,8 +302,7 @@ export type CreateRideResponse = Message<"carpool.v1.CreateRideResponse"> & {
  * Describes the message carpool.v1.CreateRideResponse.
  * Use `create(CreateRideResponseSchema)` to create a new message.
  */
-export const CreateRideResponseSchema: GenMessage<CreateRideResponse> =
-  /*@__PURE__*/
+export const CreateRideResponseSchema: GenMessage<CreateRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 9);
 
 /**
@@ -375,8 +348,7 @@ export type UpdateRideRequest = Message<"carpool.v1.UpdateRideRequest"> & {
  * Describes the message carpool.v1.UpdateRideRequest.
  * Use `create(UpdateRideRequestSchema)` to create a new message.
  */
-export const UpdateRideRequestSchema: GenMessage<UpdateRideRequest> =
-  /*@__PURE__*/
+export const UpdateRideRequestSchema: GenMessage<UpdateRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 10);
 
 /**
@@ -395,8 +367,7 @@ export type UpdateRideResponse = Message<"carpool.v1.UpdateRideResponse"> & {
  * Describes the message carpool.v1.UpdateRideResponse.
  * Use `create(UpdateRideResponseSchema)` to create a new message.
  */
-export const UpdateRideResponseSchema: GenMessage<UpdateRideResponse> =
-  /*@__PURE__*/
+export const UpdateRideResponseSchema: GenMessage<UpdateRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 11);
 
 /**
@@ -415,8 +386,7 @@ export type CancelRideRequest = Message<"carpool.v1.CancelRideRequest"> & {
  * Describes the message carpool.v1.CancelRideRequest.
  * Use `create(CancelRideRequestSchema)` to create a new message.
  */
-export const CancelRideRequestSchema: GenMessage<CancelRideRequest> =
-  /*@__PURE__*/
+export const CancelRideRequestSchema: GenMessage<CancelRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 12);
 
 /**
@@ -435,8 +405,7 @@ export type CancelRideResponse = Message<"carpool.v1.CancelRideResponse"> & {
  * Describes the message carpool.v1.CancelRideResponse.
  * Use `create(CancelRideResponseSchema)` to create a new message.
  */
-export const CancelRideResponseSchema: GenMessage<CancelRideResponse> =
-  /*@__PURE__*/
+export const CancelRideResponseSchema: GenMessage<CancelRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 13);
 
 /**
@@ -455,8 +424,7 @@ export type JoinRideRequest = Message<"carpool.v1.JoinRideRequest"> & {
  * Describes the message carpool.v1.JoinRideRequest.
  * Use `create(JoinRideRequestSchema)` to create a new message.
  */
-export const JoinRideRequestSchema: GenMessage<JoinRideRequest> =
-  /*@__PURE__*/
+export const JoinRideRequestSchema: GenMessage<JoinRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 14);
 
 /**
@@ -475,8 +443,7 @@ export type JoinRideResponse = Message<"carpool.v1.JoinRideResponse"> & {
  * Describes the message carpool.v1.JoinRideResponse.
  * Use `create(JoinRideResponseSchema)` to create a new message.
  */
-export const JoinRideResponseSchema: GenMessage<JoinRideResponse> =
-  /*@__PURE__*/
+export const JoinRideResponseSchema: GenMessage<JoinRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 15);
 
 /**
@@ -495,8 +462,7 @@ export type LeaveRideRequest = Message<"carpool.v1.LeaveRideRequest"> & {
  * Describes the message carpool.v1.LeaveRideRequest.
  * Use `create(LeaveRideRequestSchema)` to create a new message.
  */
-export const LeaveRideRequestSchema: GenMessage<LeaveRideRequest> =
-  /*@__PURE__*/
+export const LeaveRideRequestSchema: GenMessage<LeaveRideRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 16);
 
 /**
@@ -515,8 +481,7 @@ export type LeaveRideResponse = Message<"carpool.v1.LeaveRideResponse"> & {
  * Describes the message carpool.v1.LeaveRideResponse.
  * Use `create(LeaveRideResponseSchema)` to create a new message.
  */
-export const LeaveRideResponseSchema: GenMessage<LeaveRideResponse> =
-  /*@__PURE__*/
+export const LeaveRideResponseSchema: GenMessage<LeaveRideResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 17);
 
 /**
@@ -524,15 +489,14 @@ export const LeaveRideResponseSchema: GenMessage<LeaveRideResponse> =
  *
  * @generated from message carpool.v1.ListLocationsRequest
  */
-export type ListLocationsRequest =
-  Message<"carpool.v1.ListLocationsRequest"> & {};
+export type ListLocationsRequest = Message<"carpool.v1.ListLocationsRequest"> & {
+};
 
 /**
  * Describes the message carpool.v1.ListLocationsRequest.
  * Use `create(ListLocationsRequestSchema)` to create a new message.
  */
-export const ListLocationsRequestSchema: GenMessage<ListLocationsRequest> =
-  /*@__PURE__*/
+export const ListLocationsRequestSchema: GenMessage<ListLocationsRequest> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 18);
 
 /**
@@ -540,20 +504,18 @@ export const ListLocationsRequestSchema: GenMessage<ListLocationsRequest> =
  *
  * @generated from message carpool.v1.ListLocationsResponse
  */
-export type ListLocationsResponse =
-  Message<"carpool.v1.ListLocationsResponse"> & {
-    /**
-     * @generated from field: repeated carpool.v1.Location locations = 1;
-     */
-    locations: Location[];
-  };
+export type ListLocationsResponse = Message<"carpool.v1.ListLocationsResponse"> & {
+  /**
+   * @generated from field: repeated carpool.v1.Location locations = 1;
+   */
+  locations: Location[];
+};
 
 /**
  * Describes the message carpool.v1.ListLocationsResponse.
  * Use `create(ListLocationsResponseSchema)` to create a new message.
  */
-export const ListLocationsResponseSchema: GenMessage<ListLocationsResponse> =
-  /*@__PURE__*/
+export const ListLocationsResponseSchema: GenMessage<ListLocationsResponse> = /*@__PURE__*/
   messageDesc(file_carpool_v1_ride, 19);
 
 /**
@@ -581,8 +543,7 @@ export enum RideStatus {
 /**
  * Describes the enum carpool.v1.RideStatus.
  */
-export const RideStatusSchema: GenEnum<RideStatus> =
-  /*@__PURE__*/
+export const RideStatusSchema: GenEnum<RideStatus> = /*@__PURE__*/
   enumDesc(file_carpool_v1_ride, 0);
 
 /**
@@ -601,7 +562,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof GetRideRequestSchema;
     output: typeof GetRideResponseSchema;
-  };
+  },
   /**
    * ListRides finds active trips for authenticated or anonymous viewers.
    *
@@ -611,7 +572,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof ListRidesRequestSchema;
     output: typeof ListRidesResponseSchema;
-  };
+  },
   /**
    * ListMyRides returns trips the caller owns or occupies, including cancellations.
    *
@@ -621,7 +582,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof ListMyRidesRequestSchema;
     output: typeof ListMyRidesResponseSchema;
-  };
+  },
   /**
    * CreateRide posts a trip and reserves the owner's seat in one transaction.
    *
@@ -631,7 +592,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof CreateRideRequestSchema;
     output: typeof CreateRideResponseSchema;
-  };
+  },
   /**
    * UpdateRide changes an active trip owned by the caller.
    *
@@ -641,7 +602,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof UpdateRideRequestSchema;
     output: typeof UpdateRideResponseSchema;
-  };
+  },
   /**
    * CancelRide retains an owned trip but marks it cancelled.
    *
@@ -651,7 +612,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof CancelRideRequestSchema;
     output: typeof CancelRideResponseSchema;
-  };
+  },
   /**
    * JoinRide adds the caller if the trip is active and has a free seat.
    *
@@ -661,7 +622,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof JoinRideRequestSchema;
     output: typeof JoinRideResponseSchema;
-  };
+  },
   /**
    * LeaveRide removes the caller from a trip they joined; owners cannot leave.
    *
@@ -671,7 +632,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof LeaveRideRequestSchema;
     output: typeof LeaveRideResponseSchema;
-  };
+  },
   /**
    * ListLocations publicly returns the curated places accepted by ride requests.
    *
@@ -681,5 +642,7 @@ export const RideService: GenService<{
     methodKind: "unary";
     input: typeof ListLocationsRequestSchema;
     output: typeof ListLocationsResponseSchema;
-  };
-}> = /*@__PURE__*/ serviceDesc(file_carpool_v1_ride, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_carpool_v1_ride, 0);
+
