@@ -7,6 +7,8 @@ import "./globals.css";
 
 import { AppShell } from "@/components/AppShell";
 
+import { SITE } from "@/lib/site";
+
 import { Providers } from "@/app/providers";
 
 const sans = Schibsted_Grotesk({
@@ -15,13 +17,26 @@ const sans = Schibsted_Grotesk({
   display: "swap",
 });
 
-// oxlint-disable-next-line react/only-export-components
 export const metadata: Metadata = {
-  title: "Rice Carpool",
-  description: "Find a seat or share a ride with a fellow Rice student.",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: SITE.name,
+    description: SITE.description,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE.name,
+    description: SITE.description,
+  },
 };
 
-// oxlint-disable-next-line react/only-export-components
 export const viewport: Viewport = {
   themeColor: "#f8f8f5",
   viewportFit: "cover",
