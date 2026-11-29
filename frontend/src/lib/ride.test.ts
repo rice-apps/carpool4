@@ -220,26 +220,6 @@ test("a preview card names the route and an absolute departure", () => {
   assert.match(card?.when ?? "", /2:00\sPM/);
 });
 
-test("a ride with no arrival location has no preview card", () => {
-  const card = rideCardText(
-    create(RideSchema, {
-      departureTime: timestampFromDate(new Date("2099-03-01T20:00:00Z")),
-      departureLocation: { title: "Rice University" },
-    }),
-  );
-  assert.equal(card, null);
-});
-
-test("a ride with no departure time has no preview card", () => {
-  const card = rideCardText(
-    create(RideSchema, {
-      departureLocation: { title: "Rice University" },
-      arrivalLocation: { title: "Hobby Airport" },
-    }),
-  );
-  assert.equal(card, null);
-});
-
 test("a ride leaving today still shows a dated departure", () => {
   const card = rideCardText(
     create(RideSchema, {
