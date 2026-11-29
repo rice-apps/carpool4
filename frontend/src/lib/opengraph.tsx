@@ -15,21 +15,20 @@ const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
 const ARROW_GAP = 24;
 
-const asset = (file: string) =>
-  readFileSync(join(process.cwd(), "src/app", file));
+const asset = (path: string) => readFileSync(join(process.cwd(), path));
 
-const ARROW = `data:image/svg+xml;base64,${asset("icon.svg").toString("base64")}`;
+const ARROW = `data:image/svg+xml;base64,${asset("src/app/icon.svg").toString("base64")}`;
 
 const fonts = [
   {
     name: "Schibsted Grotesk",
-    data: asset("SchibstedGrotesk-Regular.ttf"),
+    data: asset("src/fonts/SchibstedGrotesk-Regular.ttf"),
     weight: 400 as const,
     style: "normal" as const,
   },
   {
     name: "Schibsted Grotesk",
-    data: asset("SchibstedGrotesk-ExtraBold.ttf"),
+    data: asset("src/fonts/SchibstedGrotesk-ExtraBold.ttf"),
     weight: 800 as const,
     style: "normal" as const,
   },
