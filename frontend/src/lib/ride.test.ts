@@ -13,6 +13,7 @@ import {
   formatDayLabel,
   groupRidesByDay,
   relativeDayLabel,
+  rideCardText,
   seatDetail,
   seatWords,
   shiftDayKey,
@@ -202,4 +203,30 @@ test("a cancelled ride accepts no changes, whenever it leaves", () => {
     acceptsChanges(rideAt("2099-03-01T14:00", { cancelled: true })),
     false,
   );
+});
+
+test("a preview card names the route and an absolute departure", () => {
+  const card = rideCardText(
+    create(RideSchema, {
+      departureTime: timestampFromDate(new Date("2099-03-01T20:00:00Z")),
+      departureLocation: { title: "Rice University" },
+      arrivalLocation: { title: "Hobby Airport" },
+    }),
+  );
+
+  assert.equal(card?.from, "Rice University");
+  assert.equal(card?.to, "Hobby Airport");
+  assert.match(card?.when ?? "", /Mar 1/);
+  assert.match(card?.when ?? "", /2:00\sPM/);
+});
+
+test("a ride leaving today still shows a dated departure", () => {
+  const card = rideCardText(
+    create(RideSchema, {
+      departureTime: timestampFromDate(new Date()),
+      departureLocation: { title: "Rice University" },
+      arrivalLocation: { title: "Hobby Airport" },
+    }),
+  );
+  assert.doesNotMatch(card?.when ?? "", /Today|Tomorrow/);
 });
