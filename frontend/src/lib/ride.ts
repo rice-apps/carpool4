@@ -99,23 +99,23 @@ export function acceptsChanges(ride: Ride): boolean {
  * Seat state in words — the one vocabulary every surface shares. Short enough
  * to sit at the end of a row, and uncoloured: having seats is ordinary.
  */
-export function seatWords(ride: Ride): string {
+export function rideStateWord(ride: Ride): string | null {
   const state = rideState(ride);
   if (state === "cancelled") return "Cancelled";
   if (state === "past") return "Departed";
+  return null;
+}
+
+export function seatWords(ride: Ride): string {
+  const terminal = rideStateWord(ride);
+  if (terminal) return terminal;
   const open = availableSeats(ride);
   if (open === 0) return "Full";
   return `${open} seat${open === 1 ? "" : "s"}`;
 }
 
 export function seatDetail(ride: Ride): string {
-  const state = rideState(ride);
-  // Terminal states defer to seatWords so the two vocabularies cannot drift.
-  if (state === "cancelled" || state === "past") return seatWords(ride);
-  const total = Math.max(ride.capacity, 0);
-  const open = availableSeats(ride);
-  if (open === 0) return `All ${total} taken`;
-  return `${open} of ${total} remaining`;
+  return `${availableSeats(ride)} of ${Math.max(ride.capacity, 0)} open`;
 }
 
 /** A Houston calendar day as YYYY-MM-DD, with the rides leaving on it. */

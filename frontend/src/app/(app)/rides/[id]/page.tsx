@@ -26,6 +26,7 @@ import {
   formatTimeOfDay,
   relativeDayLabel,
   rideState,
+  rideStateWord,
   seatDetail,
 } from "@/lib/ride";
 
@@ -185,6 +186,7 @@ export default function RideDetailsPage() {
   const isOwner = ride.owner?.id === session?.user.id;
   const isRider = ride.riders.some((rider) => rider.id === session?.user.id);
 
+  const stateWord = rideStateWord(ride);
   const canChange = acceptsChanges(ride);
   const actionBlurb = actionNote({
     isMember: isOwner || isRider,
@@ -234,6 +236,7 @@ export default function RideDetailsPage() {
               </span>
             )}
           </Pair>
+          {stateWord && <Pair label="Status">{stateWord}</Pair>}
           <Pair label="Seats">{seatDetail(ride)}</Pair>
         </dl>
       </Section>

@@ -286,6 +286,8 @@ for (const state of ["full", "cancelled", "past"] as const) {
       await expect(
         page.getByRole("button", { name: "Join this ride" }),
       ).toHaveCount(0);
+      await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+      await expect(page.getByText("1 of 3 open")).toBeVisible();
     } else {
       const name = state === "full" ? "Ride is full" : "Join this ride";
       await expect(page.getByRole("button", { name })).toBeDisabled();

@@ -68,16 +68,23 @@ test("seat words say the same thing on every surface", () => {
 test("seat detail is the same fact as a sentence", () => {
   assert.equal(
     seatDetail(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),
-    "3 of 4 remaining",
+    "3 of 4 open",
   );
   assert.equal(
     seatDetail(rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 })),
-    "All 2 taken",
+    "0 of 2 open",
   );
-  assert.equal(seatDetail(rideAt("2020-01-01T14:00")), "Departed");
   assert.equal(
-    seatDetail(rideAt("2099-03-01T14:00", { cancelled: true })),
-    "Cancelled",
+    seatDetail(rideAt("2020-01-01T14:00", { capacity: 4, occupied: 1 })),
+    "3 of 4 open",
+    "a departed ride still reports its seats",
+  );
+  assert.equal(
+    seatDetail(
+      rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1, cancelled: true }),
+    ),
+    "3 of 4 open",
+    "a cancelled ride still reports its seats",
   );
 });
 
