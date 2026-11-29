@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import { TransportProvider } from "@connectrpc/connect-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { isPermanent } from "@/lib/requestError";
 import { transport } from "@/lib/transport";

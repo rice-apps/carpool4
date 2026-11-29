@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { BackLink } from "./BackLink";
-import { PageShell } from "./PageShell";
 
-/**
- * A whole-page message: the 404, a ride that does not exist, a ride that would
- * not load. The heading is an `h1` because this is the page when it renders.
- */
+import { BackLink } from "@/components/BackLink";
+import { PageShell } from "@/components/PageShell";
+
+/** The heading is an `h1` because this is the page when it renders. */
 export function MessageScreen({
   title,
   back = "/",

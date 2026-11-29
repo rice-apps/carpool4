@@ -1,6 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { formatPhone, telHref } from "./phone";
+import test from "node:test";
+
+import { formatPhone, telHref } from "@/lib/phone";
 
 test("a North American number is grouped for reading", () => {
   assert.equal(formatPhone("7135550123"), "(713) 555-0123");

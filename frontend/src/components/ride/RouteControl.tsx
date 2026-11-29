@@ -1,9 +1,16 @@
 "use client";
 
 import type { Location } from "@/gen/carpool/v1/ride_pb";
+
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+
 import { SwapIcon } from "@/components/icons";
-import { NativeDate, NativeLeg, PopoverDate, SelectLeg } from "./FilterFields";
+import {
+  NativeDate,
+  NativeLeg,
+  PopoverDate,
+  SelectLeg,
+} from "@/components/ride/FilterFields";
 
 type Props = {
   locations: readonly Location[];
@@ -18,7 +25,6 @@ type Props = {
   onSwap: () => void;
 };
 
-/** From, To, swap — and the day the flight is on. Nothing else belongs here. */
 export function RouteControl({
   locations,
   from,

@@ -1,11 +1,13 @@
 "use client";
 
-import { CAPTION } from "@/components/form/classes";
 import { useState, type ReactNode } from "react";
+
 import Link from "next/link";
 import { useParams } from "next/navigation";
+
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
+
 import {
   cancelRide,
   getRide,
@@ -13,7 +15,10 @@ import {
   leaveRide,
 } from "@/gen/carpool/v1/ride-RideService_connectquery";
 import { RideStatus } from "@/gen/carpool/v1/ride_pb";
+
 import { useAuth } from "@/lib/auth";
+import { formatPhone, telHref } from "@/lib/phone";
+import { isNotFound, requestErrorMessage } from "@/lib/requestError";
 import {
   dayKey,
   departureTime,
@@ -22,19 +27,18 @@ import {
   rideState,
   seatDetail,
 } from "@/lib/ride";
-import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+
+import { BackLink } from "@/components/BackLink";
+import { PageShell } from "@/components/PageShell";
 import { RequireProfile } from "@/components/RouteGate";
+import { CAPTION } from "@/components/form/classes";
+import { RouteArrowIcon } from "@/components/icons";
+import { Clock } from "@/components/ride/Clock";
 import {
   RideError,
   RideLoading,
   RideMissing,
 } from "@/components/ride/RideFallback";
-import { RouteArrowIcon } from "@/components/icons";
-import { BackLink } from "@/components/BackLink";
-import { PageShell } from "@/components/PageShell";
-import { Clock } from "@/components/ride/Clock";
-import { formatPhone, telHref } from "@/lib/phone";
-import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,8 +50,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
-/** A labelled row inside a grouped list, matching the board's hairline rhythm. */
 function Pair({ label, children }: { label: string; children: ReactNode }) {
   return (
     /* first:border-t-0 is load-bearing: .tt-group's own rule only reaches a
@@ -241,11 +245,7 @@ export default function RideDetailsPage() {
       )}
 
       {session && (
-        /*
-         * Contacts belong in this list, not a card of their own: the API
-         * populates phone and email for every person you share a ride with,
-         * and you may need to reach any of them, not only the organizer.
-         */
+        /* The API populates contacts for everyone you share a ride with. */
         <Section title={`People on this ride (${ride.riders.length})`}>
           <ul>
             {ride.riders.map((rider) => (

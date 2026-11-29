@@ -1,11 +1,6 @@
 import type { ReactNode } from "react";
 
-/**
- * A centred message standing in for content: an empty board, a list with
- * nothing in it, a request that failed. `MessageScreen` is the whole-page
- * relative of this, with a back link and an `h1`; here the page already has a
- * heading, so this one sits at `h2`.
- */
+/** An `h2` because the page already has a heading; `MessageScreen` is the whole-page relative. */
 export function Notice({
   title,
   children,

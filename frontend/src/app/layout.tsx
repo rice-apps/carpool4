@@ -1,11 +1,14 @@
-import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+
+import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
-import { AppShell } from "@/components/AppShell";
-import { Providers } from "./providers";
+
 import "./globals.css";
 
-/* The one typeface. See DESIGN.md for why this one. */
+import { AppShell } from "@/components/AppShell";
+
+import { Providers } from "@/app/providers";
+
 const sans = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-sans-face",

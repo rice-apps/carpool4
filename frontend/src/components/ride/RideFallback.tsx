@@ -1,10 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { MessageScreen } from "@/components/MessageScreen";
+import { Button } from "@/components/ui/button";
 
-/** The three states a single-ride route can be in before it has a ride. */
 export function RideLoading() {
   return <LoadingScreen label="Loading ride…" />;
 }
@@ -26,7 +25,11 @@ export function RideError({
       back={back}
       backLabel={backLabel}
       alert
-      action={<Button onClick={onRetry}>Try again</Button>}
+      action={
+        <Button variant="outline" onClick={onRetry}>
+          Try again
+        </Button>
+      }
     >
       {message}
     </MessageScreen>

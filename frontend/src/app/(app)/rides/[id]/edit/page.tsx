@@ -1,12 +1,16 @@
 "use client";
 
 import { useParams } from "next/navigation";
+
 import { useQuery } from "@connectrpc/connect-query";
+
 import { getRide } from "@/gen/carpool/v1/ride-RideService_connectquery";
-import { RideForm } from "@/components/RideForm";
-import { useAuth } from "@/lib/auth";
 import { RideStatus } from "@/gen/carpool/v1/ride_pb";
+
+import { useAuth } from "@/lib/auth";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+
+import { RideForm } from "@/components/RideForm";
 import {
   RideError,
   RideLoading,

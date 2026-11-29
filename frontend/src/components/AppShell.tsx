@@ -1,12 +1,20 @@
 "use client";
 
+import type { ComponentType, ReactNode, SVGProps } from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, ReactNode, SVGProps } from "react";
+
 import { useAuth } from "@/lib/auth";
-import { PersonIcon, PlusIcon, SearchIcon, TripsIcon } from "./icons";
-import { Wordmark } from "./Logo";
-import { Button } from "./ui/button";
+
+import { Wordmark } from "@/components/Logo";
+import {
+  PersonIcon,
+  PlusIcon,
+  SearchIcon,
+  TripsIcon,
+} from "@/components/icons";
+import { Button } from "@/components/ui/button";
 
 type Item = {
   href: string;

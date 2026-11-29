@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+
 import { dayKey, formatDayLabel } from "@/lib/ride";
-import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+
+import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
 const pad = (value: number) => String(value).padStart(2, "0");
 const keyOf = (y: number, m: number, d: number) =>
   `${y}-${pad(m + 1)}-${pad(d)}`;
 
-/** Add `days` to a day key, crossing month and year ends on UTC arithmetic. */
 function shift(key: string, days: number): string {
   const [y, m, d] = key.split("-").map(Number);
   const moved = new Date(Date.UTC(y, m - 1, d + days));
@@ -16,13 +17,8 @@ function shift(key: string, days: number): string {
 }
 
 /**
- * One month of days, as our own control rather than the browser's. Shared by
- * the board's date filter and the post form, which differ only in whether the
- * past is selectable.
- *
- * Keyboard support follows the grid pattern rather than leaving 30 tab stops
- * in a row: one day holds the tab stop and the arrows move between days, a
- * week at a time vertically, with Home and End for the week's ends.
+ * Follows the grid pattern rather than leaving 30 tab stops in a row: one day
+ * holds the tab stop and the arrows move between days.
  *
  * @param min Earliest selectable day key. Earlier days render disabled.
  */

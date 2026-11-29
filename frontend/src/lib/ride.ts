@@ -1,4 +1,5 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
+
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
 import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 
@@ -91,7 +92,6 @@ export function seatWords(ride: Ride): string {
   return `${open} seat${open === 1 ? "" : "s"}`;
 }
 
-/** The same fact as a sentence, for a screen with room to say it. */
 export function seatDetail(ride: Ride): string {
   const state = rideState(ride);
   // Terminal states defer to seatWords so the two vocabularies cannot drift.
@@ -107,7 +107,6 @@ export type RideDay = { key: string; rides: Ride[] };
 
 const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** The Houston calendar day an instant falls on. */
 export function dayKey(date: Date): string {
   const parts = zoneClock.formatToParts(date);
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -132,11 +131,7 @@ export function shiftDayKey(key: string, days: number): string {
   ].join("-");
 }
 
-/**
- * Groups rides into Houston calendar days, each day's rides in departure order.
- * `newestFirst` reverses both, for a history where the most recent is the most
- * interesting rather than the oldest.
- */
+/** Houston calendar days, each day's rides in departure order. */
 export function groupRidesByDay(
   rides: readonly Ride[],
   { newestFirst = false }: { newestFirst?: boolean } = {},
@@ -164,7 +159,6 @@ export function groupRidesByDay(
   return ordered;
 }
 
-/** "Sat, Dec 5" for a day key, read as a calendar date rather than an instant. */
 export function formatDayLabel(key: string): string {
   const match = DAY_KEY.exec(key);
   if (!match) return key;
@@ -177,7 +171,6 @@ export function formatDayLabel(key: string): string {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
-/** "Today", "Tomorrow", otherwise the weekday and date — all in Houston time. */
 export function relativeDayLabel(key: string, now: Date = new Date()): string {
   const today = dayKey(now);
   if (key === today) return "Today";

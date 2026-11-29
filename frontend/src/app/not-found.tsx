@@ -1,9 +1,6 @@
 import { MessageScreen } from "@/components/MessageScreen";
 
-/*
- * Deliberately says nothing about cancelled rides: a stale ride link resolves
- * on the ride route and is answered there with "Ride not found".
- */
+/* Says nothing about rides: a stale ride link is answered on the ride route. */
 export default function NotFound() {
   return (
     <MessageScreen title="Page not found">

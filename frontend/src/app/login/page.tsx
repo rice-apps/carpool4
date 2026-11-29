@@ -1,19 +1,18 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+
 import Link from "next/link";
-import { LoadingScreen } from "@/components/LoadingScreen";
+import { useRouter, useSearchParams } from "next/navigation";
+
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/lib/supabase";
 import { returnToKey, safeReturnTo } from "@/lib/returnTo";
+import { supabase } from "@/lib/supabase";
+
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 
-/**
- * The gate already told us where the visitor was heading, so say it back to
- * them. Arriving at a generic sign-in page after being bounced off a specific
- * one is the moment people ask "wait, why?".
- */
+/** The gate recorded where they were heading, so say it back to them. */
 function reasonFor(next: string): string {
   if (next.startsWith("/rides/new"))
     return "Use your Rice Google account to post a ride.";
@@ -28,10 +27,9 @@ function reasonFor(next: string): string {
 
 export default function LoginPage() {
   /*
-   * useSearchParams needs a boundary in a prerendered route. Reading the query
-   * in a useState initializer instead looks simpler and is wrong: the
-   * initializer runs during prerender with no window, and hydration keeps that
-   * value — so the page never learned where the visitor was heading.
+   * useSearchParams needs a boundary in a prerendered route. A useState
+   * initializer looks simpler and is wrong: it runs during prerender with no
+   * window, and hydration keeps that value.
    */
   return (
     <Suspense fallback={<LoadingScreen />}>

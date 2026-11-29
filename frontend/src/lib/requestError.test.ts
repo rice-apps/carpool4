@@ -1,7 +1,8 @@
-import test from "node:test";
-import assert from "node:assert/strict";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { requestErrorMessage } from "./requestError";
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { requestErrorMessage } from "@/lib/requestError";
 
 const FALLBACK = "Couldn’t post the ride.";
 

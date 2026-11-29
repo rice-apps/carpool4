@@ -1,8 +1,10 @@
-import test from "node:test";
-import assert from "node:assert/strict";
 import { create } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
+import assert from "node:assert/strict";
+import test from "node:test";
+
 import { RideSchema, RideStatus } from "@/gen/carpool/v1/ride_pb";
+
 import {
   availableSeats,
   dayBounds,
@@ -13,7 +15,7 @@ import {
   seatDetail,
   seatWords,
   shiftDayKey,
-} from "./ride";
+} from "@/lib/ride";
 
 function rideAt(
   iso: string,

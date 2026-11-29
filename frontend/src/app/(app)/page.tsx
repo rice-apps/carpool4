@@ -1,27 +1,33 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { useQuery } from "@connectrpc/connect-query";
+
 import {
   listLocations,
   listRides,
 } from "@/gen/carpool/v1/ride-RideService_connectquery";
+
+import { useAuth } from "@/lib/auth";
+import { requestErrorMessage } from "@/lib/requestError";
+import { returnToKey } from "@/lib/returnTo";
+import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
+
+import { usePendingReturn } from "@/hooks/usePendingReturn";
+
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { Notice } from "@/components/Notice";
 import {
   DayGroup,
   PostFooter,
   RideRowSkeleton,
 } from "@/components/ride/RideList";
 import { RouteControl } from "@/components/ride/RouteControl";
-import { LoadingScreen } from "@/components/LoadingScreen";
-import { Notice } from "@/components/Notice";
-import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
-import { requestErrorMessage } from "@/lib/requestError";
-import { useAuth } from "@/lib/auth";
-import { returnToKey } from "@/lib/returnTo";
-import { usePendingReturn } from "@/hooks/usePendingReturn";
 import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
@@ -40,12 +46,7 @@ export default function HomePage() {
     departureBefore: bounds ? timestampFromDate(bounds.end) : undefined,
   });
 
-  /*
-   * Sign-in always returns to "/" because Supabase is given the origin as its
-   * redirect, so this route is the hand-off point for a deep-link sign-in.
-   * Read the pending destination before first paint: rendering the board and
-   * then navigating away is what made every such sign-in flash the ride list.
-   */
+  /* Supabase redirects to the origin, so this route is the deep-link hand-off. */
   const pendingReturn = usePendingReturn();
 
   useEffect(() => {
@@ -59,12 +60,7 @@ export default function HomePage() {
     if (session) router.replace(pendingReturn);
   }, [loading, session, router, pendingReturn]);
 
-  /*
-   * Hold the screen only while a hand-off is still possible — during the auth
-   * bootstrap, or for a signed-in visitor, and only until the look for a
-   * destination comes back empty. A signed-out browser gets the board at once,
-   * which is the common case and the one that must never stall.
-   */
+  /* Hold the screen only while a hand-off is still possible. */
   const returning = (loading || Boolean(session)) && pendingReturn !== null;
 
   const days = useMemo(
@@ -126,9 +122,11 @@ export default function HomePage() {
       ) : rides.error ? (
         <Notice
           alert
-          title="The board didn’t load"
+          title="Rides didn’t load"
           action={
-            <Button onClick={() => void rides.refetch()}>Try again</Button>
+            <Button variant="outline" onClick={() => void rides.refetch()}>
+              Try again
+            </Button>
           }
         >
           {requestErrorMessage(
@@ -151,8 +149,7 @@ export default function HomePage() {
             <DayGroup
               key={day.key}
               day={day}
-              /* Only a lone filtered end drops back. With both set there is
-                 nothing left to contrast against, and the row reads disabled. */
+              /* With both ends set there is nothing to contrast against. */
               dimFrom={Boolean(from) && !to}
               dimTo={Boolean(to) && !from}
             />
@@ -160,8 +157,6 @@ export default function HomePage() {
           <PostFooter />
         </>
       ) : (
-        /* The most-seen screen on the site. An exact-day filter is the quickest
-           way to land here, so it always offers a way back out. */
         <Notice
           title={
             from || to

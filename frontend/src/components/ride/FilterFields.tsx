@@ -1,11 +1,15 @@
 "use client";
 
-import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { useState, type ReactNode } from "react";
+
 import { Popover, Select } from "radix-ui";
+
 import type { Location } from "@/gen/carpool/v1/ride_pb";
+
 import { formatDayLabel } from "@/lib/ride";
+
 import { MonthGrid } from "@/components/MonthGrid";
+import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 
 /** Radix reserves the empty string, so "anywhere" needs a value of its own. */

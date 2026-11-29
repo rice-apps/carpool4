@@ -1,18 +1,23 @@
 "use client";
 
 import { useMemo, useState } from "react";
+
 import Link from "next/link";
+
 import { useQuery } from "@connectrpc/connect-query";
+
 import { listMyRides } from "@/gen/carpool/v1/ride-RideService_connectquery";
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DayGroup, RideRowSkeleton } from "@/components/ride/RideList";
-import { groupRidesByDay, rideState } from "@/lib/ride";
-import { requestErrorMessage } from "@/lib/requestError";
+
 import { useAuth } from "@/lib/auth";
+import { requestErrorMessage } from "@/lib/requestError";
+import { groupRidesByDay, rideState } from "@/lib/ride";
+
 import { Notice } from "@/components/Notice";
 import { PageHeading, PageShell } from "@/components/PageShell";
+import { DayGroup, RideRowSkeleton } from "@/components/ride/RideList";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const HISTORY = ["past", "cancelled"];
 
@@ -32,16 +37,11 @@ export default function MyRidesPage() {
     [data, history],
   );
 
-  /*
-   * The tabs are a filter, not a grouping — each one is still a list of rides
-   * on days, so it reuses the board's own grouping. History reads newest first.
-   */
   const days = useMemo(
     () => groupRidesByDay(rides, { newestFirst: history }),
     [rides, history],
   );
 
-  /* Every ride here is one you are on, so say which side you are on. */
   const captionFor = (ride: Ride) =>
     ride.owner?.id === session?.user.id
       ? "You’re organizing"
@@ -80,7 +80,11 @@ export default function MyRidesPage() {
             <Notice
               alert
               title="Your rides didn’t load"
-              action={<Button onClick={() => void refetch()}>Try again</Button>}
+              action={
+                <Button variant="outline" onClick={() => void refetch()}>
+                  Try again
+                </Button>
+              }
             >
               {requestErrorMessage(
                 error,

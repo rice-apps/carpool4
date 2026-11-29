@@ -1,5 +1,6 @@
 import { createConnectTransport } from "@connectrpc/connect-web";
-import { supabase } from "./supabase";
+
+import { supabase } from "@/lib/supabase";
 
 export const transport = createConnectTransport({
   baseUrl: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080",

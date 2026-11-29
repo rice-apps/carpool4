@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+
+import { useRouter } from "next/navigation";
+
 import { Code, ConnectError } from "@connectrpc/connect";
 import { useQuery } from "@connectrpc/connect-query";
-import { useRouter } from "next/navigation";
+
 import { getUser } from "@/gen/carpool/v1/user-UserService_connectquery";
+
 import { useAuth } from "@/lib/auth";
 import { isUnimplemented } from "@/lib/requestError";
 import { safeReturnTo } from "@/lib/returnTo";
-import { LoadingScreen } from "./LoadingScreen";
-import { ProfileError } from "./ProfileError";
+
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { ProfileError } from "@/components/ProfileError";
 
 /**
  * Where to come back to after signing in. Read from the live URL because

@@ -1,19 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+
 import { returnToKey, safeReturnTo } from "@/lib/returnTo";
 
 /*
- * Signing in from a deep link parks the destination in sessionStorage, because
- * Supabase is handed the bare origin as its redirect and brings everyone back
- * to "/". Reading that key is the hand-off.
- *
- * Storage is client-only, so there are two wrong ways to read it that both look
- * right. A useState initializer runs during prerender with no window, returns
- * the fallback, and hydration keeps it — the hand-off silently never fires. An
- * effect plus setState works but cascades a render, and the linter is right to
- * say so. useSyncExternalStore is the primitive built for this: a server
- * snapshot that admits it does not know, a client snapshot that does.
+ * Storage is client-only, and both obvious reads are wrong: a useState
+ * initializer runs during prerender and hydration keeps its fallback, so the
+ * hand-off never fires; an effect plus setState cascades a render.
  */
 
 /** undefined until the client has looked; null once it has and found nothing. */

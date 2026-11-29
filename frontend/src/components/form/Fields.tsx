@@ -1,13 +1,17 @@
 "use client";
 
-import { CAPTION, OVERLAY } from "./classes";
 import { useState, type ReactNode, type ComponentProps } from "react";
+
 import { Popover, Select } from "radix-ui";
-import { useIsDesktop } from "@/hooks/useIsDesktop";
+
 import { formatDayLabel } from "@/lib/ride";
+
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+
 import { MonthGrid } from "@/components/MonthGrid";
-import { Clock } from "@/components/ride/Clock";
+import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
+import { Clock } from "@/components/ride/Clock";
 
 /**
  * Form fields in the board's own language: a grouped panel of hairline-separated

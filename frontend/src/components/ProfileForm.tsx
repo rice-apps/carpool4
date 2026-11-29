@@ -1,25 +1,36 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+
 import { useRouter } from "next/navigation";
-import { useMutation, useQuery } from "@connectrpc/connect-query";
+
 import { Code, ConnectError } from "@connectrpc/connect";
+import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
+
 import {
   getUser,
   updateUser,
 } from "@/gen/carpool/v1/user-UserService_connectquery";
-import { type User } from "@/gen/carpool/v1/user_pb";
+import type { User } from "@/gen/carpool/v1/user_pb";
+
 import { useAuth } from "@/lib/auth";
-import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
 import { formatPhone } from "@/lib/phone";
+import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
 import { safeReturnTo } from "@/lib/returnTo";
+
 import { useSignOut } from "@/hooks/useSignOut";
-import { Button } from "./ui/button";
-import { LoadingScreen } from "./LoadingScreen";
-import { PageHeading, PageShell } from "./PageShell";
-import { ProfileError } from "./ProfileError";
-import { FormError, FormPanel, ReadOnlyField, TextField } from "./form/Fields";
+
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { PageHeading, PageShell } from "@/components/PageShell";
+import { ProfileError } from "@/components/ProfileError";
+import {
+  FormError,
+  FormPanel,
+  ReadOnlyField,
+  TextField,
+} from "@/components/form/Fields";
+import { Button } from "@/components/ui/button";
 
 export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
   const profile = useQuery(getUser, {});

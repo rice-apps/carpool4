@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { ChevronLeftIcon } from "./icons";
 
-/** The way back, in the same place and style on every screen that has one. */
+import Link from "next/link";
+
+import { ChevronLeftIcon } from "@/components/icons";
+
 export function BackLink({
   href,
   children,

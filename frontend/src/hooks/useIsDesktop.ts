@@ -3,12 +3,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * True only on a wide screen driven by a mouse. Touch devices keep the native
- * controls at any width, because an OS picker beats anything we can build with
- * a thumb; a pointer deserves our own components instead.
- *
- * Starts false so the server and the first client render agree, then settles
- * after mount.
+ * True only on a wide screen driven by a mouse; touch keeps the OS controls.
+ * Starts false so the server and the first client render agree.
  */
 export function useIsDesktop(
   query = "(min-width: 40rem) and (pointer: fine)",

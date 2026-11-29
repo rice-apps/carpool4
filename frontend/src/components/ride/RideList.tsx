@@ -1,13 +1,16 @@
 import Link from "next/link";
+
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
+
 import {
   formatTimeOfDay,
   relativeDayLabel,
   seatWords,
   type RideDay,
 } from "@/lib/ride";
+
 import { RouteArrowIcon } from "@/components/icons";
-import { Clock } from "./Clock";
+import { Clock } from "@/components/ride/Clock";
 import { Button } from "@/components/ui/button";
 
 export function RideRow({
@@ -20,8 +23,7 @@ export function RideRow({
   /** The end you filtered on is a constant, so it drops back out of the way. */
   dimFrom?: boolean;
   dimTo?: boolean;
-  /** Replaces the notes line where the row's context matters more, as on
-   *  my-rides, where every ride is one you are already on. */
+  /** Replaces the notes line where the row's context matters more. */
   caption?: string;
 }) {
   const from = ride.departureLocation?.title || "Departure";
@@ -34,9 +36,7 @@ export function RideRow({
     <Link
       href={`/rides/${ride.id}`}
       aria-label={`View ride from ${from} to ${to}`}
-      /* A full ride is not a lesser row — it says "Full" and otherwise looks
-         exactly like the others. Dimming it made two different things on one
-         screen mean "lighter text". */
+      /* A full ride is not dimmed: lighter text already means "filtered out". */
       className="tt-row transition-[background-color] hover:bg-fill active:bg-fill"
     >
       <time className="tt-time">
@@ -98,11 +98,6 @@ export function DayGroup({
   );
 }
 
-/**
- * Closes every board. It makes no claim about how many rides are above it, so
- * there is no count to get wrong — and it lands where someone who has read to
- * the end and found nothing suitable is already looking.
- */
 export function PostFooter() {
   return (
     <div className="tt-group mt-6">

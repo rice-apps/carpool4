@@ -1,14 +1,12 @@
 "use client";
 
 import type { ComponentProps } from "react";
+
 import { Tabs as TabsPrimitive } from "radix-ui";
+
 import { cn } from "@/lib/utils";
 
-/**
- * A segmented control in the board's own language. No shadow on the active
- * tab: a shadow in this system means "not part of the page", and this scrolls
- * with it.
- */
+/** No shadow on the active tab: a shadow here means "not part of the page". */
 function Tabs({
   className,
   ...props
