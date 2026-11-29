@@ -1,4 +1,4 @@
-import { ProfileForm } from "@/components/ProfileForm";
+import { ProfileForm } from "@/components/profile/ProfileForm";
 import { RequireAuth } from "@/components/RouteGate";
 
 export default function OnboardingPage() {

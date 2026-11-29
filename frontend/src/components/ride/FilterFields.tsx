@@ -8,7 +8,7 @@ import type { Location } from "@/gen/carpool/v1/ride_pb";
 
 import { formatDayLabel } from "@/lib/ride";
 
-import { MonthGrid } from "@/components/MonthGrid";
+import { MonthGrid } from "@/components/form/MonthGrid";
 import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 

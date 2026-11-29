@@ -23,7 +23,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { PageHeading, PageShell } from "@/components/PageShell";
-import { ProfileError } from "@/components/ProfileError";
+import { ProfileError } from "@/components/profile/ProfileError";
 import {
   FormError,
   FormPanel,

@@ -12,7 +12,7 @@ import { isNotFound, requestErrorMessage } from "@/lib/requestError";
 import { acceptsChanges } from "@/lib/ride";
 
 import { MessageScreen } from "@/components/MessageScreen";
-import { RideForm } from "@/components/RideForm";
+import { RideForm } from "@/components/ride/RideForm";
 import {
   RideError,
   RideLoading,

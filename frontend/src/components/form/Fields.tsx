@@ -8,7 +8,7 @@ import { formatDayLabel } from "@/lib/ride";
 
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
-import { MonthGrid } from "@/components/MonthGrid";
+import { MonthGrid } from "@/components/form/MonthGrid";
 import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";

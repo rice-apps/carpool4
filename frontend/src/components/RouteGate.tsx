@@ -14,7 +14,7 @@ import { isUnimplemented } from "@/lib/requestError";
 import { safeReturnTo } from "@/lib/returnTo";
 
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { ProfileError } from "@/components/ProfileError";
+import { ProfileError } from "@/components/profile/ProfileError";
 
 function currentDestination(): string {
   if (typeof window === "undefined") return "/";
