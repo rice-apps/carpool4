@@ -36,7 +36,6 @@ export function RideRow({
     <Link
       href={`/rides/${ride.id}`}
       aria-label={`View ride from ${from} to ${to}`}
-      /* A full ride is not dimmed: lighter text already means "filtered out". */
       className="tt-row transition-[background-color] hover:bg-fill active:bg-fill"
     >
       <time className="tt-time">
@@ -46,9 +45,6 @@ export function RideRow({
         <i>{meridiem}</i>
       </time>
       <span className="min-w-0 flex-1">
-        {/* Two wrapping items, with the arrow leading the destination — so a
-            route too long for one line breaks at the arrow rather than in the
-            middle of "George Bush Intercontinental". */}
         <span className="tt-route flex flex-wrap items-baseline gap-x-1.5">
           <span className={`min-w-0 ${dimFrom ? "text-t3" : ""}`}>{from}</span>
           <span className={`min-w-0 ${dimTo ? "text-t3" : ""}`}>
@@ -118,8 +114,6 @@ export function PostFooter() {
 export function RideRowSkeleton() {
   return (
     <div className="tt-row" aria-hidden="true">
-      {/* Mirrors the real time block, both lines, so the row does not grow
-          taller the moment the rides arrive. */}
       <span className="tt-time">
         <span className="block h-[22px] w-12 rounded bg-fill" />
         <span className="mt-0.5 block h-3 w-6 rounded bg-fill" />

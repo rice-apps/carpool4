@@ -12,14 +12,8 @@ import { MonthGrid } from "@/components/MonthGrid";
 import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 
-/** Radix reserves the empty string, so "anywhere" needs a value of its own. */
 const ANY = "any";
 
-/*
- * One trigger spec for every field: caption above, value below, a glyph at the
- * trailing edge. Both the native and the custom control wear it, so the closed
- * state is identical whichever is underneath.
- */
 export function Trigger({
   label,
   children,
@@ -50,7 +44,6 @@ type LegProps = {
   onChange: (value: string) => void;
 };
 
-/** Phones: the OS picker, with our trigger painted over it. */
 export function NativeLeg({
   label,
   value,
@@ -93,7 +86,6 @@ function Option({ value, children }: { value: string; children: ReactNode }) {
   );
 }
 
-/** Pointer devices: our own listbox. */
 export function SelectLeg({
   label,
   value,
@@ -139,7 +131,6 @@ export function SelectLeg({
 
 type DateProps = { value: string; onChange: (value: string) => void };
 
-/** Phones: the OS calendar, with our trigger painted over it. */
 export function NativeDate({ value, onChange }: DateProps) {
   return (
     <span className="relative flex min-w-0 flex-1">
@@ -151,8 +142,6 @@ export function NativeDate({ value, onChange }: DateProps) {
         aria-label="Date"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        /* Desktop browsers only open the calendar from their own indicator,
-           which is hidden here, so ask for it directly. */
         onClick={(event) => {
           try {
             event.currentTarget.showPicker();
@@ -166,7 +155,6 @@ export function NativeDate({ value, onChange }: DateProps) {
   );
 }
 
-/** Pointer devices: our own calendar. */
 export function PopoverDate({ value, onChange }: DateProps) {
   const [open, setOpen] = useState(false);
   return (

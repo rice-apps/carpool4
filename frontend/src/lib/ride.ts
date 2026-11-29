@@ -80,6 +80,22 @@ export function rideState(ride: Ride): "cancelled" | "past" | "full" | "open" {
 }
 
 /**
+ * How long after departure the server still accepts changes, mirroring
+ * rideDiscoveryLookback in internal/app/ride_lists.go. A ride reads as
+ * Departed the moment it leaves, but someone whose plans fall apart at the
+ * gate can still act on it for an hour; after that it is a record of a trip
+ * that happened, and join, leave, edit and cancel are all refused.
+ */
+const CHANGE_WINDOW_MS = 60 * 60 * 1000;
+
+/** Whether the server will still accept a change to this ride. */
+export function acceptsChanges(ride: Ride): boolean {
+  if (ride.status === RideStatus.CANCELLED) return false;
+  const date = departureTime(ride);
+  return !date || date.getTime() >= Date.now() - CHANGE_WINDOW_MS;
+}
+
+/**
  * Seat state in words — the one vocabulary every surface shares. Short enough
  * to sit at the end of a row, and uncoloured: having seats is ordinary.
  */

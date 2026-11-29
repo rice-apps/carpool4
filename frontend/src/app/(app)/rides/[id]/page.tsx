@@ -20,6 +20,7 @@ import { useAuth } from "@/lib/auth";
 import { formatPhone, telHref } from "@/lib/phone";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
 import {
+  acceptsChanges,
   dayKey,
   departureTime,
   formatTimeOfDay,
@@ -52,10 +53,31 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
+/**
+ * The line above the action buttons, or null where the heading and the button
+ * already say it — the organizer, a rider and a full ride. A departed ride
+ * always needs a line, because the buttons it shows are all disabled.
+ */
+function actionNote({
+  isMember,
+  canChange,
+  state,
+}: {
+  isMember: boolean;
+  canChange: boolean;
+  state: ReturnType<typeof rideState>;
+}): string | null {
+  if (isMember)
+    return canChange
+      ? null
+      : "This ride has departed, so it can no longer be changed.";
+  if (state === "full") return null;
+  if (state === "past") return "This ride is in the past.";
+  return "Joining adds you to the ride and shows everyone’s contact details.";
+}
+
 function Pair({ label, children }: { label: string; children: ReactNode }) {
   return (
-    /* first:border-t-0 is load-bearing: .tt-group's own rule only reaches a
-       direct child, and here that is the <dl>, not this row. */
     <div className="border-t px-4 py-3 first:border-t-0">
       <dt className={CAPTION}>{label}</dt>
       <dd className="mt-1 text-[15px] leading-snug">{children}</dd>
@@ -63,10 +85,6 @@ function Pair({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/**
- * A number, linked when a dialler can take it. An extension or a note has no
- * unambiguous tel: URI, and a link that drops it rings the wrong person.
- */
 function Phone({ value }: { value: string }) {
   const dial = telHref(value);
   const shown = formatPhone(value);
@@ -113,13 +131,7 @@ export default function RideDetailsPage() {
   const join = useMutation(joinRide);
   const leave = useMutation(leaveRide);
   const cancel = useMutation(cancelRide);
-  /*
-   * Feedback state lives here, above the profile gate the action buttons sit
-   * inside — otherwise a gate re-render would wipe the message the action just
-   * produced. It renders outside that subtree, and also outside the
-   * `status !== CANCELLED` branch, because cancelling unmounts that branch.
-   * Moving either paragraph back inside re-breaks both.
-   */
+
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
 
@@ -173,21 +185,12 @@ export default function RideDetailsPage() {
   const isOwner = ride.owner?.id === session?.user.id;
   const isRider = ride.riders.some((rider) => rider.id === session?.user.id);
 
-  /*
-   * Owner and full say nothing: "Edit ride" / "Cancel ride" and a disabled
-   * "Ride is full" already do. Past keeps a line, because its button still
-   * reads "Join this ride".
-   */
-  /*
-   * Only someone who might join needs words here. The organizer, a rider and a
-   * full ride all have a heading and a button that already say it.
-   */
-  const actionBlurb =
-    isOwner || isRider || state === "full"
-      ? null
-      : state === "past"
-        ? "This ride is in the past."
-        : "Joining adds you to the ride and shows everyone’s contact details.";
+  const canChange = acceptsChanges(ride);
+  const actionBlurb = actionNote({
+    isMember: isOwner || isRider,
+    canChange,
+    state,
+  });
   const pending = join.isPending || leave.isPending || cancel.isPending;
   const departs = departureTime(ride);
   const from = ride.departureLocation?.title || "Departure";
@@ -198,7 +201,6 @@ export default function RideDetailsPage() {
       <div className="px-4 pt-4 sm:px-0">
         <BackLink href="/">Find a ride</BackLink>
 
-        {/* Time leads here as it does on the board, in the same words. */}
         <h1 className="mt-2.5 leading-tight">
           {from}
           <RouteArrowIcon className="mx-1.5 inline size-[0.8em] text-t3 [vertical-align:-0.02em]" />
@@ -245,7 +247,6 @@ export default function RideDetailsPage() {
       )}
 
       {session && (
-        /* The API populates contacts for everyone you share a ride with. */
         <Section title={`People on this ride (${ride.riders.length})`}>
           <ul>
             {ride.riders.map((rider) => (
@@ -327,12 +328,19 @@ export default function RideDetailsPage() {
                 >
                   {isOwner ? (
                     <>
-                      <Button asChild>
-                        <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                      <Button asChild={canChange} disabled={!canChange}>
+                        {canChange ? (
+                          <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                        ) : (
+                          "Edit ride"
+                        )}
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="outline" disabled={pending}>
+                          <Button
+                            variant="outline"
+                            disabled={pending || !canChange}
+                          >
                             Cancel ride
                           </Button>
                         </AlertDialogTrigger>
@@ -361,7 +369,7 @@ export default function RideDetailsPage() {
                   ) : isRider ? (
                     <Button
                       variant="outline"
-                      disabled={pending}
+                      disabled={pending || !canChange}
                       onClick={() => void act("leave")}
                     >
                       {pending ? "Leaving…" : "Leave ride"}
@@ -385,12 +393,6 @@ export default function RideDetailsPage() {
         </>
       )}
 
-      {/*
-        Outside the gate that wraps the buttons, and outside the status
-        condition above: cancelling flips the ride to CANCELLED, which unmounts
-        that whole branch — so a confirmation rendered inside it was destroyed
-        by the very change it was reporting.
-      */}
       {actionError && (
         <p
           className="px-4 pt-3 text-[14px] text-destructive sm:px-0"
@@ -399,12 +401,7 @@ export default function RideDetailsPage() {
           {actionError}
         </p>
       )}
-      {/*
-        Mounted always, filled later. Sighted users already have four
-        confirmations — the section title, the button, the people list and the
-        seat count — so this one is for screen readers only, and a live region
-        that arrives with its text already in it is announced unreliably.
-      */}
+
       <p className="sr-only" role="status">
         {actionSuccess}
       </p>

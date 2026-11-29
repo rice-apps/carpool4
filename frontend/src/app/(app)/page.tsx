@@ -46,13 +46,11 @@ export default function HomePage() {
     departureBefore: bounds ? timestampFromDate(bounds.end) : undefined,
   });
 
-  /* Supabase redirects to the origin, so this route is the deep-link hand-off. */
   const pendingReturn = usePendingReturn();
 
   useEffect(() => {
     if (loading || !pendingReturn) return;
     try {
-      // Consume it either way; a key that outlived its sign-in is stale.
       sessionStorage.removeItem(returnToKey);
     } catch {
       /* Private mode: nothing to clear. */
@@ -60,7 +58,6 @@ export default function HomePage() {
     if (session) router.replace(pendingReturn);
   }, [loading, session, router, pendingReturn]);
 
-  /* Hold the screen only while a hand-off is still possible. */
   const returning = (loading || Boolean(session)) && pendingReturn !== null;
 
   const days = useMemo(
@@ -137,11 +134,6 @@ export default function HomePage() {
         </Notice>
       ) : days.length ? (
         <>
-          {/* Every location is in Houston, and so is every time on this board.
-              "Houston time" over "Central Time" because it is what a student
-              would say, and it stays right across daylight saving. */}
-          {/* t2, not t3: Ink 3 clears 4.5:1 on a white card but only reaches
-              4.3:1 on the warm page ground this line sits on. */}
           <p className="px-4 pb-1 text-[12px] text-t2">
             All times are in local Houston time.
           </p>
@@ -149,7 +141,6 @@ export default function HomePage() {
             <DayGroup
               key={day.key}
               day={day}
-              /* With both ends set there is nothing to contrast against. */
               dimFrom={Boolean(from) && !to}
               dimTo={Boolean(to) && !from}
             />

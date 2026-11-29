@@ -36,20 +36,10 @@ export function RideError({
   );
 }
 
-export function RideMissing({
-  title = "Ride not found",
-  note,
-  back,
-  backLabel,
-}: {
-  title?: string;
-  note?: string;
-  back?: string;
-  backLabel?: string;
-}) {
+export function RideMissing() {
   return (
-    <MessageScreen title={title} back={back} backLabel={backLabel}>
-      {note ?? "It may have been cancelled, or the link may be wrong."}
+    <MessageScreen title="Ride not found">
+      It may have been cancelled, or the link may be wrong.
     </MessageScreen>
   );
 }

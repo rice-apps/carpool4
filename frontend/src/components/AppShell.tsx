@@ -37,12 +37,6 @@ export function Brand() {
   );
 }
 
-/*
- * Sign-in and onboarding carry the bar but not the navigation. Every
- * destination in it is gated, so from either page a link would bounce the
- * visitor straight back to the page they are already on, and a "Sign in"
- * button on the sign-in page is circular. The wordmark still gets them out.
- */
 const UNNAVIGABLE = new Set(["/login", "/onboarding"]);
 
 export function AppShell({ children }: { children: ReactNode }) {

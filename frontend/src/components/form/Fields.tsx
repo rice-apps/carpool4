@@ -13,16 +13,6 @@ import { CAPTION, OVERLAY } from "@/components/form/classes";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 
-/**
- * Form fields in the board's own language: a grouped panel of hairline-separated
- * rows, caption above value.
- *
- * Pickers follow the same rule as the board's filter bar — the OS control on a
- * touch device, where it beats anything we can build with a thumb, and our own
- * on a pointer. Text, number and notes stay plain inputs at every width: they
- * are fields to type in, not pickers, and the platform keyboard and validation
- * are worth more than a custom look.
- */
 export function FormPanel({ children }: { children: ReactNode }) {
   return <div className="tt-group">{children}</div>;
 }
@@ -60,18 +50,11 @@ export function TextField({
 }: { label: string; help?: ReactNode } & ComponentProps<"input">) {
   return (
     <Field label={label} help={help}>
-      {/* className is merged, not dropped: spreading props and then setting
-          className silently discarded every caller's override. */}
       <input {...props} className={`${CONTROL} ${className ?? ""}`} />
     </Field>
   );
 }
 
-/**
- * A value the form shows but does not collect. `readOnly` on an input still
- * takes focus and draws a caret, so it invites typing it will silently refuse;
- * this is text in the same shell, out of the tab order and out of the form.
- */
 export function ReadOnlyField({
   label,
   help,
@@ -104,11 +87,6 @@ export function TextAreaField({
   );
 }
 
-/*
- * One row spec for every picker: caption above, value below, a glyph at the
- * trailing edge. The native and the custom control both wear it, so the closed
- * state is identical whichever is underneath.
- */
 function Row({
   label,
   placeholder,
@@ -147,10 +125,10 @@ type SelectProps = {
   onChange: (value: string) => void;
 };
 
-/** Radix reserves the empty string, so the unset state needs a value of its own. */
 const NONE = "none";
 
 export function SelectField(props: SelectProps) {
+  // on desktop, use custom components; on mobile, use native form inputs (e.g. date picker)
   return useIsDesktop() ? (
     <CustomSelect {...props} />
   ) : (
@@ -176,8 +154,6 @@ function NativeSelect({
         value={selected?.label}
         glyph={<SelectorIcon className="size-4" />}
       />
-      {/* A real select, painted over rather than replaced, so a phone opens
-          the OS picker and the keyboard still drives it. */}
       <select
         aria-label={label}
         required={required}
@@ -247,8 +223,6 @@ function CustomSelect({
   );
 }
 
-/* ── departure date and time ── */
-
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** "2026-12-05T17:30" → ["2026-12-05", "17:30"] */
@@ -263,11 +237,6 @@ function timeLabel(time: string): string {
   return `${hour12}:${pad(minute)} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-/**
- * Quarter hours, which is as fine as a shared airport run is ever planned. An
- * existing ride posted on a different grid keeps its own time: it is added to
- * the list rather than rounded away under the person editing it.
- */
 function timeOptions(current: string): string[] {
   const slots: string[] = [];
   for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
@@ -326,24 +295,13 @@ function CustomDateTime({ label, value, min, onChange }: DateTimeProps) {
   const [open, setOpen] = useState(false);
   const [day, time] = split(value);
   const [minDay, minTime] = split(min);
-  /* A day chosen before a time is not yet a value the form can hold. */
   const [draftDay, setDraftDay] = useState("");
   const chosenDay = day || draftDay;
-  /*
-   * Times stay live before a day is picked, defaulting to the earliest allowed
-   * one. A whole column rendered disabled reads as broken, and picking a time
-   * first — "the 5:30am run" — is how people actually think about this.
-   */
   const effectiveDay = chosenDay || minDay;
 
   const slots = timeOptions(time);
   const disabledSlot = (slot: string) =>
     effectiveDay === minDay && slot < minTime;
-  /*
-   * Open on something useful. Late in the day most of this list is in the past,
-   * and a column scrolled to a wall of greyed-out midnight hours looks broken
-   * rather than full.
-   */
   const anchor = time || slots.find((slot) => !disabledSlot(slot));
 
   return (

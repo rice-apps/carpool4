@@ -6,7 +6,6 @@ import { Tabs as TabsPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
-/** No shadow on the active tab: a shadow here means "not part of the page". */
 function Tabs({
   className,
   ...props

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Padding arrives at `sm` because rows run edge-to-edge on a phone. */
 export function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-measure pb-8 sm:px-4">{children}</div>

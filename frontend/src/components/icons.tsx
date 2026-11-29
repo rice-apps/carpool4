@@ -1,9 +1,5 @@
 import type { SVGProps } from "react";
 
-/**
- * One drawn set, one stroke weight. Never a unicode glyph standing in for an icon.
- * Decorative by default; pass a title through aria-label on the parent control.
- */
 function Glyph({ children, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -57,7 +53,6 @@ export function PersonIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** The route connector: punctuation to read, but an icon to draw. */
 export function RouteArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Glyph {...props}>
@@ -66,11 +61,6 @@ export function RouteArrowIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/*
- * The icons below render at size-4 and carry a heavier stroke so they read at
- * the same optical weight as the size-6 tab icons: 1.8 on a 24 viewBox comes
- * out near 1.2px at 16px.
- */
 export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Glyph strokeWidth={2.4} {...props}>
@@ -87,7 +77,6 @@ export function ChevronLeftIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** The up/down pair iOS puts on a pop-up list row. */
 export function SelectorIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Glyph strokeWidth={2.4} {...props}>

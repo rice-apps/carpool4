@@ -83,7 +83,6 @@ export function MonthGrid({
     }
   }
 
-  /* Built on UTC so month arithmetic never meets a daylight-saving change. */
   const first = new Date(Date.UTC(cursor.year, cursor.month, 1));
   const lead = first.getUTCDay();
   const length = new Date(
@@ -145,7 +144,6 @@ export function MonthGrid({
           const day = index + 1;
           const key = keyOf(cursor.year, cursor.month, day);
           const selected = key === value;
-          /* Keys are zero-padded, so a string compare is a date compare. */
           const disabled = Boolean(min) && key < min!;
           return (
             <button
@@ -155,7 +153,6 @@ export function MonthGrid({
               aria-label={formatDayLabel(key)}
               aria-pressed={selected}
               disabled={disabled}
-              /* One tab stop for the whole grid; the arrows do the rest. */
               tabIndex={key === active ? 0 : -1}
               onFocus={() => setActive(key)}
               onClick={() => onChange(key)}

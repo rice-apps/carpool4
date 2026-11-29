@@ -3,13 +3,11 @@ import type { ReactNode } from "react";
 import { BackLink } from "@/components/BackLink";
 import { PageShell } from "@/components/PageShell";
 
-/** The heading is an `h1` because this is the page when it renders. */
 export function MessageScreen({
   title,
   back = "/",
   backLabel = "Find a ride",
   action,
-  /** A failure rather than an absence: announced, not just displayed. */
   alert = false,
   children,
 }: {

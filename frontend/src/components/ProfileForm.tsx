@@ -38,13 +38,7 @@ export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
   if (profile.isLoading) return <LoadingScreen label="Loading your profile…" />;
 
   const code = profile.error && ConnectError.from(profile.error).code;
-  /*
-   * NotFound is the normal onboarding case — an empty form is the right answer.
-   * Unimplemented passes through for the same reason RouteGate lets it through:
-   * the rest of the product stays usable while the profile service is built.
-   * Anything else is a real failure, and it offers a way out rather than a
-   * Try-again that may never succeed.
-   */
+
   if (
     profile.error &&
     code !== Code.NotFound &&
@@ -183,8 +177,6 @@ function ProfileFields({
                 ? "Finish profile"
                 : "Save changes"}
           </Button>
-          {/* Also on onboarding: a signed-in user who does not want to fill
-              this in had no way off the page at all. */}
           <Button type="button" variant="quiet" onClick={() => void leave()}>
             Sign out
           </Button>

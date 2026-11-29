@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** An `h2` because the page already has a heading; `MessageScreen` is the whole-page relative. */
 export function Notice({
   title,
   children,

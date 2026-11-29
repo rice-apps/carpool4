@@ -6,6 +6,7 @@ import test from "node:test";
 import { RideSchema, RideStatus } from "@/gen/carpool/v1/ride_pb";
 
 import {
+  acceptsChanges,
   availableSeats,
   dayBounds,
   dayKey,
@@ -183,4 +184,29 @@ test("relative day labels are decided in Houston", () => {
 test("day labels read the key as a calendar date, not an instant", () => {
   assert.equal(formatDayLabel("2026-12-05"), "Sat, Dec 5");
   assert.equal(formatDayLabel("nonsense"), "nonsense");
+});
+
+/*
+ * The window the server allows, mirrored: a ride reads as Departed the moment
+ * it leaves, but stays changeable for an hour after, so the UI must not
+ * disable what the server would still accept.
+ */
+test("changes are accepted for an hour after departure, then refused", () => {
+  const at = (minutesAgo: number) =>
+    create(RideSchema, {
+      departureTime: timestampFromDate(
+        new Date(Date.now() - minutesAgo * 60_000),
+      ),
+    });
+
+  assert.equal(acceptsChanges(at(-60)), true, "an hour before departure");
+  assert.equal(acceptsChanges(at(30)), true, "half an hour after");
+  assert.equal(acceptsChanges(at(90)), false, "an hour and a half after");
+});
+
+test("a cancelled ride accepts no changes, whenever it leaves", () => {
+  assert.equal(
+    acceptsChanges(rideAt("2099-03-01T14:00", { cancelled: true })),
+    false,
+  );
 });

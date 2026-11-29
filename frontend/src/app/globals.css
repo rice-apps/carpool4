@@ -1,181 +1,163 @@
 @import "tailwindcss";
 
-/*
- * Rice Carpool — a timetable. Time leads every row and is the only column that
- * lines up. Light only, by decision: no dark palette is defined anywhere.
- * Colour is moss, used for the brand and interactive text and almost nowhere
- * else, so the times stay the loudest thing on screen.
- */
-
 @theme inline {
-  --color-background: var(--bg);
-  --color-card: var(--card);
-  --color-primary: var(--brand);
-  --color-primary-foreground: var(--brand-fg);
-  --color-muted: var(--fill);
-  --color-muted-foreground: var(--t2);
-  --color-destructive: var(--danger);
-  --color-destructive-strong: var(--danger-strong);
-  --color-primary-strong: var(--brand-strong);
-  --color-brand-soft: var(--brand-soft);
+    --color-background: var(--bg);
+    --color-card: var(--card);
+    --color-primary: var(--brand);
+    --color-primary-foreground: var(--brand-fg);
+    --color-muted: var(--fill);
+    --color-muted-foreground: var(--t2);
+    --color-destructive: var(--danger);
+    --color-destructive-strong: var(--danger-strong);
+    --color-primary-strong: var(--brand-strong);
+    --color-brand-soft: var(--brand-soft);
 
-  --color-t2: var(--t2);
-  --color-t3: var(--t3);
-  --color-fill: var(--fill);
+    --color-t2: var(--t2);
+    --color-t3: var(--t3);
+    --color-fill: var(--fill);
 
-  /* The page measure, defined once. Three literals used to disagree before
-     the surfaces were rebuilt onto it. */
-  --container-measure: 35rem;
+    --container-measure: 35rem;
 
-  /* DESIGN.md names one shadow; it was spelled out as a literal in three
-     places instead of being reachable as a token. */
-  --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.25);
+    --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.25);
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 11px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 11px;
 
-  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-sans:
+        var(--font-sans-face), ui-sans-serif, system-ui, -apple-system,
+        sans-serif;
 }
 
 :root {
-  --bg: #f8f8f5;
-  --card: #ffffff;
-  --line: #e5e6e0;
-  --fill: #f0f1ec;
-  --t1: #14171a;
-  --t2: #52585f;
-  --t3: #70767d;
-  --brand: #1f5d4c;
-  --brand-fg: #ffffff;
-  --brand-soft: #e9f0ed;
-  /* One step down from each solid fill, for hover and press. Without these the
-     buttons had no response to the pointer at all. */
-  --brand-strong: #18493b;
-  --danger: #a3291f;
-  --danger-strong: #851f17;
-  color-scheme: light;
+    --bg: #f8f8f5;
+    --card: #ffffff;
+    --line: #e5e6e0;
+    --fill: #f0f1ec;
+    --t1: #14171a;
+    --t2: #52585f;
+    --t3: #70767d;
+    --brand: #1f5d4c;
+    --brand-fg: #ffffff;
+    --brand-soft: #e9f0ed;
+    --brand-strong: #18493b;
+    --danger: #a3291f;
+    --danger-strong: #851f17;
+    color-scheme: light;
 }
 
 @layer base {
-  * {
-    border-color: var(--line);
-  }
-
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
-
-  body {
-    background: var(--bg);
-    color: var(--t1);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.5;
-    letter-spacing: -0.009em;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Browser surfaces belong to the design too. */
-  ::selection {
-    background: color-mix(in srgb, var(--brand) 20%, transparent);
-    color: var(--t1);
-  }
-  input,
-  textarea,
-  select {
-    caret-color: var(--brand);
-  }
-  * {
-    scrollbar-color: var(--t3) transparent;
-    scrollbar-width: thin;
-  }
-  :focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-  a {
-    text-underline-offset: 3px;
-  }
-  time,
-  [data-numeric] {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
-  }
-
-  h1 {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-  }
-  h2 {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-  }
-  button:not(:disabled),
-  select:not(:disabled) {
-    cursor: pointer;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
+    * {
+        border-color: var(--line);
     }
-  }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--t1);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.5;
+        letter-spacing: -0.009em;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: color-mix(in srgb, var(--brand) 20%, transparent);
+        color: var(--t1);
+    }
+    input,
+    textarea,
+    select {
+        caret-color: var(--brand);
+    }
+    * {
+        scrollbar-color: var(--t3) transparent;
+        scrollbar-width: thin;
+    }
+    :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+    a {
+        text-underline-offset: 3px;
+    }
+    time,
+    [data-numeric] {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum" 1;
+    }
+
+    h1 {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+    }
+    h2 {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+    button:not(:disabled),
+    select:not(:disabled) {
+        cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 @layer components {
-  /* ── timetable ── */
-  .tt-day {
-    @apply flex items-baseline justify-between gap-3 bg-background px-4 pb-1.5 pt-3;
-  }
-  .tt-day b {
-    @apply text-[12px] font-bold uppercase tracking-[0.08em];
-  }
-  /* Carries the surface so panels that are not row lists sit on card too. */
-  .tt-group {
-    @apply border-y bg-card;
-  }
-  .tt-row {
-    @apply flex w-full gap-3 border-t bg-card px-4 py-2.5 text-left;
-  }
-  .tt-group > :first-child {
-    @apply border-t-0;
-  }
-  .tt-foot {
-    @apply border-t;
-  }
-  /*
-   * Edge-to-edge strips are right on a phone and look stranded on a wide page,
-   * so from the breakpoint up the day's rides sit in a contained card.
-   */
-  @media (width >= 40rem) {
-    .tt-group {
-      @apply overflow-hidden rounded-lg border;
+    .tt-day {
+        @apply flex items-baseline justify-between gap-3 bg-background px-4 pb-1.5 pt-3;
     }
-  }
-  .tt-time {
-    @apply w-[60px] shrink-0;
-  }
-  .tt-time b {
-    @apply block text-[20px] font-bold leading-[1.1] tracking-[-0.035em];
-  }
-  .tt-time i {
-    @apply block text-[11px] font-bold not-italic tracking-[0.07em] text-t3;
-  }
-  /* See components/ride/Clock.tsx — recovers the tabular colon's extra
+    .tt-day b {
+        @apply text-[12px] font-bold uppercase tracking-[0.08em];
+    }
+    .tt-group {
+        @apply border-y bg-card;
+    }
+    .tt-row {
+        @apply flex w-full gap-3 border-t bg-card px-4 py-2.5 text-left;
+    }
+    .tt-group > :first-child {
+        @apply border-t-0;
+    }
+    .tt-foot {
+        @apply border-t;
+    }
+    @media (width >= 40rem) {
+        .tt-group {
+            @apply overflow-hidden rounded-lg border;
+        }
+    }
+    .tt-time {
+        @apply w-[60px] shrink-0;
+    }
+    .tt-time b {
+        @apply block text-[20px] font-bold leading-[1.1] tracking-[-0.035em];
+    }
+    .tt-time i {
+        @apply block text-[11px] font-bold not-italic tracking-[0.07em] text-t3;
+    }
+    /* See components/ride/Clock.tsx — recovers the tabular colon's extra
      advance so a five-character time still fits the 60px column. */
-  .tt-colon {
-    @apply mx-[-0.165em];
-  }
-  .tt-route {
-    @apply text-[14px] font-medium leading-[1.4];
-  }
-  .tt-seats {
-    @apply shrink-0 self-center whitespace-nowrap text-[12px] font-semibold text-t2;
-  }
+    .tt-colon {
+        @apply mx-[-0.165em];
+    }
+    .tt-route {
+        @apply text-[14px] font-medium leading-[1.4];
+    }
+    .tt-seats {
+        @apply shrink-0 self-center whitespace-nowrap text-[12px] font-semibold text-t2;
+    }
 }

@@ -12,7 +12,6 @@ import { supabase } from "@/lib/supabase";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 
-/** The gate recorded where they were heading, so say it back to them. */
 function reasonFor(next: string): string {
   if (next.startsWith("/rides/new"))
     return "Use your Rice Google account to post a ride.";
@@ -26,11 +25,6 @@ function reasonFor(next: string): string {
 }
 
 export default function LoginPage() {
-  /*
-   * useSearchParams needs a boundary in a prerendered route. A useState
-   * initializer looks simpler and is wrong: it runs during prerender with no
-   * window, and hydration keeps that value.
-   */
   return (
     <Suspense fallback={<LoadingScreen />}>
       <SignIn />

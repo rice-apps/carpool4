@@ -9,13 +9,27 @@ import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 
 import { useAuth } from "@/lib/auth";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { acceptsChanges } from "@/lib/ride";
 
+import { MessageScreen } from "@/components/MessageScreen";
 import { RideForm } from "@/components/RideForm";
 import {
   RideError,
   RideLoading,
   RideMissing,
 } from "@/components/ride/RideFallback";
+
+function CannotEdit({ id, reason }: { id: string; reason: string }) {
+  return (
+    <MessageScreen
+      title="You can’t edit this ride"
+      back={`/rides/${id}`}
+      backLabel="Back to ride"
+    >
+      {reason}
+    </MessageScreen>
+  );
+}
 
 export default function EditRidePage() {
   const id = useParams<{ id: string }>()?.id || "";
@@ -36,23 +50,23 @@ export default function EditRidePage() {
       />
     );
   if (!data?.ride) return <RideMissing />;
-  /* Two different refusals: say the one that applies. */
+
   if (data.ride.owner?.id !== session?.user.id)
     return (
-      <RideMissing
-        title="You can’t edit this ride"
-        note="Only the organizer can change a ride."
-        back={`/rides/${id}`}
-        backLabel="Back to ride"
-      />
+      <CannotEdit id={id} reason="Only the organizer can change a ride." />
     );
   if (data.ride.status === RideStatus.CANCELLED)
     return (
-      <RideMissing
-        title="You can’t edit this ride"
-        note="This ride was cancelled, so it can’t be changed."
-        back={`/rides/${id}`}
-        backLabel="Back to ride"
+      <CannotEdit
+        id={id}
+        reason="This ride was cancelled, so it can’t be changed."
+      />
+    );
+  if (!acceptsChanges(data.ride))
+    return (
+      <CannotEdit
+        id={id}
+        reason="This ride has departed, so it can’t be changed."
       />
     );
 

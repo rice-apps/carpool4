@@ -15,13 +15,13 @@ const sans = Schibsted_Grotesk({
   display: "swap",
 });
 
-// oxlint-disable-next-line react/only-export-components -- Next.js expects metadata beside the layout.
+// oxlint-disable-next-line react/only-export-components
 export const metadata: Metadata = {
   title: "Rice Carpool",
   description: "Find a seat or share a ride with a fellow Rice student.",
 };
 
-// oxlint-disable-next-line react/only-export-components -- Next.js expects viewport beside the layout.
+// oxlint-disable-next-line react/only-export-components
 export const viewport: Viewport = {
   themeColor: "#f8f8f5",
   viewportFit: "cover",

@@ -58,8 +58,6 @@ export function RideForm({ ride }: { ride?: Ride }) {
     create.isPending || update.isPending || saveProfile.isPending;
 
   const user = profile.data?.user;
-  /* Riders need a way to reach you, so the field appears here rather than
-     sending anyone out to /profile and back. */
   const needsPhone = !ride && Boolean(user) && !user?.phone;
 
   const options =
@@ -96,7 +94,6 @@ export function RideForm({ ride }: { ride?: Ride }) {
     submitting.current = true;
     try {
       if (needsPhone && user) {
-        // Names come along because the server requires them; only phone changes.
         await saveProfile.mutateAsync({
           firstName: user.firstName,
           lastName: user.lastName,
