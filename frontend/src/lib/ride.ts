@@ -230,12 +230,6 @@ export function localDateTime(date: Date): string {
   return `${parts.join("-")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-/**
- * The strings a link preview shows. Null when the ride has no route or no
- * time, so callers fall back to the site-wide card instead of publishing a
- * half-empty one. Nothing here is a seat count or a relative day: scrapers
- * cache these for a long time, and both go stale on the card.
- */
 export function rideCardText(
   ride: Ride,
 ): { from: string; to: string; when: string } | null {

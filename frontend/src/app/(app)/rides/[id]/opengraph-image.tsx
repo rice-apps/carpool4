@@ -1,11 +1,13 @@
-import { ImageResponse } from "next/og";
-
-import { OG_SIZE, ogFonts, ogRideCard, ogTaglineCard } from "@/lib/og";
-import { rideCardText } from "@/lib/ride";
-import { previewRide } from "@/lib/ridePreview";
+import {
+  OPENGRAPH_SIZE,
+  opengraphImage,
+  rideCard,
+  taglineCard,
+} from "@/lib/opengraph";
+import { loadRideCard } from "@/lib/ridePreview";
 
 export const alt = "A ride on Rice Carpool";
-export const size = OG_SIZE;
+export const size = OPENGRAPH_SIZE;
 export const contentType = "image/png";
 
 export default async function Image({
@@ -14,11 +16,9 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const ride = await previewRide(id);
-  const card = ride && rideCardText(ride);
+  const card = await loadRideCard(id);
 
-  return new ImageResponse(
-    card ? ogRideCard(card.from, card.to, card.when) : ogTaglineCard(),
-    { ...OG_SIZE, fonts: ogFonts },
+  return opengraphImage(
+    card ? rideCard(card.from, card.to, card.when) : taglineCard(),
   );
 }

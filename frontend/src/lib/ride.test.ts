@@ -13,8 +13,8 @@ import {
   formatDayLabel,
   groupRidesByDay,
   relativeDayLabel,
-  seatDetail,
   rideCardText,
+  seatDetail,
   seatWords,
   shiftDayKey,
 } from "@/lib/ride";
@@ -205,12 +205,6 @@ test("a cancelled ride accepts no changes, whenever it leaves", () => {
   );
 });
 
-/*
- * A link preview is cached by whoever scrapes it, so these strings have to
- * stay true for as long as the card lives. The guard that matters is the
- * null: a ride missing a route or a time must fall back to the site card
- * rather than publish "undefined to undefined".
- */
 test("a preview card names the route and an absolute departure", () => {
   const card = rideCardText(
     create(RideSchema, {
@@ -223,7 +217,7 @@ test("a preview card names the route and an absolute departure", () => {
   assert.equal(card?.from, "Rice University");
   assert.equal(card?.to, "Hobby Airport");
   assert.match(card?.when ?? "", /Mar 1/);
-  assert.match(card?.when ?? "", /2:00 PM|2:00 PM/);
+  assert.match(card?.when ?? "", /2:00\sPM/);
 });
 
 test("a ride with no arrival location has no preview card", () => {
