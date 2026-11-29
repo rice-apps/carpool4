@@ -49,10 +49,13 @@
 @layer base {
     * {
         border-color: var(--line);
+        scrollbar-color: var(--t3) transparent;
+        scrollbar-width: thin;
     }
 
     html {
         -webkit-text-size-adjust: 100%;
+        scrollbar-gutter: stable;
     }
 
     body {
@@ -73,10 +76,6 @@
     textarea,
     select {
         caret-color: var(--brand);
-    }
-    * {
-        scrollbar-color: var(--t3) transparent;
-        scrollbar-width: thin;
     }
     :focus-visible {
         outline: 2px solid var(--brand);
