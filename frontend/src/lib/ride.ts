@@ -123,9 +123,10 @@ export type RideDay = { key: string; rides: Ride[] };
 
 const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+const pad = (value: number) => String(value).padStart(2, "0");
+
 export function dayKey(date: Date): string {
   const parts = zoneClock.formatToParts(date);
-  const pad = (value: number) => String(value).padStart(2, "0");
   return [
     readParts(parts, "year"),
     pad(readParts(parts, "month")),
@@ -138,13 +139,12 @@ export function shiftDayKey(key: string, days: number): string {
   const match = DAY_KEY.exec(key);
   if (!match) return key;
   const [, y, m, d] = match.map(Number);
-  const moved = new Date(Date.UTC(y, m - 1, d) + days * 86_400_000);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return [
-    moved.getUTCFullYear(),
-    pad(moved.getUTCMonth() + 1),
-    pad(moved.getUTCDate()),
-  ].join("-");
+  return utcDayKey(Date.UTC(y, m - 1, d) + days * 86_400_000);
+}
+
+/** A UTC instant as YYYY-MM-DD, for calendar maths that must ignore zones. */
+export function utcDayKey(at: number): string {
+  return new Date(at).toISOString().slice(0, 10);
 }
 
 /** Houston calendar days, each day's rides in departure order. */
@@ -207,14 +207,28 @@ export function dayBounds(value: string): { start: Date; end: Date } | null {
   };
 }
 
-export function formatTimeOfDay(ride: Ride): string {
+const dayClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: DISPLAY_ZONE,
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** The clock and its AM/PM apart, for surfaces that set them differently. */
+export function timeOfDay(ride: Ride): { clock: string; meridiem: string } {
   const date = departureTime(ride);
-  if (!date) return "Time unavailable";
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: DISPLAY_ZONE,
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
+  if (!date) return { clock: "Time unavailable", meridiem: "" };
+  const parts = dayClock.formatToParts(date);
+  const at = (type: string) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return {
+    clock: `${at("hour")}:${at("minute")}`,
+    meridiem: at("dayPeriod"),
+  };
+}
+
+export function formatTimeOfDay(ride: Ride): string {
+  const { clock, meridiem } = timeOfDay(ride);
+  return meridiem ? `${clock} ${meridiem}` : clock;
 }
 
 /**
@@ -222,12 +236,12 @@ export function formatTimeOfDay(ride: Ride): string {
  * Posting therefore still happens in local time; only display is pinned.
  */
 export function localDateTime(date: Date): string {
-  const parts = [
+  const day = [
     date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
   ];
-  return `${parts.join("-")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return `${day.join("-")}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function rideCardText(
