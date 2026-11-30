@@ -127,13 +127,7 @@ test("a permanent failure is asked once; a transient one is retried", async ({
   expect(lookups).toBe(2);
 });
 
-/*
- * No server response can reach this: protobuf parses every field before a
- * component sees it, and a bad one fails inside the query, where the page's
- * own error UI already handles it. A render throw is a bug, so it has to be
- * injected — here at date formatting, on the ride page only, after the module
- * that formats has already loaded on the homepage.
- */
+// No server response can produce a render throw, so it has to be injected.
 test("a component that throws mid-render leaves the app usable", async ({
   page,
 }) => {
@@ -154,9 +148,8 @@ test("a component that throws mid-render leaves the app usable", async ({
     "This page didn’t load",
   );
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
-    "The link is fine. This is a bug on our side.",
+    "We faced an unknown error.",
   );
-  // The shell sits outside the boundary, so the way out is still on screen.
   await expect(
     page.getByRole("link", { name: "Rice Carpool home" }),
   ).toBeVisible();

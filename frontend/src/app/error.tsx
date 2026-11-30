@@ -14,7 +14,7 @@ export default function ErrorScreen({ reset }: { reset: () => void }) {
         </Button>
       }
     >
-      The link is fine. This is a bug on our side.
+      We faced an unknown error.
     </MessageScreen>
   );
 }

@@ -11,14 +11,9 @@ export type Choice = { value: string; label: string };
 export const PANEL =
   "z-50 overflow-hidden rounded-lg border bg-card shadow-overlay";
 
-/* Radix rejects an empty value, so "nothing chosen" travels as this instead. */
+// Radix rejects "" as a value.
 const EMPTY = "__empty";
 
-/*
- * The real control is transparent and sits on top, so its own focus ring is
- * invisible. The wrapper below it carries the indicator instead, matching what
- * the popup triggers show.
- */
 const FOCUS = "focus-within:bg-fill";
 
 function Item({ value, children }: { value: string; children: ReactNode }) {
@@ -36,11 +31,9 @@ type SelectProps = {
   label: string;
   value: string;
   choices: readonly Choice[];
-  /** The row that clears the choice. Omitted where clearing is not offered. */
   clearLabel?: string;
   disabled?: boolean;
   className: string;
-  /** What the viewer sees. Neither control draws its own chosen label. */
   children: ReactNode;
   onChange: (value: string) => void;
 };
@@ -151,7 +144,7 @@ export function NativeDateInput({
           try {
             event.currentTarget.showPicker();
           } catch {
-            /* Older browsers fall back to keyboard entry. */
+            // Not supported.
           }
         }}
         className={OVERLAY}

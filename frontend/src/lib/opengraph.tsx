@@ -15,11 +15,7 @@ const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
 const ARROW_GAP = 24;
 
-/*
- * The literal "src" is load-bearing: a fully dynamic path defeats Turbopack's
- * static analysis, which then traces the whole project into the standalone
- * server bundle. Keep a literal segment in the join.
- */
+// A literal segment keeps Turbopack from tracing the whole project.
 const asset = (path: string) =>
   readFileSync(join(process.cwd(), "src", path));
 

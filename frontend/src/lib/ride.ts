@@ -142,7 +142,6 @@ export function shiftDayKey(key: string, days: number): string {
   return utcDayKey(Date.UTC(y, m - 1, d) + days * 86_400_000);
 }
 
-/** A UTC instant as YYYY-MM-DD, for calendar maths that must ignore zones. */
 export function utcDayKey(at: number): string {
   return new Date(at).toISOString().slice(0, 10);
 }
@@ -213,7 +212,6 @@ const dayClock = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-/** The clock and its AM/PM apart, for surfaces that set them differently. */
 export function timeOfDay(ride: Ride): { clock: string; meridiem: string } {
   const date = departureTime(ride);
   if (!date) return { clock: "Time unavailable", meridiem: "" };
