@@ -29,7 +29,7 @@ const navigation: Item[] = [
   { href: "/profile", label: "Profile", icon: PersonIcon },
 ];
 
-export function Brand() {
+function Brand() {
   return (
     <Link href="/" aria-label="Rice Carpool home">
       <Wordmark />

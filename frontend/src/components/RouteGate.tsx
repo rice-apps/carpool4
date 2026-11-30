@@ -4,13 +4,12 @@ import { useEffect, type ReactNode } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Code, ConnectError } from "@connectrpc/connect";
 import { useQuery } from "@connectrpc/connect-query";
 
 import { getUser } from "@/gen/carpool/v1/user-UserService_connectquery";
 
 import { useAuth } from "@/lib/auth";
-import { isUnimplemented } from "@/lib/requestError";
+import { isNotFound, isUnimplemented } from "@/lib/requestError";
 import { safeReturnTo } from "@/lib/returnTo";
 
 import { LoadingScreen } from "@/components/LoadingScreen";
@@ -43,7 +42,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 function ProfileGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { data, error, isLoading, refetch } = useQuery(getUser, {});
-  const missing = error && ConnectError.from(error).code === Code.NotFound;
+  const missing = error && isNotFound(error);
   const incomplete = data && !(data.user?.firstName && data.user?.lastName);
   const needsProfile = missing || incomplete;
 
