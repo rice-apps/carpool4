@@ -48,8 +48,8 @@ Built by [RiceApps Studio](https://riceapps.org/students) :>
 - Eason Tang
 - Ella Wang
 - Emily Zheng
-- Katherine Han
 - Joya Roy
+- Katherine Han
 - Liya Ferede
 - Marianna Argeiti
 - Megan Cung
