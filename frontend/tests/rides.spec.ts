@@ -333,3 +333,18 @@ test("a ride is addressed by its short code, not its raw id", async ({
     page.getByRole("heading", { name: "Ride not found" }),
   ).toBeVisible();
 });
+
+test("a code that spells a route name is still just a ride", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await signInAsFixture(page);
+  // rideCode("9dec0cba-f33f-45eb-ac61-137ec8a8948a"). Hex ids could never
+  // begin with "new"; base64url ones can, and /rides/new is a real route.
+  await page.goto("/rides/newMuvM_ReusYRN-yKiUig");
+
+  await expect(
+    page.getByRole("button", { name: "Join this ride" }),
+  ).toBeVisible();
+  await expect(page.locator('a[aria-current="page"]')).toHaveCount(0);
+});
