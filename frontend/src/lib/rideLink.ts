@@ -1,7 +1,5 @@
 // A UUID is 128 bits: 22 base64url characters rather than 36 of hyphenated hex.
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const CODE = /^[A-Za-z0-9_-]{22}$/;
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -13,18 +11,14 @@ function toBase64Url(bytes: Uint8Array): string {
     .replace(/=+$/, "");
 }
 
-function fromBase64Url(code: string): Uint8Array | null {
+function fromBase64Url(code: string): Uint8Array {
   const padded = code.replace(/-/g, "+").replace(/_/g, "/").padEnd(24, "=");
-  try {
-    const binary = atob(padded);
-    return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  } catch {
-    return null;
-  }
+  return Uint8Array.from(atob(padded), (character) =>
+    character.charCodeAt(0),
+  );
 }
 
 export function rideCode(id: string): string {
-  if (!UUID.test(id)) return id;
   const hex = id.replace(/-/g, "");
   const bytes = new Uint8Array(16);
   for (let i = 0; i < 16; i++) {
@@ -35,9 +29,7 @@ export function rideCode(id: string): string {
 
 export function rideId(code: string): string | null {
   if (!CODE.test(code)) return null;
-  const bytes = fromBase64Url(code);
-  if (!bytes || bytes.length !== 16) return null;
-  const hex = [...bytes]
+  const hex = [...fromBase64Url(code)]
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
   const id = [
@@ -47,7 +39,9 @@ export function rideId(code: string): string | null {
     hex.slice(16, 20),
     hex.slice(20),
   ].join("-");
-  return UUID.test(id) ? id : null;
+  // 22 characters hold 132 bits and a UUID is 128, so 16 codes decode to the
+  // same id. Re-encoding keeps only the one this app hands out.
+  return rideCode(id) === code ? id : null;
 }
 
 export const rideHref = (id: string) => `/rides/${rideCode(id)}`;

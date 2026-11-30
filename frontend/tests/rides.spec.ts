@@ -5,6 +5,7 @@ import {
   chooseLocation,
   mockServices,
   rice,
+  rideID,
   ridePath,
   signInAsFixture,
 } from "./fixtures";
@@ -315,5 +316,20 @@ test("a failed ride lookup can be retried", async ({ page }) => {
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
     page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+});
+
+test("a ride is addressed by its short code, not its raw id", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "View ride from Rice to IAH" }).click();
+  await expect(page).toHaveURL(/\/rides\/[A-Za-z0-9_-]{22}$/);
+
+  await page.goto(`/rides/${rideID}`);
+  await expect(
+    page.getByRole("heading", { name: "Ride not found" }),
   ).toBeVisible();
 });

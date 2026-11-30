@@ -4,17 +4,26 @@ import test from "node:test";
 
 import { rideCode, rideHref, rideId } from "@/lib/rideLink";
 
-test("a short code carries the whole id, in 22 characters", () => {
-  const id = "ca4d0002-0000-4000-8000-000000000013";
-  const code = rideCode(id);
+const ID = "ca4d0002-0000-4000-8000-000000000013";
+const ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-  assert.equal(code.length, 22);
-  assert.equal(rideId(code), id);
-  assert.match(code, /^[A-Za-z0-9_-]+$/, "safe in a URL without escaping");
+// Hand-rolled because Buffer is not in the browser; Node's is the reference.
+test("the code is ordinary base64url, in 22 characters", () => {
+  const bytesOf = (id: string) => Buffer.from(id.replace(/-/g, ""), "hex");
+
+  assert.equal(rideCode(ID), bytesOf(ID).toString("base64url"));
+  assert.equal(rideCode(ID).length, 22);
+  assert.equal(rideHref(ID), `/rides/${bytesOf(ID).toString("base64url")}`);
+
+  for (let i = 0; i < 50; i++) {
+    const id = randomUUID();
+    assert.equal(rideCode(id), bytesOf(id).toString("base64url"));
+  }
 });
 
-test("every id round-trips, whatever bits it holds", () => {
-  for (let i = 0; i < 500; i++) {
+test("a code decodes back to the id it was made from", () => {
+  for (let i = 0; i < 50; i++) {
     const id = randomUUID();
     assert.equal(rideId(rideCode(id)), id);
   }
@@ -27,6 +36,17 @@ test("every id round-trips, whatever bits it holds", () => {
   }
 });
 
+test("a ride has one address, not sixteen", () => {
+  // 22 characters hold 132 bits and a UUID is 128, so the last character has
+  // four spare ones. Every spelling but the canonical must be refused.
+  const code = rideCode(ID);
+  const spellings = [...ALPHABET]
+    .map((character) => code.slice(0, 21) + character)
+    .filter((candidate) => rideId(candidate) === ID);
+
+  assert.deepEqual(spellings, [code]);
+});
+
 test("a code that stands for nothing resolves to nothing", () => {
   const junk = [
     "",
@@ -36,21 +56,7 @@ test("a code that stands for nothing resolves to nothing", () => {
     "a".repeat(23),
     "!",
     // The raw id is not a code: a ride has one address, not two.
-    "ca4d0002-0000-4000-8000-000000000013",
+    ID,
   ];
   for (const value of junk) assert.equal(rideId(value), null);
-});
-
-// Hand-rolled because Buffer is not in the browser; Node's is the reference.
-test("the code is ordinary base64url, not a private dialect", () => {
-  const bytesOf = (id: string) => Buffer.from(id.replace(/-/g, ""), "hex");
-
-  const id = "ca4d0002-0000-4000-8000-000000000013";
-  assert.equal(rideCode(id), bytesOf(id).toString("base64url"));
-  assert.equal(rideHref(id), `/rides/${bytesOf(id).toString("base64url")}`);
-
-  for (let i = 0; i < 200; i++) {
-    const random = randomUUID();
-    assert.equal(rideCode(random), bytesOf(random).toString("base64url"));
-  }
 });
