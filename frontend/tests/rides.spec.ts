@@ -5,7 +5,7 @@ import {
   chooseLocation,
   mockServices,
   rice,
-  rideID,
+  ridePath,
   signInAsFixture,
 } from "./fixtures";
 test("signing out removes cached people and notes", async ({ page }) => {
@@ -68,15 +68,15 @@ test("missing profile completes onboarding before returning to the ride", async 
   const profileExists = { value: false };
   const calls = await mockServices(page, profileExists);
   await signInAsFixture(page);
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
 
-  await expect(page).toHaveURL(`/onboarding?next=%2Frides%2F${rideID}`);
+  await expect(page).toHaveURL(`/onboarding?next=${encodeURIComponent(ridePath)}`);
   expect(calls.joinCalls()).toBe(0);
   await page.getByLabel("First name").fill("Viewer");
   await page.getByLabel("Last name").fill("Student");
   await page.getByRole("button", { name: "Finish profile" }).click();
 
-  await expect(page).toHaveURL(`/rides/${rideID}`);
+  await expect(page).toHaveURL(ridePath);
   await expect(
     page.getByRole("button", { name: "Join this ride" }),
   ).toBeVisible();
@@ -111,7 +111,7 @@ test("guests filter rides, recover from an empty result, and sign in to join", a
   ).toHaveCount(0);
   await page.getByRole("link", { name: "Sign in to join" }).click();
   await expect(page).toHaveURL(
-    new RegExp("/login\\?next=" + encodeURIComponent("/rides/" + rideID)),
+    new RegExp("/login\\?next=" + encodeURIComponent(ridePath)),
   );
   await expect(
     page.getByRole("button", { name: "Continue with Rice Google" }),
@@ -154,7 +154,7 @@ test("mobile posting validates the route and saves the form fields", async ({
     ),
   ).toBe(true);
   await page.getByRole("button", { name: "Post ride", exact: true }).click();
-  await expect(page).toHaveURL(`/rides/${rideID}`);
+  await expect(page).toHaveURL(ridePath);
   expect(calls.created).toHaveLength(1);
   expect(calls.created[0]).toMatchObject({
     departureLocationId: rice.id,
@@ -171,7 +171,7 @@ test("mobile posting validates the route and saves the form fields", async ({
 test("joining shows contact details and allows leaving", async ({ page }) => {
   const calls = await mockServices(page, { value: true });
   await signInAsFixture(page);
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await expect(page.getByText("(713) 555-0199")).toHaveCount(0);
   await page.getByRole("button", { name: "Join this ride" }).click();
   await expect(page.getByText("You joined this ride.")).toBeVisible();
@@ -190,7 +190,7 @@ test("owners edit rides and must confirm cancellation; history is keyboard acces
   const calls = await mockServices(page, { value: true }, { role: "owner" });
   await page.setViewportSize({ width: 375, height: 812 });
   await signInAsFixture(page);
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await page.getByRole("link", { name: "Edit ride", exact: true }).click();
   await page
     .getByLabel("Notes for riders (optional)")
@@ -278,7 +278,7 @@ for (const state of ["full", "cancelled", "past"] as const) {
   test(`${state} rides cannot be joined`, async ({ page }) => {
     await mockServices(page, { value: true }, { state });
     await signInAsFixture(page);
-    await page.goto(`/rides/${rideID}`);
+    await page.goto(ridePath);
     if (state === "cancelled") {
       await expect(
         page.getByRole("heading", { name: "Ride details" }),

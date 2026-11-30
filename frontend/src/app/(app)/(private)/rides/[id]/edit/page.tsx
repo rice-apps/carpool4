@@ -9,6 +9,7 @@ import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 
 import { useAuth } from "@/lib/auth";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { rideHref, rideId as decodeRideId } from "@/lib/rideLink";
 import { acceptsChanges } from "@/lib/ride";
 
 import { MessageScreen } from "@/components/MessageScreen";
@@ -23,7 +24,7 @@ function CannotEdit({ id, reason }: { id: string; reason: string }) {
   return (
     <MessageScreen
       title="You can’t edit this ride"
-      back={`/rides/${id}`}
+      back={rideHref(id)}
       backLabel="Back to ride"
     >
       {reason}
@@ -32,10 +33,15 @@ function CannotEdit({ id, reason }: { id: string; reason: string }) {
 }
 
 export default function EditRidePage() {
-  const id = useParams<{ id: string }>()?.id || "";
+  const id = decodeRideId(useParams<{ id: string }>()?.id || "");
   const { session } = useAuth();
-  const { data, error, isLoading, refetch } = useQuery(getRide, { id });
+  const { data, error, isLoading, refetch } = useQuery(
+    getRide,
+    { id: id ?? "" },
+    { enabled: id !== null },
+  );
 
+  if (!id) return <RideMissing />;
   if (isLoading) return <RideLoading />;
   if (error && isNotFound(error)) return <RideMissing />;
   if (error)

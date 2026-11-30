@@ -19,6 +19,7 @@ import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 import { useAuth } from "@/lib/auth";
 import { formatPhone, telHref } from "@/lib/phone";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { rideHref, rideId as decodeRideId } from "@/lib/rideLink";
 import {
   acceptsChanges,
   dayKey,
@@ -125,10 +126,14 @@ function Section({
 }
 
 export default function RideDetailsPage() {
-  const id = useParams<{ id: string }>()?.id || "";
+  const id = decodeRideId(useParams<{ id: string }>()?.id || "");
   const { session } = useAuth();
   const queryClient = useQueryClient();
-  const { data, error, isLoading, refetch } = useQuery(getRide, { id });
+  const { data, error, isLoading, refetch } = useQuery(
+    getRide,
+    { id: id ?? "" },
+    { enabled: id !== null },
+  );
   const join = useMutation(joinRide);
   const leave = useMutation(leaveRide);
   const cancel = useMutation(cancelRide);
@@ -137,6 +142,7 @@ export default function RideDetailsPage() {
   const [actionSuccess, setActionSuccess] = useState("");
 
   async function act(action: "join" | "leave" | "cancel") {
+    if (!id) return;
     setActionError("");
     setActionSuccess("");
     try {
@@ -166,6 +172,7 @@ export default function RideDetailsPage() {
     }
   }
 
+  if (!id) return <RideMissing />;
   if (isLoading) return <RideLoading />;
   if (error && isNotFound(error)) return <RideMissing />;
   if (error)
@@ -300,7 +307,7 @@ export default function RideDetailsPage() {
               Sign in with your Rice Google account to join.
             </p>
             <Button asChild className="mt-3">
-              <Link href={`/login?next=${encodeURIComponent(`/rides/${id}`)}`}>
+              <Link href={`/login?next=${encodeURIComponent(rideHref(id))}`}>
                 Sign in to join
               </Link>
             </Button>
@@ -332,7 +339,7 @@ export default function RideDetailsPage() {
                   <>
                     <Button asChild={canChange} disabled={!canChange}>
                       {canChange ? (
-                        <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                        <Link href={`${rideHref(id)}/edit`}>Edit ride</Link>
                       ) : (
                         "Edit ride"
                       )}

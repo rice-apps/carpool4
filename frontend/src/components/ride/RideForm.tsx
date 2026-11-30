@@ -21,6 +21,7 @@ import {
 } from "@/gen/carpool/v1/user-UserService_connectquery";
 
 import { requestErrorMessage } from "@/lib/requestError";
+import { rideHref } from "@/lib/rideLink";
 import { departureTime, localDateTime } from "@/lib/ride";
 
 import { BackLink } from "@/components/BackLink";
@@ -112,7 +113,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
         : await create.mutateAsync(input);
       await queryClient.invalidateQueries();
       const savedRideId = result.ride?.id || ride?.id;
-      router.push(savedRideId ? `/rides/${savedRideId}` : "/my-rides");
+      router.push(savedRideId ? rideHref(savedRideId) : "/my-rides");
     } catch (cause) {
       setError(
         requestErrorMessage(
@@ -125,7 +126,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
     }
   }
 
-  const back = ride ? `/rides/${ride.id}` : "/";
+  const back = ride ? rideHref(ride.id) : "/";
 
   return (
     <PageShell>

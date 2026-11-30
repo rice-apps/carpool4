@@ -4,6 +4,7 @@ import {
   rideCard,
   taglineCard,
 } from "@/lib/opengraph";
+import { rideId as decodeRideId } from "@/lib/rideLink";
 import { loadRideCard } from "@/lib/ridePreview";
 
 export const alt = "A ride on Rice Carpool";
@@ -16,7 +17,8 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const card = await loadRideCard(id);
+  const rideId = decodeRideId(id);
+  const card = rideId ? await loadRideCard(rideId) : null;
 
   return opengraphImage(
     card ? rideCard(card.from, card.to, card.when) : taglineCard(),
