@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 
 import { useRouter } from "next/navigation";
 
-import { Code, ConnectError } from "@connectrpc/connect";
 import { useMutation, useQuery } from "@connectrpc/connect-query";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -16,7 +15,11 @@ import type { User } from "@/gen/carpool/v1/user_pb";
 
 import { useAuth } from "@/lib/auth";
 import { formatPhone } from "@/lib/phone";
-import { isUnimplemented, requestErrorMessage } from "@/lib/requestError";
+import {
+  isNotFound,
+  isUnimplemented,
+  requestErrorMessage,
+} from "@/lib/requestError";
 import { safeReturnTo } from "@/lib/returnTo";
 
 import { useSignOut } from "@/hooks/useSignOut";
@@ -37,11 +40,9 @@ export function ProfileForm({ onboarding = false }: { onboarding?: boolean }) {
 
   if (profile.isLoading) return <LoadingScreen label="Loading your profile…" />;
 
-  const code = profile.error && ConnectError.from(profile.error).code;
-
   if (
     profile.error &&
-    code !== Code.NotFound &&
+    !isNotFound(profile.error) &&
     !isUnimplemented(profile.error)
   )
     return (

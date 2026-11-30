@@ -2,14 +2,21 @@
 
 import { useState, type ReactNode, type ComponentProps } from "react";
 
-import { Popover, Select } from "radix-ui";
+import { Popover } from "radix-ui";
 
 import { formatDayLabel } from "@/lib/ride";
 
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 import { MonthGrid } from "@/components/form/MonthGrid";
-import { CAPTION, OVERLAY } from "@/components/form/classes";
+import { CAPTION } from "@/components/form/classes";
+import {
+  NativeDateInput,
+  NativeSelect,
+  PANEL,
+  PopupSelect,
+  type Choice,
+} from "@/components/form/controls";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 
@@ -113,30 +120,7 @@ function Row({
   );
 }
 
-const PANEL = "z-50 overflow-hidden rounded-lg border bg-card shadow-overlay";
-
-type SelectProps = {
-  label: string;
-  value: string;
-  options: readonly { value: string; label: string }[];
-  placeholder?: string;
-  required?: boolean;
-  disabled?: boolean;
-  onChange: (value: string) => void;
-};
-
-const NONE = "none";
-
-export function SelectField(props: SelectProps) {
-  // on desktop, use custom components; on mobile, use native form inputs (e.g. date picker)
-  return useIsDesktop() ? (
-    <CustomSelect {...props} />
-  ) : (
-    <NativeSelect {...props} />
-  );
-}
-
-function NativeSelect({
+export function SelectField({
   label,
   value,
   options,
@@ -144,82 +128,48 @@ function NativeSelect({
   required,
   disabled,
   onChange,
-}: SelectProps) {
-  const selected = options.find((option) => option.value === value);
-  return (
-    <div className="relative border-t">
-      <Row
-        label={label}
-        placeholder={placeholder}
-        value={selected?.label}
-        glyph={<SelectorIcon className="size-4" />}
-      />
-      <select
-        aria-label={label}
-        required={required}
-        disabled={disabled}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={OVERLAY}
-      >
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+}: {
+  label: string;
+  value: string;
+  options: readonly Choice[];
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const row = (
+    <Row
+      label={label}
+      placeholder={placeholder}
+      value={options.find((option) => option.value === value)?.label}
+      glyph={<SelectorIcon className="size-4" />}
+    />
   );
-}
 
-function CustomSelect({
-  label,
-  value,
-  options,
-  placeholder = "Select…",
-  disabled,
-  onChange,
-}: SelectProps) {
-  const selected = options.find((option) => option.value === value);
-  return (
-    <Select.Root
-      value={value || NONE}
+  return useIsDesktop() ? (
+    <PopupSelect
+      label={label}
+      value={value}
+      choices={options}
       disabled={disabled}
-      onValueChange={(next) => onChange(next === NONE ? "" : next)}
+      className="flex w-full border-t outline-none focus-visible:bg-fill"
+      onChange={onChange}
     >
-      <Select.Trigger
-        aria-label={label}
-        className="flex w-full border-t outline-none focus-visible:bg-fill"
-      >
-        <Row
-          label={label}
-          placeholder={placeholder}
-          value={selected?.label}
-          glyph={<SelectorIcon className="size-4" />}
-        />
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Content
-          position="popper"
-          sideOffset={6}
-          className={PANEL}
-          style={{ minWidth: "var(--radix-select-trigger-width)" }}
-        >
-          <Select.Viewport className="p-1">
-            {options.map((option) => (
-              <Select.Item
-                key={option.value}
-                value={option.value}
-                className="cursor-pointer select-none rounded-md px-2.5 py-2 text-[15px] outline-none data-[highlighted]:bg-fill data-[state=checked]:font-semibold"
-              >
-                <Select.ItemText>{option.label}</Select.ItemText>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
+      {row}
+    </PopupSelect>
+  ) : (
+    <NativeSelect
+      label={label}
+      value={value}
+      choices={options}
+      clearLabel={placeholder}
+      required={required}
+      disabled={disabled}
+      className="relative block border-t"
+      onChange={onChange}
+    >
+      {row}
+    </NativeSelect>
   );
 }
 
@@ -269,7 +219,15 @@ export function DateTimeField(props: DateTimeProps) {
 function NativeDateTime({ label, value, min, onChange }: DateTimeProps) {
   const [day, time] = split(value);
   return (
-    <div className="relative border-t">
+    <NativeDateInput
+      label={label}
+      type="datetime-local"
+      value={value}
+      min={min}
+      required
+      className="relative block border-t"
+      onChange={onChange}
+    >
       <Row
         label={label}
         placeholder="Pick a date and time"
@@ -278,16 +236,7 @@ function NativeDateTime({ label, value, min, onChange }: DateTimeProps) {
         }
         glyph={<TripsIcon className="size-4" />}
       />
-      <input
-        type="datetime-local"
-        aria-label={label}
-        required
-        value={value}
-        min={min}
-        onChange={(event) => onChange(event.target.value)}
-        className={OVERLAY}
-      />
-    </div>
+    </NativeDateInput>
   );
 }
 

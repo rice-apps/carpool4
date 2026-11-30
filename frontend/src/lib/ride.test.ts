@@ -11,12 +11,14 @@ import {
   dayBounds,
   dayKey,
   formatDayLabel,
+  formatTimeOfDay,
   groupRidesByDay,
   relativeDayLabel,
   rideCardText,
   seatDetail,
   seatWords,
   shiftDayKey,
+  timeOfDay,
 } from "@/lib/ride";
 
 function rideAt(
@@ -229,4 +231,19 @@ test("a ride leaving today still shows a dated departure", () => {
     }),
   );
   assert.doesNotMatch(card?.when ?? "", /Today|Tomorrow/);
+});
+
+test("a departure splits into a clock and its meridiem", () => {
+  const ride = rideAt("2099-03-01T20:00:00Z");
+  assert.deepEqual(timeOfDay(ride), { clock: "2:00", meridiem: "PM" });
+  assert.equal(formatTimeOfDay(ride), "2:00 PM");
+});
+
+test("a ride with no departure time says so instead of a clock", () => {
+  const undated = create(RideSchema, { id: "undated" });
+  assert.deepEqual(timeOfDay(undated), {
+    clock: "Time unavailable",
+    meridiem: "",
+  });
+  assert.equal(formatTimeOfDay(undated), "Time unavailable");
 });

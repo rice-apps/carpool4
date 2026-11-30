@@ -15,21 +15,22 @@ const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
 const ARROW_GAP = 24;
 
-const asset = (file: string) =>
-  readFileSync(join(process.cwd(), "src/app", file));
+// A literal segment keeps Turbopack from tracing the whole project.
+const asset = (path: string) =>
+  readFileSync(join(process.cwd(), "src", path));
 
-const ARROW = `data:image/svg+xml;base64,${asset("icon.svg").toString("base64")}`;
+const ARROW = `data:image/svg+xml;base64,${asset("app/icon.svg").toString("base64")}`;
 
 const fonts = [
   {
     name: "Schibsted Grotesk",
-    data: asset("SchibstedGrotesk-Regular.ttf"),
+    data: asset("fonts/SchibstedGrotesk-Regular.ttf"),
     weight: 400 as const,
     style: "normal" as const,
   },
   {
     name: "Schibsted Grotesk",
-    data: asset("SchibstedGrotesk-ExtraBold.ttf"),
+    data: asset("fonts/SchibstedGrotesk-ExtraBold.ttf"),
     weight: 800 as const,
     style: "normal" as const,
   },

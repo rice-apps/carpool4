@@ -33,9 +33,9 @@ function read(): string | null {
  * state is fresh exactly when it needs to be.
  */
 const subscribe = () => () => {};
-const serverSnapshot = () => undefined;
 
-/** The destination, null if there is none, undefined before the client looks. */
-export function usePendingReturn(): string | null | undefined {
+const serverSnapshot = () => null;
+
+export function usePendingReturn(): string | null {
   return useSyncExternalStore(subscribe, read, serverSnapshot);
 }

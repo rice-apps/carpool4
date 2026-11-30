@@ -3,9 +3,9 @@ import Link from "next/link";
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
 
 import {
-  formatTimeOfDay,
   relativeDayLabel,
   seatWords,
+  timeOfDay,
   type RideDay,
 } from "@/lib/ride";
 
@@ -29,8 +29,7 @@ export function RideRow({
   const from = ride.departureLocation?.title || "Departure";
   const to = ride.arrivalLocation?.title || "Arrival";
   const sub = caption ?? ride.notes.trim();
-  const clock = formatTimeOfDay(ride);
-  const [hhmm, meridiem = ""] = clock.split(/\s+(?=[AP]M$)/);
+  const { clock, meridiem } = timeOfDay(ride);
 
   return (
     <Link
@@ -40,7 +39,7 @@ export function RideRow({
     >
       <time className="tt-time">
         <b>
-          <Clock value={hhmm} />
+          <Clock value={clock} />
         </b>
         <i>{meridiem}</i>
       </time>

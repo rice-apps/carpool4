@@ -309,91 +309,87 @@ export default function RideDetailsPage() {
       )}
 
       {session && ride.status !== RideStatus.CANCELLED && (
-        <>
-          <RequireProfile>
-            <Section
-              title={
-                isOwner
-                  ? "You’re organizing"
-                  : isRider
-                    ? "You’re on this ride"
-                    : "Join this ride"
-              }
-            >
-              <div className="px-4 py-3.5">
-                {actionBlurb && (
-                  <p className="text-[14px] leading-snug text-t2">
-                    {actionBlurb}
-                  </p>
-                )}
-                <div
-                  className={`flex flex-wrap items-center gap-2 ${actionBlurb ? "mt-3.5" : ""}`}
-                >
-                  {isOwner ? (
-                    <>
-                      <Button asChild={canChange} disabled={!canChange}>
-                        {canChange ? (
-                          <Link href={`/rides/${id}/edit`}>Edit ride</Link>
-                        ) : (
-                          "Edit ride"
-                        )}
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button
-                            variant="outline"
-                            disabled={pending || !canChange}
+        <RequireProfile>
+          <Section
+            title={
+              isOwner
+                ? "You’re organizing"
+                : isRider
+                  ? "You’re on this ride"
+                  : "Join this ride"
+            }
+          >
+            <div className="px-4 py-3.5">
+              {actionBlurb && (
+                <p className="text-[14px] leading-snug text-t2">
+                  {actionBlurb}
+                </p>
+              )}
+              <div
+                className={`flex flex-wrap items-center gap-2 ${actionBlurb ? "mt-3.5" : ""}`}
+              >
+                {isOwner ? (
+                  <>
+                    <Button asChild={canChange} disabled={!canChange}>
+                      {canChange ? (
+                        <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                      ) : (
+                        "Edit ride"
+                      )}
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          disabled={pending || !canChange}
+                        >
+                          Cancel ride
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            All riders will be notified.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep ride</AlertDialogCancel>
+                          <AlertDialogAction
+                            variant="destructive"
+                            disabled={pending}
+                            onClick={() => void act("cancel")}
                           >
                             Cancel ride
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>
-                              Cancel this ride?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription>
-                              All riders will be notified.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Keep ride</AlertDialogCancel>
-                            <AlertDialogAction
-                              variant="destructive"
-                              disabled={pending}
-                              onClick={() => void act("cancel")}
-                            >
-                              Cancel ride
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </>
-                  ) : isRider ? (
-                    <Button
-                      variant="outline"
-                      disabled={pending || !canChange}
-                      onClick={() => void act("leave")}
-                    >
-                      {pending ? "Leaving…" : "Leave ride"}
-                    </Button>
-                  ) : (
-                    <Button
-                      disabled={pending || state === "full" || state === "past"}
-                      onClick={() => void act("join")}
-                    >
-                      {pending
-                        ? "Joining…"
-                        : state === "full"
-                          ? "Ride is full"
-                          : "Join this ride"}
-                    </Button>
-                  )}
-                </div>
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </>
+                ) : isRider ? (
+                  <Button
+                    variant="outline"
+                    disabled={pending || !canChange}
+                    onClick={() => void act("leave")}
+                  >
+                    {pending ? "Leaving…" : "Leave ride"}
+                  </Button>
+                ) : (
+                  <Button
+                    disabled={pending || state === "full" || state === "past"}
+                    onClick={() => void act("join")}
+                  >
+                    {pending
+                      ? "Joining…"
+                      : state === "full"
+                        ? "Ride is full"
+                        : "Join this ride"}
+                  </Button>
+                )}
               </div>
-            </Section>
-          </RequireProfile>
-        </>
+            </div>
+          </Section>
+        </RequireProfile>
       )}
 
       {actionError && (

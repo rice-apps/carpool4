@@ -126,3 +126,31 @@ test("a permanent failure is asked once; a transient one is retried", async ({
   );
   expect(lookups).toBe(2);
 });
+
+// No server response can produce a render throw, so it has to be injected.
+test("a component that throws mid-render leaves the app usable", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await page.addInitScript(() => {
+    const read = Intl.DateTimeFormat.prototype.formatToParts;
+    Intl.DateTimeFormat.prototype.formatToParts = function (value?: number) {
+      if (location.pathname.startsWith("/rides/"))
+        throw new RangeError("Invalid time value");
+      return read.call(this, value);
+    };
+  });
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "View ride from Rice to IAH" }).click();
+
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "This page didn’t load",
+  );
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "We faced an unknown error.",
+  );
+  await expect(
+    page.getByRole("link", { name: "Rice Carpool home" }),
+  ).toBeVisible();
+});

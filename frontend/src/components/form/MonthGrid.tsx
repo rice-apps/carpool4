@@ -2,19 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { dayKey, formatDayLabel } from "@/lib/ride";
+import { dayKey, formatDayLabel, shiftDayKey, utcDayKey } from "@/lib/ride";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
-const pad = (value: number) => String(value).padStart(2, "0");
-const keyOf = (y: number, m: number, d: number) =>
-  `${y}-${pad(m + 1)}-${pad(d)}`;
-
-function shift(key: string, days: number): string {
-  const [y, m, d] = key.split("-").map(Number);
-  const moved = new Date(Date.UTC(y, m - 1, d + days));
-  return keyOf(moved.getUTCFullYear(), moved.getUTCMonth(), moved.getUTCDate());
-}
+const keyOf = (y: number, m: number, d: number) => utcDayKey(Date.UTC(y, m, d));
 
 /**
  * Follows the grid pattern rather than leaving 30 tab stops in a row: one day
@@ -73,13 +65,15 @@ export function MonthGrid({
     };
     if (event.key in by) {
       event.preventDefault();
-      moveTo(shift(active, by[event.key]));
+      moveTo(shiftDayKey(active, by[event.key]));
       return;
     }
     if (event.key === "Home" || event.key === "End") {
       event.preventDefault();
       const weekday = new Date(`${active}T00:00:00Z`).getUTCDay();
-      moveTo(shift(active, event.key === "Home" ? -weekday : 6 - weekday));
+      moveTo(
+        shiftDayKey(active, event.key === "Home" ? -weekday : 6 - weekday),
+      );
     }
   }
 
