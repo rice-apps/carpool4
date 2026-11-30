@@ -163,9 +163,16 @@ export default function HomePage() {
                   Post a ride
                 </Link>
               </Button>
-              {date && (
-                <Button variant="outline" onClick={() => setDate("")}>
-                  Show all dates
+              {(from || to || date) && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setFrom("");
+                    setTo("");
+                    setDate("");
+                  }}
+                >
+                  Show all rides
                 </Button>
               )}
             </>
