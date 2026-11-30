@@ -15,20 +15,26 @@ const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
 const ARROW_GAP = 24;
 
-const asset = (path: string) => readFileSync(join(process.cwd(), path));
+/*
+ * The literal "src" is load-bearing: a fully dynamic path defeats Turbopack's
+ * static analysis, which then traces the whole project into the standalone
+ * server bundle. Keep a literal segment in the join.
+ */
+const asset = (path: string) =>
+  readFileSync(join(process.cwd(), "src", path));
 
-const ARROW = `data:image/svg+xml;base64,${asset("src/app/icon.svg").toString("base64")}`;
+const ARROW = `data:image/svg+xml;base64,${asset("app/icon.svg").toString("base64")}`;
 
 const fonts = [
   {
     name: "Schibsted Grotesk",
-    data: asset("src/fonts/SchibstedGrotesk-Regular.ttf"),
+    data: asset("fonts/SchibstedGrotesk-Regular.ttf"),
     weight: 400 as const,
     style: "normal" as const,
   },
   {
     name: "Schibsted Grotesk",
-    data: asset("src/fonts/SchibstedGrotesk-ExtraBold.ttf"),
+    data: asset("fonts/SchibstedGrotesk-ExtraBold.ttf"),
     weight: 800 as const,
     style: "normal" as const,
   },
