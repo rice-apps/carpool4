@@ -10,7 +10,7 @@ import { returnToKey, safeReturnTo } from "@/lib/returnTo";
  * hand-off never fires; an effect plus setState cascades a render.
  */
 
-/** undefined until the client has looked; null once it has and found nothing. */
+/** undefined until this page load has looked; null once it has found nothing. */
 let snapshot: string | null | undefined;
 
 function read(): string | null {
@@ -33,9 +33,15 @@ function read(): string | null {
  * state is fresh exactly when it needs to be.
  */
 const subscribe = () => () => {};
-const serverSnapshot = () => undefined;
 
-/** The destination, null if there is none, undefined before the client looks. */
-export function usePendingReturn(): string | null | undefined {
+/*
+ * The server cannot see storage, so it answers "nowhere to go" and renders the
+ * board. Claiming "not sure yet" instead would hold back the whole page for
+ * every visitor to spare one arriving from Google a glimpse of it.
+ */
+const serverSnapshot = () => null;
+
+/** Where this page load should hand off to, or null if nowhere. */
+export function usePendingReturn(): string | null {
   return useSyncExternalStore(subscribe, read, serverSnapshot);
 }
