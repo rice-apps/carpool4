@@ -2,19 +2,25 @@
 
 import { useState, type ReactNode } from "react";
 
-import { Popover, Select } from "radix-ui";
+import { Popover } from "radix-ui";
 
 import type { Location } from "@/gen/carpool/v1/ride_pb";
 
 import { formatDayLabel } from "@/lib/ride";
 
+import { useIsDesktop } from "@/hooks/useIsDesktop";
+
 import { MonthGrid } from "@/components/form/MonthGrid";
-import { CAPTION, OVERLAY } from "@/components/form/classes";
+import { CAPTION } from "@/components/form/classes";
+import {
+  NativeDateInput,
+  NativeSelect,
+  PANEL,
+  PopupSelect,
+} from "@/components/form/controls";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 
-const ANY = "any";
-
-export function Trigger({
+function Trigger({
   label,
   children,
   glyph,
@@ -36,142 +42,99 @@ export function Trigger({
   );
 }
 
-type LegProps = {
+const ANYWHERE = "Anywhere";
+
+export function Leg({
+  label,
+  value,
+  locations,
+  disabled,
+  onChange,
+}: {
   label: string;
   value: string;
   locations: readonly Location[];
   disabled?: boolean;
   onChange: (value: string) => void;
-};
-
-export function NativeLeg({
-  label,
-  value,
-  locations,
-  disabled,
-  onChange,
-}: LegProps) {
-  const title = locations.find((item) => item.id === value)?.title;
-  return (
-    <span className="relative flex min-w-0 flex-1">
-      <Trigger label={label} glyph={<SelectorIcon className="size-4" />}>
-        {title ?? "Anywhere"}
-      </Trigger>
-      <select
-        aria-label={label}
-        className={OVERLAY}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">Anywhere</option>
-        {locations.map((location) => (
-          <option value={location.id} key={location.id}>
-            {location.title}
-          </option>
-        ))}
-      </select>
-    </span>
+}) {
+  const choices = locations.map((location) => ({
+    value: location.id,
+    label: location.title,
+  }));
+  const trigger = (
+    <Trigger label={label} glyph={<SelectorIcon className="size-4" />}>
+      {locations.find((item) => item.id === value)?.title ?? ANYWHERE}
+    </Trigger>
   );
-}
 
-function Option({ value, children }: { value: string; children: ReactNode }) {
-  return (
-    <Select.Item
+  return useIsDesktop() ? (
+    <PopupSelect
+      label={label}
       value={value}
-      className="cursor-pointer select-none rounded-md px-2.5 py-2 text-[15px] outline-none data-[highlighted]:bg-fill data-[state=checked]:font-semibold"
-    >
-      <Select.ItemText>{children}</Select.ItemText>
-    </Select.Item>
-  );
-}
-
-export function SelectLeg({
-  label,
-  value,
-  locations,
-  disabled,
-  onChange,
-}: LegProps) {
-  const title = locations.find((item) => item.id === value)?.title;
-  return (
-    <Select.Root
-      value={value || ANY}
+      choices={choices}
+      clearLabel={ANYWHERE}
       disabled={disabled}
-      onValueChange={(next) => onChange(next === ANY ? "" : next)}
+      className="flex min-w-0 flex-1 outline-none focus-visible:bg-fill"
+      onChange={onChange}
     >
-      <Select.Trigger
-        aria-label={label}
-        className="flex min-w-0 flex-1 outline-none focus-visible:bg-fill"
-      >
-        <Trigger label={label} glyph={<SelectorIcon className="size-4" />}>
-          {title ?? "Anywhere"}
-        </Trigger>
-      </Select.Trigger>
-      <Select.Portal>
-        <Select.Content
-          position="popper"
-          sideOffset={6}
-          className="z-50 overflow-hidden rounded-lg border bg-card shadow-overlay"
-          style={{ minWidth: "var(--radix-select-trigger-width)" }}
-        >
-          <Select.Viewport className="p-1">
-            <Option value={ANY}>Anywhere</Option>
-            {locations.map((location) => (
-              <Option key={location.id} value={location.id}>
-                {location.title}
-              </Option>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
+      {trigger}
+    </PopupSelect>
+  ) : (
+    <NativeSelect
+      label={label}
+      value={value}
+      choices={choices}
+      clearLabel={ANYWHERE}
+      disabled={disabled}
+      className="relative flex min-w-0 flex-1"
+      onChange={onChange}
+    >
+      {trigger}
+    </NativeSelect>
   );
 }
 
-type DateProps = { value: string; onChange: (value: string) => void };
-
-export function NativeDate({ value, onChange }: DateProps) {
-  return (
-    <span className="relative flex min-w-0 flex-1">
-      <Trigger label="Date" glyph={<TripsIcon className="size-4" />}>
-        {value ? formatDayLabel(value) : "Any date"}
-      </Trigger>
-      <input
-        type="date"
-        aria-label="Date"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onClick={(event) => {
-          try {
-            event.currentTarget.showPicker();
-          } catch {
-            /* Older browsers fall back to keyboard entry. */
-          }
-        }}
-        className={OVERLAY}
-      />
-    </span>
-  );
-}
-
-export function PopoverDate({ value, onChange }: DateProps) {
+export function DateField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const desktop = useIsDesktop();
   const [open, setOpen] = useState(false);
+  const trigger = (
+    <Trigger label="Date" glyph={<TripsIcon className="size-4" />}>
+      {value ? formatDayLabel(value) : "Any date"}
+    </Trigger>
+  );
+
+  if (!desktop)
+    return (
+      <NativeDateInput
+        label="Date"
+        type="date"
+        value={value}
+        className="relative flex min-w-0 flex-1"
+        onChange={onChange}
+      >
+        {trigger}
+      </NativeDateInput>
+    );
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         aria-label="Date"
         className="flex min-w-0 flex-1 outline-none focus-visible:bg-fill"
       >
-        <Trigger label="Date" glyph={<TripsIcon className="size-4" />}>
-          {value ? formatDayLabel(value) : "Any date"}
-        </Trigger>
+        {trigger}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-50 rounded-lg border bg-card p-3 shadow-overlay"
+          className={`${PANEL} p-3`}
         >
           <MonthGrid
             value={value}

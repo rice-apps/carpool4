@@ -2,15 +2,8 @@
 
 import type { Location } from "@/gen/carpool/v1/ride_pb";
 
-import { useIsDesktop } from "@/hooks/useIsDesktop";
-
 import { SwapIcon } from "@/components/icons";
-import {
-  NativeDate,
-  NativeLeg,
-  PopoverDate,
-  SelectLeg,
-} from "@/components/ride/FilterFields";
+import { DateField, Leg } from "@/components/ride/FilterFields";
 
 type Props = {
   locations: readonly Location[];
@@ -36,10 +29,6 @@ export function RouteControl({
   onDate,
   onSwap,
 }: Props) {
-  const isDesktop = useIsDesktop();
-  const Leg = isDesktop ? SelectLeg : NativeLeg;
-  const DateField = isDesktop ? PopoverDate : NativeDate;
-
   return (
     <div className="mx-3 mb-2.5 mt-3.5 overflow-hidden rounded-lg border bg-card sm:mx-0 sm:mt-5">
       <div className="flex items-stretch">
