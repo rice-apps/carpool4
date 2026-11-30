@@ -126,3 +126,38 @@ test("a permanent failure is asked once; a transient one is retried", async ({
   );
   expect(lookups).toBe(2);
 });
+
+/*
+ * No server response can reach this: protobuf parses every field before a
+ * component sees it, and a bad one fails inside the query, where the page's
+ * own error UI already handles it. A render throw is a bug, so it has to be
+ * injected — here at date formatting, on the ride page only, after the module
+ * that formats has already loaded on the homepage.
+ */
+test("a component that throws mid-render leaves the app usable", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await page.addInitScript(() => {
+    const read = Intl.DateTimeFormat.prototype.formatToParts;
+    Intl.DateTimeFormat.prototype.formatToParts = function (value?: number) {
+      if (location.pathname.startsWith("/rides/"))
+        throw new RangeError("Invalid time value");
+      return read.call(this, value);
+    };
+  });
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "View ride from Rice to IAH" }).click();
+
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "This page didn’t load",
+  );
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "The link is fine. This is a bug on our side.",
+  );
+  // The shell sits outside the boundary, so the way out is still on screen.
+  await expect(
+    page.getByRole("link", { name: "Rice Carpool home" }),
+  ).toBeVisible();
+});
