@@ -114,16 +114,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main
-        id="main-content"
-        className={
+      <main id="main-content" className="pb-8">
+        {children}
+      </main>
+
+      <footer
+        className={`mx-auto w-full max-w-measure px-4 text-[12px] text-t3 ${
           tabless
             ? "pb-10"
             : "pb-[max(4.75rem,env(safe-area-inset-bottom))] sm:pb-10"
-        }
+        }`}
       >
-        {children}
-      </main>
+        Built by RiceApps.{" "}
+        <Link href="/about" className="font-semibold text-primary">
+          About
+        </Link>
+      </footer>
 
       {!tabless && (
         <nav
