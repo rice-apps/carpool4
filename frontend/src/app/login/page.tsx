@@ -13,7 +13,7 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 
 function reasonFor(next: string): string {
-  if (next.startsWith("/rides/new"))
+  if (next === "/rides/new")
     return "Use your Rice Google account to post a ride.";
   if (next.startsWith("/my-rides"))
     return "Use your Rice Google account to see your rides.";

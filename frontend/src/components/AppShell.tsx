@@ -44,8 +44,7 @@ const TABLESS = new Set(["/onboarding"]);
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { session } = useAuth();
-  const isCurrent = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isCurrent = (href: string) => pathname === href;
   const bare = UNNAVIGABLE.has(pathname);
   const tabless = TABLESS.has(pathname);
 

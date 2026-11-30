@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import type { Ride } from "@/gen/carpool/v1/ride_pb";
 
+import { rideHref } from "@/lib/rideLink";
+
 import {
   relativeDayLabel,
   seatWords,
@@ -33,7 +35,7 @@ export function RideRow({
 
   return (
     <Link
-      href={`/rides/${ride.id}`}
+      href={rideHref(ride.id)}
       aria-label={`View ride from ${from} to ${to}`}
       className="tt-row transition-[background-color] hover:bg-fill active:bg-fill"
     >

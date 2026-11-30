@@ -9,6 +9,7 @@ import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 
 import { useAuth } from "@/lib/auth";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { rideId } from "@/lib/rideLink";
 import { acceptsChanges } from "@/lib/ride";
 
 import { MessageScreen } from "@/components/MessageScreen";
@@ -19,11 +20,11 @@ import {
   RideMissing,
 } from "@/components/ride/RideFallback";
 
-function CannotEdit({ id, reason }: { id: string; reason: string }) {
+function CannotEdit({ code, reason }: { code: string; reason: string }) {
   return (
     <MessageScreen
       title="You can’t edit this ride"
-      back={`/rides/${id}`}
+      back={`/rides/${code}`}
       backLabel="Back to ride"
     >
       {reason}
@@ -32,7 +33,13 @@ function CannotEdit({ id, reason }: { id: string; reason: string }) {
 }
 
 export default function EditRidePage() {
-  const id = useParams<{ id: string }>()?.id || "";
+  const code = useParams<{ id: string }>()?.id || "";
+  const id = rideId(code);
+  if (!id) return <RideMissing />;
+  return <EditRide id={id} code={code} />;
+}
+
+function EditRide({ id, code }: { id: string; code: string }) {
   const { session } = useAuth();
   const { data, error, isLoading, refetch } = useQuery(getRide, { id });
 
@@ -53,19 +60,19 @@ export default function EditRidePage() {
 
   if (data.ride.owner?.id !== session?.user.id)
     return (
-      <CannotEdit id={id} reason="Only the organizer can change a ride." />
+      <CannotEdit code={code} reason="Only the organizer can change a ride." />
     );
   if (data.ride.status === RideStatus.CANCELLED)
     return (
       <CannotEdit
-        id={id}
+        code={code}
         reason="This ride was cancelled, so it can’t be changed."
       />
     );
   if (!acceptsChanges(data.ride))
     return (
       <CannotEdit
-        id={id}
+        code={code}
         reason="This ride has departed, so it can’t be changed."
       />
     );

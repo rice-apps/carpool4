@@ -19,6 +19,7 @@ import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 import { useAuth } from "@/lib/auth";
 import { formatPhone, telHref } from "@/lib/phone";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
+import { rideId } from "@/lib/rideLink";
 import {
   acceptsChanges,
   dayKey,
@@ -125,7 +126,13 @@ function Section({
 }
 
 export default function RideDetailsPage() {
-  const id = useParams<{ id: string }>()?.id || "";
+  const code = useParams<{ id: string }>()?.id || "";
+  const id = rideId(code);
+  if (!id) return <RideMissing />;
+  return <RideDetails id={id} code={code} />;
+}
+
+function RideDetails({ id, code }: { id: string; code: string }) {
   const { session } = useAuth();
   const queryClient = useQueryClient();
   const { data, error, isLoading, refetch } = useQuery(getRide, { id });
@@ -300,7 +307,7 @@ export default function RideDetailsPage() {
               Sign in with your Rice Google account to join.
             </p>
             <Button asChild className="mt-3">
-              <Link href={`/login?next=${encodeURIComponent(`/rides/${id}`)}`}>
+              <Link href={`/login?next=${encodeURIComponent(`/rides/${code}`)}`}>
                 Sign in to join
               </Link>
             </Button>
@@ -332,7 +339,7 @@ export default function RideDetailsPage() {
                   <>
                     <Button asChild={canChange} disabled={!canChange}>
                       {canChange ? (
-                        <Link href={`/rides/${id}/edit`}>Edit ride</Link>
+                        <Link href={`/rides/${code}/edit`}>Edit ride</Link>
                       ) : (
                         "Edit ride"
                       )}

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { mockServices, rideID, signInAsFixture } from "./fixtures";
+import { mockServices, ridePath, signInAsFixture } from "./fixtures";
 
 /**
  * What the product does when the server says no. These paths are the ones a
@@ -21,7 +21,7 @@ test("a ride that is gone says so, instead of offering a retry that cannot work"
   await page.route("**/GetRide", async (route) => {
     await route.fulfill(connectError(404, "not_found", "ride not found"));
   });
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
 
   await expect(
     page.getByRole("heading", { name: "Ride not found" }),
@@ -43,7 +43,7 @@ test("a refused join shows the server's reason as a sentence", async ({
       ),
     );
   });
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await page.getByRole("button", { name: "Join this ride" }).click();
 
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -65,7 +65,7 @@ test("a broken join keeps the server's internals off the screen", async ({
       ),
     );
   });
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await page.getByRole("button", { name: "Join this ride" }).click();
 
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
@@ -106,7 +106,7 @@ test("a permanent failure is asked once; a transient one is retried", async ({
     lookups++;
     await route.fulfill(connectError(404, "not_found", "ride not found"));
   });
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await expect(
     page.getByRole("heading", { name: "Ride not found" }),
   ).toBeVisible();
@@ -120,7 +120,7 @@ test("a permanent failure is asked once; a transient one is retried", async ({
     lookups++;
     await route.fulfill(connectError(503, "unavailable", "ride service down"));
   });
-  await page.goto(`/rides/${rideID}`);
+  await page.goto(ridePath);
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "This ride didn’t load",
   );

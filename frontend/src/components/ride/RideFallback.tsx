@@ -39,7 +39,7 @@ export function RideError({
 export function RideMissing() {
   return (
     <MessageScreen title="Ride not found">
-      It may have been cancelled, or the link may be wrong.
+      The link may be wrong, or the ride is no longer available.
     </MessageScreen>
   );
 }
