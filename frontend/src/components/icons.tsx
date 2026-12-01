@@ -53,15 +53,6 @@ export function PersonIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function FeedbackIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <Glyph {...props}>
-      <path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z" />
-      <path d="M8 9h8M8 12.5h5" />
-    </Glyph>
-  );
-}
-
 export function RouteArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Glyph {...props}>
