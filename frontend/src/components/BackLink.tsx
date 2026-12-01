@@ -14,9 +14,9 @@ export function BackLink({
   return (
     <Link
       href={href}
-      className="-my-1 inline-flex items-center gap-0.5 py-1 text-[14px] font-semibold text-primary"
+      className="-mx-1 -my-1 inline-flex items-center gap-1.5 rounded-full px-1 py-1 text-[14px] text-t1 transition-colors hover:text-accent"
     >
-      <ChevronLeftIcon className="size-4" />
+      <ChevronLeftIcon className="size-3.5" />
       {children}
     </Link>
   );

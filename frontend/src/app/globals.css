@@ -3,44 +3,56 @@
 @theme inline {
     --color-background: var(--bg);
     --color-card: var(--card);
-    --color-primary: var(--brand);
-    --color-primary-foreground: var(--brand-fg);
+    --color-primary: var(--navy);
+    --color-primary-foreground: var(--navy-fg);
+    --color-primary-strong: var(--navy-strong);
+    --color-accent: var(--blue);
+    --color-accent-soft: var(--blue-soft);
     --color-muted: var(--fill);
     --color-muted-foreground: var(--t2);
     --color-destructive: var(--danger);
     --color-destructive-strong: var(--danger-strong);
-    --color-primary-strong: var(--brand-strong);
-    --color-brand-soft: var(--brand-soft);
 
+    --color-t1: var(--t1);
     --color-t2: var(--t2);
     --color-t3: var(--t3);
     --color-fill: var(--fill);
+    --color-line: var(--line);
+    --color-edge: var(--edge);
 
     --container-measure: 35rem;
 
-    --shadow-overlay: 0 8px 24px -8px rgb(0 0 0 / 0.25);
+    --shadow-overlay: 0 12px 32px -12px rgb(0 15 29 / 0.28);
 
     --radius-sm: 6px;
     --radius-md: 8px;
-    --radius-lg: 11px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
 
     --font-sans:
         var(--font-sans-face), ui-sans-serif, system-ui, -apple-system,
         sans-serif;
 }
 
+/*
+ * The brand guide's five colours, plus the working tints derived from them.
+ *   #000F1D ink · #002140 navy · #2F7CAA blue · #C0C9CE steel · #FFFFFF
+ */
 :root {
-    --bg: #f8f8f5;
+    --bg: #ffffff;
     --card: #ffffff;
-    --line: #e5e6e0;
-    --fill: #f0f1ec;
-    --t1: #14171a;
-    --t2: #52585f;
-    --t3: #70767d;
-    --brand: #1f5d4c;
-    --brand-fg: #ffffff;
-    --brand-soft: #e9f0ed;
-    --brand-strong: #18493b;
+    /* Steel at full strength outlines controls; hairlines take a lighter mix. */
+    --edge: #c0c9ce;
+    --line: #dde2e5;
+    --fill: #f1f4f6;
+    --t1: #000f1d;
+    --t2: #44515d;
+    --t3: #66727c;
+    --navy: #002140;
+    --navy-fg: #ffffff;
+    --navy-strong: #000f1d;
+    --blue: #2f7caa;
+    --blue-soft: #b2cde0;
     --danger: #a3291f;
     --danger-strong: #851f17;
     color-scheme: light;
@@ -49,7 +61,7 @@
 @layer base {
     * {
         border-color: var(--line);
-        scrollbar-color: var(--t3) transparent;
+        scrollbar-color: var(--edge) transparent;
         scrollbar-width: thin;
     }
 
@@ -64,7 +76,6 @@
         font-family: var(--font-sans);
         font-size: 16px;
         line-height: 1.5;
-        letter-spacing: -0.009em;
         -webkit-font-smoothing: antialiased;
     }
 
@@ -76,18 +87,17 @@
     }
 
     ::selection {
-        background: color-mix(in srgb, var(--brand) 20%, transparent);
+        background: var(--blue-soft);
         color: var(--t1);
     }
     input,
     textarea,
     select {
-        caret-color: var(--brand);
+        caret-color: var(--blue);
     }
     :focus-visible {
-        outline: 2px solid var(--brand);
+        outline: 2px solid var(--blue);
         outline-offset: 2px;
-        border-radius: 4px;
     }
     a {
         text-underline-offset: 3px;
@@ -98,15 +108,27 @@
         font-feature-settings: "tnum" 1;
     }
 
+    /* Brand scale: Heading 3 (26/40) on phones, Heading 2 (38/48) from sm. */
     h1 {
-        font-size: 22px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
+        font-size: 26px;
+        line-height: 40px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--navy);
+        text-wrap: balance;
+    }
+    @media (width >= 40rem) {
+        h1 {
+            font-size: 38px;
+            line-height: 48px;
+            letter-spacing: -0.015em;
+        }
     }
     h2 {
-        font-size: 17px;
-        font-weight: 600;
-        letter-spacing: -0.015em;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 500;
+        color: var(--navy);
     }
     button:not(:disabled),
     select:not(:disabled) {
@@ -123,17 +145,18 @@
 }
 
 @layer components {
+    /* Section label above a group: Body Medium, navy. */
     .tt-day {
-        @apply flex items-baseline justify-between gap-3 bg-background px-4 pb-1.5 pt-3;
+        @apply flex items-baseline justify-between gap-3 px-4 pb-2 pt-6 sm:px-1;
     }
     .tt-day b {
-        @apply text-[12px] font-bold uppercase tracking-[0.08em];
+        @apply text-[16px] font-medium leading-6 text-primary;
     }
     .tt-group {
         @apply border-y bg-card;
     }
     .tt-row {
-        @apply flex w-full gap-3 border-t bg-card px-4 py-2.5 text-left;
+        @apply flex w-full items-center gap-4 border-t bg-card px-4 py-3.5 text-left;
     }
     .tt-group > :first-child {
         @apply border-t-0;
@@ -143,27 +166,27 @@
     }
     @media (width >= 40rem) {
         .tt-group {
-            @apply overflow-hidden rounded-lg border;
+            @apply overflow-hidden rounded-xl border border-edge;
         }
     }
     .tt-time {
-        @apply w-[60px] shrink-0;
+        @apply w-[58px] shrink-0 self-start text-primary;
     }
     .tt-time b {
-        @apply block text-[20px] font-bold leading-[1.1] tracking-[-0.035em];
+        @apply block text-[20px] font-medium leading-6 tracking-[-0.02em];
     }
     .tt-time i {
-        @apply block text-[11px] font-bold not-italic tracking-[0.07em] text-t3;
+        @apply block text-[12px] font-medium not-italic leading-4 tracking-[0.04em] text-t3;
     }
-    /* See components/ride/Clock.tsx — recovers the tabular colon's extra
-     advance so a five-character time still fits the 60px column. */
+    /* See components/ride/Clock.tsx. Roboto's tabular colon is already
+     narrow, so it keeps its natural advance; the hook stays for tuning. */
     .tt-colon {
-        @apply mx-[-0.165em];
+        @apply mx-0;
     }
     .tt-route {
-        @apply text-[14px] font-medium leading-[1.4];
+        @apply text-[16px] leading-6 text-t1;
     }
     .tt-seats {
-        @apply shrink-0 self-center whitespace-nowrap text-[12px] font-semibold text-t2;
+        @apply shrink-0 whitespace-nowrap text-[14px] text-t2;
     }
 }

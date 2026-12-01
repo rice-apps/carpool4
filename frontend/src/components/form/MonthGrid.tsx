@@ -88,17 +88,17 @@ export function MonthGrid({
   };
 
   return (
-    <div className="w-[17rem]">
+    <div className="w-[17.5rem]">
       <div className="mb-1.5 flex items-center justify-between">
         <button
           type="button"
           aria-label="Previous month"
           onClick={() => step(-1)}
-          className="flex size-7 items-center justify-center rounded-md text-t2 hover:bg-fill"
+          className="flex size-8 items-center justify-center rounded-full text-t2 hover:bg-fill hover:text-primary"
         >
           <ChevronLeftIcon className="size-4" />
         </button>
-        <span className="text-[14px] font-semibold">
+        <span className="text-[16px] font-medium text-primary">
           {new Intl.DateTimeFormat("en-US", {
             timeZone: "UTC",
             month: "long",
@@ -109,7 +109,7 @@ export function MonthGrid({
           type="button"
           aria-label="Next month"
           onClick={() => step(1)}
-          className="flex size-7 items-center justify-center rounded-md text-t2 hover:bg-fill"
+          className="flex size-8 items-center justify-center rounded-full text-t2 hover:bg-fill hover:text-primary"
         >
           <ChevronRightIcon className="size-4" />
         </button>
@@ -126,7 +126,7 @@ export function MonthGrid({
           <span
             key={index}
             aria-hidden="true"
-            className="pb-1 text-center text-[11px] font-bold text-t3"
+            className="pb-1 text-center text-[12px] font-medium leading-4 text-t3"
           >
             {initial}
           </span>
@@ -152,13 +152,13 @@ export function MonthGrid({
               onFocus={() => setActive(key)}
               onClick={() => onChange(key)}
               /* Today is outlined, the chosen day is filled. */
-              className={`mx-auto size-8 rounded-full text-[14px] tabular-nums ${
+              className={`mx-auto size-9 rounded-full text-[14px] tabular-nums ${
                 disabled
                   ? "text-t3 opacity-40"
                   : selected
-                    ? "bg-primary font-bold text-primary-foreground"
+                    ? "bg-primary font-medium text-primary-foreground"
                     : isToday
-                      ? "ring-1 ring-inset ring-primary font-bold text-primary hover:bg-fill"
+                      ? "font-medium text-accent ring-1 ring-inset ring-accent hover:bg-fill"
                       : "hover:bg-fill"
               }`}
             >

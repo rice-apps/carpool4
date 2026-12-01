@@ -2,7 +2,7 @@
 
 import type { Location } from "@/gen/carpool/v1/ride_pb";
 
-import { SwapIcon } from "@/components/icons";
+import { CloseIcon, SwapIcon } from "@/components/icons";
 import { DateField, Leg } from "@/components/ride/FilterFields";
 
 type Props = {
@@ -30,42 +30,44 @@ export function RouteControl({
   onSwap,
 }: Props) {
   return (
-    <div className="mx-3 mb-2.5 mt-3.5 overflow-hidden rounded-lg border bg-card sm:mx-0 sm:mt-5">
-      <div className="flex items-stretch">
-        <Leg
-          label="From"
-          value={from}
-          locations={locations}
-          disabled={disabled}
-          onChange={onFrom}
-        />
-        <span className="w-px shrink-0 bg-[var(--line)]" aria-hidden="true" />
-        <Leg
-          label="To"
-          value={to}
-          locations={locations}
-          disabled={disabled}
-          onChange={onTo}
-        />
+    <div className="px-4 pb-1 pt-5 sm:px-0 sm:pt-8">
+      <div className="flex items-center gap-2">
+        <div className="grid min-w-0 flex-1 gap-2">
+          <Leg
+            label="From"
+            value={from}
+            locations={locations}
+            disabled={disabled}
+            onChange={onFrom}
+          />
+          <Leg
+            label="To"
+            value={to}
+            locations={locations}
+            disabled={disabled}
+            onChange={onTo}
+          />
+        </div>
         <button
           type="button"
           aria-label="Swap departure and arrival"
           onClick={onSwap}
-          className="flex w-11 shrink-0 items-center justify-center border-l text-t2 transition-[background-color] hover:bg-fill"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-card text-primary transition-[background-color,border-color] hover:border-t3 hover:bg-fill"
         >
-          <SwapIcon className="size-[18px]" />
+          <SwapIcon className="size-[18px] rotate-90" />
         </button>
       </div>
 
-      <div className="flex items-stretch border-t">
+      <div className="mt-3 flex items-center gap-1">
         <DateField value={date} onChange={onDate} />
         {date && (
           <button
             type="button"
+            aria-label="Any date"
             onClick={() => onDate("")}
-            className="shrink-0 border-l px-3 text-[12px] font-bold text-primary hover:bg-fill"
+            className="flex size-9 items-center justify-center rounded-full text-t2 transition-colors hover:bg-fill hover:text-t1"
           >
-            Any date
+            <CloseIcon className="size-4" />
           </button>
         )}
       </div>

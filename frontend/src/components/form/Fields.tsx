@@ -9,7 +9,7 @@ import { formatDayLabel } from "@/lib/ride";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 import { MonthGrid } from "@/components/form/MonthGrid";
-import { CAPTION } from "@/components/form/classes";
+import { BOX, BOX_FOCUS, CAPTION } from "@/components/form/classes";
 import {
   NativeDateInput,
   NativeSelect,
@@ -21,11 +21,42 @@ import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 
 export function FormPanel({ children }: { children: ReactNode }) {
-  return <div className="tt-group">{children}</div>;
+  return <div className="grid gap-5 px-4 sm:px-0">{children}</div>;
 }
 
-const CONTROL =
-  "mt-0.5 block w-full bg-transparent text-[16px] text-t1 outline-none placeholder:text-t3";
+const CONTROL = `mt-1.5 block w-full px-3.5 py-2.5 text-[16px] leading-6 text-t1 placeholder:text-t3 ${BOX} ${BOX_FOCUS}`;
+
+function Help({ children }: { children: ReactNode }) {
+  return (
+    <span className="mt-1.5 block text-[12px] leading-4 text-t2">
+      {children}
+    </span>
+  );
+}
+
+/**
+ * Popup triggers name themselves with aria-label, so this visible label is
+ * hidden from assistive tech rather than read twice.
+ */
+function Labeled({
+  label,
+  help,
+  children,
+}: {
+  label: string;
+  help?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <span className={`block ${CAPTION}`} aria-hidden="true">
+        {label}
+      </span>
+      {children}
+      {help && <Help>{help}</Help>}
+    </div>
+  );
+}
 
 export function Field({
   label,
@@ -37,14 +68,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block border-t px-4 py-2.5">
+    <label className="block">
       <span className={`block ${CAPTION}`}>{label}</span>
       {children}
-      {help && (
-        <span className="mt-1 block text-[12px] leading-snug text-t2">
-          {help}
-        </span>
-      )}
+      {help && <Help>{help}</Help>}
     </label>
   );
 }
@@ -73,7 +100,9 @@ export function ReadOnlyField({
 }) {
   return (
     <Field label={label} help={help}>
-      <span className={`${CONTROL} text-t2`}>{value}</span>
+      <span className={`${CONTROL} border-line bg-fill text-t2 hover:border-line`}>
+        {value}
+      </span>
     </Field>
   );
 }
@@ -95,30 +124,27 @@ export function TextAreaField({
 }
 
 function Row({
-  label,
   placeholder,
   value,
   glyph,
 }: {
-  label: string;
   placeholder: string;
   value?: string;
   glyph: ReactNode;
 }) {
   return (
-    <span className="flex w-full items-center gap-2 px-4 py-2.5 text-left">
-      <span className="grid min-w-0 flex-1 gap-px">
-        <span className={CAPTION}>{label}</span>
-        <span
-          className={`truncate text-[15px] ${value ? "text-t1" : "text-t3"}`}
-        >
-          {value || placeholder}
-        </span>
+    <span className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left">
+      <span
+        className={`min-w-0 flex-1 truncate text-[16px] leading-6 ${value ? "text-t1" : "text-t3"}`}
+      >
+        {value || placeholder}
       </span>
       <span className="shrink-0 text-t2">{glyph}</span>
     </span>
   );
 }
+
+const TRIGGER = `mt-1.5 flex w-full ${BOX}`;
 
 export function SelectField({
   label,
@@ -139,37 +165,40 @@ export function SelectField({
 }) {
   const row = (
     <Row
-      label={label}
       placeholder={placeholder}
       value={options.find((option) => option.value === value)?.label}
       glyph={<SelectorIcon className="size-4" />}
     />
   );
 
-  return useIsDesktop() ? (
-    <PopupSelect
-      label={label}
-      value={value}
-      choices={options}
-      disabled={disabled}
-      className="flex w-full border-t outline-none focus-visible:bg-fill"
-      onChange={onChange}
-    >
-      {row}
-    </PopupSelect>
-  ) : (
-    <NativeSelect
-      label={label}
-      value={value}
-      choices={options}
-      clearLabel={placeholder}
-      required={required}
-      disabled={disabled}
-      className="relative block border-t"
-      onChange={onChange}
-    >
-      {row}
-    </NativeSelect>
+  return (
+    <Labeled label={label}>
+      {useIsDesktop() ? (
+        <PopupSelect
+          label={label}
+          value={value}
+          choices={options}
+          disabled={disabled}
+          className={`${TRIGGER} ${BOX_FOCUS} disabled:opacity-60`}
+          onChange={onChange}
+        >
+          {row}
+        </PopupSelect>
+      ) : (
+        <NativeSelect
+          label={label}
+          value={value}
+          choices={options}
+          clearLabel={placeholder}
+          required={required}
+          disabled={disabled}
+          className={`relative ${TRIGGER}`}
+          onChange={onChange}
+        >
+          {row}
+        </NativeSelect>
+      )}
+    </Labeled>
   );
 }
 
@@ -209,10 +238,14 @@ type DateTimeProps = {
 };
 
 export function DateTimeField(props: DateTimeProps) {
-  return useIsDesktop() ? (
-    <CustomDateTime {...props} />
-  ) : (
-    <NativeDateTime {...props} />
+  return (
+    <Labeled label={props.label}>
+      {useIsDesktop() ? (
+        <CustomDateTime {...props} />
+      ) : (
+        <NativeDateTime {...props} />
+      )}
+    </Labeled>
   );
 }
 
@@ -225,11 +258,10 @@ function NativeDateTime({ label, value, min, onChange }: DateTimeProps) {
       value={value}
       min={min}
       required
-      className="relative block border-t"
+      className={`relative ${TRIGGER}`}
       onChange={onChange}
     >
       <Row
-        label={label}
         placeholder="Pick a date and time"
         value={
           day && time ? `${formatDayLabel(day)} at ${timeLabel(time)}` : ""
@@ -254,7 +286,7 @@ function CustomDateTime({ label, value, min, onChange }: DateTimeProps) {
   const anchor = time || slots.find((slot) => !disabledSlot(slot));
 
   return (
-    <div className="border-t">
+    <div>
       <Popover.Root
         open={open}
         onOpenChange={(next) => {
@@ -264,10 +296,9 @@ function CustomDateTime({ label, value, min, onChange }: DateTimeProps) {
       >
         <Popover.Trigger
           aria-label={label}
-          className="flex w-full outline-none focus-visible:bg-fill"
+          className={`${TRIGGER} ${BOX_FOCUS}`}
         >
           <Row
-            label={label}
             placeholder="Pick a date and time"
             value={
               day && time
@@ -296,7 +327,7 @@ function CustomDateTime({ label, value, min, onChange }: DateTimeProps) {
             <div
               role="group"
               aria-label="Departure time"
-              className="h-[15.25rem] w-[7.75rem] shrink-0 overflow-y-auto border-l pl-3"
+              className="h-[18rem] w-[8rem] shrink-0 overflow-y-auto border-l pl-3"
             >
               {slots.map((slot) => {
                 const selected = slot === time;
@@ -321,11 +352,11 @@ function CustomDateTime({ label, value, min, onChange }: DateTimeProps) {
                       setDraftDay("");
                       setOpen(false);
                     }}
-                    className={`block w-full whitespace-nowrap rounded-md px-2 py-1.5 text-left text-[14px] tabular-nums outline-none ${
+                    className={`block w-full whitespace-nowrap rounded-full px-3 py-1.5 text-left text-[14px] tabular-nums outline-none ${
                       disabled
                         ? "text-t3 opacity-40"
                         : selected
-                          ? "bg-primary font-bold text-primary-foreground"
+                          ? "bg-primary font-medium text-primary-foreground"
                           : "hover:bg-fill"
                     }`}
                   >
@@ -349,12 +380,19 @@ export function FormError({
   onRetry?: () => void;
 }) {
   return (
-    <p className="px-4 pt-2 text-[13px] text-destructive" role="alert">
+    <p
+      className="px-4 pt-3 text-[14px] leading-6 text-destructive sm:px-0"
+      role="alert"
+    >
       {children}
       {onRetry && (
         <>
           {" "}
-          <button type="button" onClick={onRetry} className="underline">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="font-medium underline"
+          >
             Try again
           </button>
         </>

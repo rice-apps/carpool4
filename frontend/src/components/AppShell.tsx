@@ -63,13 +63,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         height — a Sign in button stands 31.5px against a bare wordmark's 26px,
         and the bar must not change height between routes.
       */}
-      <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[52px] w-full max-w-measure items-center gap-2 px-4">
+      <header className="sticky top-0 z-10 border-b bg-background">
+        <div className="mx-auto flex h-[60px] w-full max-w-measure items-center gap-2 px-4">
           <Brand />
 
           {!bare && (
             <nav
-              className="ml-auto hidden items-center gap-4 sm:flex"
+              className="ml-auto hidden items-center gap-5 sm:flex"
               aria-label="Main"
             >
               {navigation.map(({ href, label }) => (
@@ -77,8 +77,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={isCurrent(href) ? "page" : undefined}
-                  className={`-my-1 py-1 text-[14px] font-semibold ${
-                    isCurrent(href) ? "text-primary" : "text-t2 hover:text-t1"
+                  className={`-my-1 py-1 text-[14px] transition-colors ${
+                    isCurrent(href)
+                      ? "font-medium text-primary"
+                      : "text-t2 hover:text-primary"
                   }`}
                 >
                   {label}
@@ -105,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer
-        className={`mx-auto w-full max-w-measure px-4 text-[12px] text-t3 ${
+        className={`mx-auto w-full max-w-measure px-4 text-[12px] leading-5 text-t3 ${
           tabless
             ? "pb-10"
             : "pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-10"
@@ -117,14 +119,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             href="https://forms.gle/9sqL5NAwcmEwp8267"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block py-1 font-semibold text-primary"
+            className="inline-block py-1 font-medium text-accent hover:underline"
           >
             Send feedback
           </a>
         </p>
         <p>
           Built by RiceApps.{" "}
-          <Link href="/about" className="font-semibold text-primary">
+          <Link href="/about" className="font-medium text-accent hover:underline">
             About
           </Link>
         </p>
@@ -142,11 +144,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={href}
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 px-1 pb-2.5 pt-2 text-[11px] font-semibold ${
-                  current ? "text-primary" : "text-t3"
+                className={`flex flex-col items-center gap-1 px-1 pb-2.5 pt-2 text-[12px] leading-4 ${
+                  current ? "font-medium text-primary" : "text-t3"
                 }`}
               >
-                <Icon className="size-[21px]" />
+                <Icon className="size-[22px]" />
                 {label}
               </Link>
             );

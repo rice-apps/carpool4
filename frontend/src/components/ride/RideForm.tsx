@@ -146,18 +146,18 @@ export function RideForm({
 
   return (
     <PageShell>
-      <div className="px-4 pt-3 sm:px-0">
+      <div className="px-4 pt-6 sm:px-0 sm:pt-8">
         {showBackLink && (
           <BackLink href={back}>
             {ride ? "Back to ride" : "Back to results"}
           </BackLink>
         )}
-        <h1 className={showBackLink ? "mt-3" : undefined}>
+        <h1 className={showBackLink ? "mt-4" : "sm:mt-2"}>
           {ride ? "Edit your ride" : "Post a ride"}
         </h1>
       </div>
 
-      <form className="mt-4" onSubmit={(event) => void save(event)}>
+      <form className="mt-6" onSubmit={(event) => void save(event)}>
         <FormPanel>
           <SelectField
             label="Leaving from"
@@ -241,16 +241,22 @@ export function RideForm({
         {error && <FormError>{error}</FormError>}
 
         {notificationMessage && (
-          <p className="px-4 pt-4 text-[13px] leading-snug text-t2 sm:px-0">
+          <p className="px-4 pt-6 text-[14px] leading-6 text-t3 sm:px-0">
             {notificationMessage}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 sm:px-0">
-          <Button type="submit" disabled={isPending || locations.isLoading}>
+        <div
+          className={`flex flex-wrap items-center gap-3 px-4 sm:px-0 ${notificationMessage ? "pt-3" : "pt-8"}`}
+        >
+          <Button
+            type="submit"
+            size="lg"
+            disabled={isPending || locations.isLoading}
+          >
             {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
           </Button>
           {ride && (
-            <Button asChild variant="quiet">
+            <Button asChild variant="quiet" size="lg">
               <Link href={back}>Cancel</Link>
             </Button>
           )}

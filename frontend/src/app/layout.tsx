@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Metadata, Viewport } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Roboto } from "next/font/google";
 
 import "./globals.css";
 
@@ -11,8 +11,9 @@ import { SITE } from "@/lib/site";
 
 import { Providers } from "@/app/providers";
 
-const sans = Schibsted_Grotesk({
+const sans = Roboto({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sans-face",
   display: "swap",
 });
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f8f8f5",
+  themeColor: "#ffffff",
   viewportFit: "cover",
 };
 

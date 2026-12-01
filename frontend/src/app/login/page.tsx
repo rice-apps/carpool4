@@ -70,10 +70,12 @@ function SignIn() {
   if (loading || session) return <LoadingScreen />;
 
   return (
-    <div className="mx-auto w-full max-w-measure px-4 py-10">
+    <div className="mx-auto w-full max-w-measure px-4 pb-10 pt-6 sm:pt-10">
       <BackLink href="/">Find a ride</BackLink>
-      <h1 className="mt-5">Sign in</h1>
-      <p className="mt-1 text-pretty text-[15px] leading-snug text-t2">
+      <h1 className="mt-10 text-[38px] font-semibold leading-[48px] sm:text-[56px] sm:leading-[72px]">
+        Sign in
+      </h1>
+      <p className="mt-2 text-pretty text-[18px] font-light leading-6 text-t2">
         {reasonFor(next)}
       </p>
 
@@ -81,13 +83,13 @@ function SignIn() {
         size="lg"
         onClick={() => void signIn()}
         disabled={pending}
-        className="mt-6 w-full sm:w-auto"
+        className="mt-8 w-full sm:w-80"
       >
         {pending ? "Opening Google…" : "Continue with Rice Google"}
       </Button>
 
       {error && (
-        <p className="mt-3 text-[14px] text-destructive" role="alert">
+        <p className="mt-3 text-[14px] leading-6 text-destructive" role="alert">
           {error}
         </p>
       )}

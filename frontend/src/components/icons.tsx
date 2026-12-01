@@ -93,3 +93,19 @@ export function SwapIcon(props: SVGProps<SVGSVGElement>) {
     </Glyph>
   );
 }
+
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Glyph strokeWidth={2.4} {...props}>
+      <path d="m5.5 12.5 4.5 4.5 8.5-9.5" />
+    </Glyph>
+  );
+}
+
+export function CloseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Glyph strokeWidth={2.2} {...props}>
+      <path d="m7 7 10 10M17 7 7 17" />
+    </Glyph>
+  );
+}
