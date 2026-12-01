@@ -1,0 +1,17 @@
+You're in! Ride to {{.ArrivalLocation}} on {{.DepartureDate}}
+
+Hi {{.RecipientName}},
+
+You've joined {{.OwnerName}}'s ride.
+
+Destination: {{.ArrivalLocation}}
+Date: {{.DepartureDate}}
+Departure: {{.DepartureTime}} from {{.DepartureLocation}}
+Riders: {{.RiderNames}}
+
+We'll email you if anything changes.
+
+Can't make it anymore? Leave the ride so someone else can take your seat:
+{{.RideLink}}
+
+Rice Carpool

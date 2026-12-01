@@ -15,14 +15,11 @@ import (
 	"github.com/resend/resend-go/v3"
 )
 
-const (
-	sendTimeout  = 10 * time.Second
-	sendAttempts = 3
-)
+const sendAttempts = 3
 
-// Message is a plain-text email.
+// Message is a plain-text email to one recipient.
 type Message struct {
-	To      []string
+	To      string
 	Subject string
 	Body    string
 }
@@ -45,16 +42,11 @@ func NewResend(apiKey, from string) *Resend {
 }
 
 // Send sends message, retrying rate limits and network errors. Every attempt
-// uses the same idempotency key, so the message is delivered at most once. A
-// message with no recipients is not sent. Resend rejects messages with more
-// than 50 recipients.
+// uses the same idempotency key, so the message is delivered at most once.
 func (r *Resend) Send(ctx context.Context, message Message) error {
-	if len(message.To) == 0 {
-		return nil
-	}
 	req := &resend.SendEmailRequest{
 		From:    r.from,
-		To:      message.To,
+		To:      []string{message.To},
 		Subject: message.Subject,
 		Text:    message.Body,
 	}

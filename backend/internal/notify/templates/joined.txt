@@ -1,0 +1,14 @@
+{{.RiderName}} joined your ride to {{.ArrivalLocation}} on {{.DepartureDate}}
+
+Hi {{.RecipientName}},
+
+{{.RiderName}} just joined your ride.
+
+Destination: {{.ArrivalLocation}}
+Date: {{.DepartureDate}}
+Departure: {{.DepartureTime}} from {{.DepartureLocation}}
+Riders: {{.OccupiedSeats}} ({{.OpenSeats}})
+
+View ride: {{.RideLink}}
+
+Rice Carpool

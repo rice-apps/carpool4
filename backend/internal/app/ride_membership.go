@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/google/uuid"
 )
@@ -113,7 +114,7 @@ func (s *Service) LeaveRide(ctx context.Context, currentUser CurrentUser, rideID
 	// get the rides repository for tx
 	ridesRepo := tx.RidesRepo()
 	// checking to make sure that currentUser != Owner
-	ride, err := getUserViewableRide(ctx, tx, currentUser.ID, rideID)
+	ride, before, err := loadRideForViewer(ctx, tx, currentUser.ID, rideID)
 	if err != nil {
 		return Ride{}, err
 	}
@@ -135,7 +136,7 @@ func (s *Service) LeaveRide(ctx context.Context, currentUser CurrentUser, rideID
 		return Ride{}, ErrNotJoined
 	}
 	// using getUserViewableRide to take in the rideID and remove the rider using removeRider
-	updateRide, err := getUserViewableRide(ctx, tx, currentUser.ID, rideID)
+	updateRide, after, err := loadRideForViewer(ctx, tx, currentUser.ID, rideID)
 	if err != nil {
 		return Ride{}, err
 	}
@@ -143,6 +144,11 @@ func (s *Service) LeaveRide(ctx context.Context, currentUser CurrentUser, rideID
 	if err := tx.Commit(); err != nil {
 		return Ride{}, err
 	}
+	leaver := UserRecord{ID: currentUser.ID}
+	if i := slices.IndexFunc(before.Riders, func(u UserRecord) bool { return u.ID == currentUser.ID }); i >= 0 {
+		leaver = before.Riders[i]
+	}
+	s.notifier.RideLeft(after, leaver)
 	return updateRide, nil
 
 }

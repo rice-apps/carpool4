@@ -10,16 +10,24 @@ import (
 
 type recordingNotifier struct {
 	joined    []LoadedRide
-	changed   []LoadedRide
+	left      []UserRecord
+	changed   [][2]LoadedRide
 	cancelled []LoadedRide
 }
 
 func (n *recordingNotifier) RideJoined(ride LoadedRide, _ uuid.UUID) {
 	n.joined = append(n.joined, ride)
 }
-func (n *recordingNotifier) RideChanged(ride LoadedRide)   { n.changed = append(n.changed, ride) }
+func (n *recordingNotifier) RideLeft(_ LoadedRide, rider UserRecord) { n.left = append(n.left, rider) }
+func (n *recordingNotifier) RideChanged(before, after LoadedRide) {
+	n.changed = append(n.changed, [2]LoadedRide{before, after})
+}
 func (n *recordingNotifier) RideCancelled(ride LoadedRide) { n.cancelled = append(n.cancelled, ride) }
 func (n *recordingNotifier) Close() error                  { return nil }
+
+func (n *recordingNotifier) count() int {
+	return len(n.joined) + len(n.left) + len(n.changed) + len(n.cancelled)
+}
 
 func notifyFixture() (*fakeDatabase, LoadedRide, UserRecord) {
 	owner := UserRecord{ID: uuid.New(), FirstName: "Alice", Email: "alice@rice.edu"}
@@ -62,30 +70,38 @@ func TestJoinRideNotifies(t *testing.T) {
 	}
 }
 
-func TestUpdateRideNotifiesOnlyOnVisibleChanges(t *testing.T) {
-	tests := []struct {
-		name   string
-		modify func(*RideWriteParams)
-		want   int
-	}{
-		{"departure time", func(p *RideWriteParams) { p.DepartureTime = p.DepartureTime.Add(time.Hour) }, 1},
-		{"no change", func(*RideWriteParams) {}, 0},
-		{"capacity only", func(p *RideWriteParams) { p.Capacity++ }, 0},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fake, ride, _ := notifyFixture()
-			notifier := &recordingNotifier{}
-			params := writeParams(ride)
-			tt.modify(&params)
+func TestLeaveRideNotifies(t *testing.T) {
+	fake, ride, _ := notifyFixture()
+	rider := ride.Riders[1]
+	notifier := &recordingNotifier{}
 
-			if _, err := NewService(fake, notifier).UpdateRide(t.Context(), CurrentUser{ID: ride.Owner.ID}, ride.ID, params); err != nil {
-				t.Fatalf("UpdateRide: %v", err)
-			}
-			if got := len(notifier.changed); got != tt.want {
-				t.Errorf("got %d notifications, want %d", got, tt.want)
-			}
-		})
+	if _, err := NewService(fake, notifier).LeaveRide(t.Context(), CurrentUser{ID: rider.ID}, ride.ID); err != nil {
+		t.Fatalf("LeaveRide: %v", err)
+	}
+	if len(notifier.left) != 1 {
+		t.Fatalf("got %d notifications, want 1", len(notifier.left))
+	}
+	if got := notifier.left[0]; got.ID != rider.ID || got.Email == "" {
+		t.Errorf("left rider = %+v, want %s with their email", got, rider.FirstName)
+	}
+}
+
+func TestUpdateRideNotifiesWithBeforeAndAfter(t *testing.T) {
+	fake, ride, _ := notifyFixture()
+	notifier := &recordingNotifier{}
+	params := writeParams(ride)
+	params.DepartureTime = params.DepartureTime.Add(time.Hour)
+
+	if _, err := NewService(fake, notifier).UpdateRide(t.Context(), CurrentUser{ID: ride.Owner.ID}, ride.ID, params); err != nil {
+		t.Fatalf("UpdateRide: %v", err)
+	}
+	if len(notifier.changed) != 1 {
+		t.Fatalf("got %d notifications, want 1", len(notifier.changed))
+	}
+	before, after := notifier.changed[0][0], notifier.changed[0][1]
+	if !before.DepartureTime.Equal(ride.DepartureTime) || !after.DepartureTime.Equal(params.DepartureTime) {
+		t.Errorf("departure before = %v, after = %v; want %v, %v",
+			before.DepartureTime, after.DepartureTime, ride.DepartureTime, params.DepartureTime)
 	}
 }
 
@@ -137,6 +153,10 @@ func TestNoNotificationWithoutCommit(t *testing.T) {
 			_, err := s.UpdateRide(t.Context(), CurrentUser{ID: ride.Owner.ID}, ride.ID, params)
 			return err
 		}},
+		{"leave", func(s *Service, ride LoadedRide, _ UserRecord) error {
+			_, err := s.LeaveRide(t.Context(), CurrentUser{ID: ride.Riders[1].ID}, ride.ID)
+			return err
+		}},
 		{"cancel", func(s *Service, ride LoadedRide, _ UserRecord) error {
 			_, err := s.CancelRide(t.Context(), CurrentUser{ID: ride.Owner.ID}, ride.ID)
 			return err
@@ -152,7 +172,7 @@ func TestNoNotificationWithoutCommit(t *testing.T) {
 			if err := tt.call(NewService(fake, notifier), ride, joiner); !errors.Is(err, commitErr) {
 				t.Fatalf("got error %v, want %v", err, commitErr)
 			}
-			if n := len(notifier.joined) + len(notifier.changed) + len(notifier.cancelled); n != 0 {
+			if n := notifier.count(); n != 0 {
 				t.Errorf("got %d notifications, want 0", n)
 			}
 		})

@@ -1,0 +1,19 @@
+Your ride to {{.ArrivalLocation}} on {{.DepartureDate}} has been updated
+
+Hi {{.RecipientName}},
+
+{{.OwnerName}} updated your ride. Here's what changed:
+
+{{range .Changes -}}
+{{.Field}}: {{.Old}} → {{.New}}
+{{end}}
+Updated ride details:
+Destination: {{.ArrivalLocation}}
+Date: {{.DepartureDate}}
+Departure: {{.DepartureTime}} from {{.DepartureLocation}}
+Riders: {{.OccupiedSeats}} ({{.OpenSeats}})
+
+If the new details don't work for you, you can leave the ride:
+{{.RideLink}}
+
+Rice Carpool
