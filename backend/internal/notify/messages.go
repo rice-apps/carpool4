@@ -106,8 +106,8 @@ func displayName(u app.UserRecord) string {
 	return u.Email
 }
 
-// rideCode returns the ride ID as it appears in URLs. It must match rideId in
-// frontend/src/lib/rideLink.ts.
+// rideCode returns the ride ID as it appears in ride URLs: the 16 bytes of the
+// UUID in unpadded URL-safe base64.
 func rideCode(id uuid.UUID) string {
 	return base64.RawURLEncoding.EncodeToString(id[:])
 }

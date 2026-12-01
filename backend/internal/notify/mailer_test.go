@@ -128,10 +128,9 @@ func TestOwnerActionsSkipOwner(t *testing.T) {
 
 func TestBody(t *testing.T) {
 	ride, _, _ := sampleRide()
-	m := receive(t, func(r *Rides) { r.RideChanged(ride) }, "https://studio.riceapps.org/")
+	m := receive(t, func(r *Rides) { r.RideChanged(ride) }, "https://example.com/")
 
-	// The expected ride code is shared with frontend/src/lib/rideLink.test.ts.
-	for _, want := range []string{"12:30 PM CST", "https://studio.riceapps.org/rides/yk0AAgAAQACAAAAAAAAAEw"} {
+	for _, want := range []string{"12:30 PM CST", "https://example.com/rides/yk0AAgAAQACAAAAAAAAAEw"} {
 		if !strings.Contains(m.Body, want) {
 			t.Errorf("Body = %q, want it to contain %q", m.Body, want)
 		}
