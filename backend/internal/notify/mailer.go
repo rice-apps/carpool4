@@ -1,4 +1,7 @@
 // Package notify emails ride members about changes to their rides.
+//
+// Delivery is best-effort. Emails are not persisted, so any still pending when
+// the process exits abruptly are lost.
 package notify
 
 import (
@@ -43,7 +46,8 @@ func NewResend(apiKey, from string) *Resend {
 
 // Send sends message, retrying rate limits and network errors. Every attempt
 // uses the same idempotency key, so the message is delivered at most once. A
-// message with no recipients is not sent.
+// message with no recipients is not sent. Resend rejects messages with more
+// than 50 recipients.
 func (r *Resend) Send(ctx context.Context, message Message) error {
 	if len(message.To) == 0 {
 		return nil

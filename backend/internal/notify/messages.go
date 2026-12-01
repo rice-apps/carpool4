@@ -89,7 +89,10 @@ func (r *Rides) send(ride app.LoadedRide, actorID uuid.UUID, subject, body strin
 	})
 }
 
-// Close waits for pending emails to be sent or fail.
+// Close waits for pending emails to be sent or fail. Notifications must not
+// start once Close is called, so call it after the server stops handling
+// requests. If shutdown times out with requests still running, one of them can
+// start a notification late and its email may be lost.
 func (r *Rides) Close() error {
 	r.pending.Wait()
 	return nil
