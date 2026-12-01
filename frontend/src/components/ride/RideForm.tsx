@@ -169,7 +169,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
             help={
               ride
                 ? `${ride.riders.length} people are already on this ride.`
-                : "For example, 4 means you and 3 other students."
+                : undefined
             }
             type="number"
             min={minCapacity}

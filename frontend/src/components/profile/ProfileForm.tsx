@@ -143,14 +143,9 @@ function ProfileFields({
             autoComplete="family-name"
             placeholder="Your last name"
           />
-          <ReadOnlyField
-            label="Rice email"
-            help="Set by your Rice Google account."
-            value={session?.user.email || ""}
-          />
+          <ReadOnlyField label="Rice email" value={session?.user.email || ""} />
           <TextField
             label="Phone number"
-            help="Required to post a ride. Only people on your ride can see it."
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
