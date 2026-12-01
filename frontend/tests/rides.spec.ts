@@ -60,7 +60,9 @@ test("a gated page reached without a session asks you to sign in, and remembers 
     page.getByRole("button", { name: "Continue with Rice Google" }),
   ).toBeVisible();
 
-  await expect(page.getByRole("link", { name: "Find a ride" })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Find a ride" }),
+  ).toBeVisible();
 });
 
 test("missing profile completes onboarding before returning to the ride", async ({

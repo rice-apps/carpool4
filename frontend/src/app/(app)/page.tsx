@@ -33,10 +33,34 @@ import { Button } from "@/components/ui/button";
 export default function HomePage() {
   const router = useRouter();
   const { session, loading } = useAuth();
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [date, setDate] = useState("");
+  const [filters, setFilters] = useState({ from: "", to: "", date: "" });
+  const { from, to, date } = filters;
   const locations = useQuery(listLocations, {});
+
+  useEffect(() => {
+    try {
+      const stored = sessionStorage.getItem("ride-filters");
+      if (!stored) return;
+      const params = new URLSearchParams(stored);
+      // oxlint-disable-next-line react/set-state-in-effect -- Restore this tab's filters after hydration; storage is unavailable on the server.
+      setFilters({
+        from: params.get("from") || "",
+        to: params.get("to") || "",
+        date: params.get("date") || "",
+      });
+    } catch {
+      /* Filters still work when browser storage is unavailable. */
+    }
+  }, []);
+
+  function updateFilters(next: typeof filters) {
+    setFilters(next);
+    try {
+      sessionStorage.setItem("ride-filters", new URLSearchParams(next).toString());
+    } catch {
+      /* Keep the selection in memory when it cannot be stored. */
+    }
+  }
 
   const bounds = dayBounds(date);
   const rides = useQuery(listRides, {
@@ -80,13 +104,10 @@ export default function HomePage() {
         to={to}
         date={date}
         disabled={locations.isLoading}
-        onFrom={setFrom}
-        onTo={setTo}
-        onDate={setDate}
-        onSwap={() => {
-          setFrom(to);
-          setTo(from);
-        }}
+        onFrom={(from) => updateFilters({ ...filters, from })}
+        onTo={(to) => updateFilters({ ...filters, to })}
+        onDate={(date) => updateFilters({ ...filters, date })}
+        onSwap={() => updateFilters({ from: to, to: from, date })}
       />
 
       {locations.error && (
@@ -159,18 +180,17 @@ export default function HomePage() {
           action={
             <>
               <Button asChild>
-                <Link href="/rides/new" aria-label="Post a ride on this route">
+                <Link
+                  href="/rides/new?from=search"
+                  aria-label="Post a ride on this route"
+                >
                   Post a ride
                 </Link>
               </Button>
               {(from || to || date) && (
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    setFrom("");
-                    setTo("");
-                    setDate("");
-                  }}
+                  onClick={() => updateFilters({ from: "", to: "", date: "" })}
                 >
                   Show all rides
                 </Button>

@@ -265,7 +265,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                 key={rider.id}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="break-words text-[15px] font-medium">
+                  <span className="min-w-0 max-w-full break-words text-[15px] font-medium">
                     {rider.firstName} {rider.lastName}
                   </span>
                   <span className="shrink-0 text-[13px] text-t2">

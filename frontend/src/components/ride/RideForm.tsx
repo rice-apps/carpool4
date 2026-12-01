@@ -36,7 +36,13 @@ import {
 } from "@/components/form/Fields";
 import { Button } from "@/components/ui/button";
 
-export function RideForm({ ride }: { ride?: Ride }) {
+export function RideForm({
+  ride,
+  fromSearch = false,
+}: {
+  ride?: Ride;
+  fromSearch?: boolean;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const locations = useQuery(listLocations, {});
@@ -127,12 +133,19 @@ export function RideForm({ ride }: { ride?: Ride }) {
   }
 
   const back = ride ? rideHref(ride.id) : "/";
+  const showBackLink = Boolean(ride) || fromSearch;
 
   return (
     <PageShell>
       <div className="px-4 pt-3 sm:px-0">
-        <BackLink href={back}>{ride ? "Back to ride" : "Find a ride"}</BackLink>
-        <h1 className="mt-3">{ride ? "Edit your ride" : "Post a ride"}</h1>
+        {showBackLink && (
+          <BackLink href={back}>
+            {ride ? "Back to ride" : "Back to results"}
+          </BackLink>
+        )}
+        <h1 className={showBackLink ? "mt-3" : undefined}>
+          {ride ? "Edit your ride" : "Post a ride"}
+        </h1>
         <p className="mt-0.5 text-[14px] text-t2">
           Add your route, departure time, and available space.
         </p>
@@ -225,9 +238,11 @@ export function RideForm({ ride }: { ride?: Ride }) {
           <Button type="submit" disabled={isPending || locations.isLoading}>
             {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
           </Button>
-          <Button asChild variant="quiet">
-            <Link href={back}>Cancel</Link>
-          </Button>
+          {ride && (
+            <Button asChild variant="quiet">
+              <Link href={back}>Cancel</Link>
+            </Button>
+          )}
         </div>
       </form>
     </PageShell>

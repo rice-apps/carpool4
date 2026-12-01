@@ -117,6 +117,17 @@ function ProfileFields({
     <PageShell>
       <PageHeading
         title={onboarding ? "Complete your profile" : "Your profile"}
+        action={
+          <Button
+            type="button"
+            variant="quiet"
+            size="sm"
+            className="self-start"
+            onClick={() => void leave()}
+          >
+            Sign out
+          </Button>
+        }
       >
         {onboarding
           ? "Add your name to post or join a ride."
@@ -165,16 +176,13 @@ function ProfileFields({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+        <div className="px-4 pt-4 sm:px-0">
           <Button type="submit" disabled={update.isPending}>
             {update.isPending
               ? "Saving…"
               : onboarding
                 ? "Finish profile"
                 : "Save changes"}
-          </Button>
-          <Button type="button" variant="quiet" onClick={() => void leave()}>
-            Sign out
           </Button>
         </div>
       </form>
