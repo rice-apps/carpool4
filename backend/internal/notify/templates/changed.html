@@ -1,0 +1,14 @@
+{{define "subject"}}Your ride to {{.ArrivalLocation}} on {{.DepartureDate}} has been updated{{end}}
+
+{{define "content" -}}
+<p>{{.OwnerName}} updated your ride. Here's what changed:</p>
+<ul style="padding-left:20px;">
+{{- range .Changes}}
+<li>{{.Field}}: {{.Old}} → {{.New}}</li>
+{{- end}}
+</ul>
+<p>Updated details:</p>
+{{template "ride" .}}
+<p>If this no longer works for you, you can leave the ride.</p>
+{{template "link" (link .RideLink "Leave the ride")}}
+{{- end}}

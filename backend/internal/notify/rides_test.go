@@ -94,26 +94,42 @@ func TestRideJoined(t *testing.T) {
 	if got, want := messages["cara@rice.edu"].Subject, "You're in! Ride to Hobby Airport (HOU) on Saturday, Dec 5"; got != want {
 		t.Errorf("joiner subject = %q, want %q", got, want)
 	}
-
-	want := Message{
-		To:      "bob@rice.edu",
-		Subject: "Cara New joined your ride to Hobby Airport (HOU) on Saturday, Dec 5",
-		Body: `Hi Bob,
-
-Cara New just joined your ride.
-
-Destination: Hobby Airport (HOU)
-Date: Saturday, Dec 5
-Departure: 12:30 PM from Rice University
-Riders: 4 (full)
-
-View ride: https://example.com/rides/yk0AAgAAQACAAAAAAAAAEw
-
-Rice Carpool
-`,
+	if body := messages["cara@rice.edu"].HTML; !strings.Contains(body, "Riders: Alice Driver, Bob Rider, Cara New, No Email</div>") {
+		t.Errorf("welcome email does not list the riders:\n%s", body)
 	}
-	if got := messages["bob@rice.edu"]; got != want {
-		t.Errorf("member email =\n%+v\nwant\n%+v", got, want)
+
+	member := messages["bob@rice.edu"]
+	if want := "Cara New joined your ride to Hobby Airport (HOU) on Saturday, Dec 5"; member.Subject != want {
+		t.Errorf("member subject = %q, want %q", member.Subject, want)
+	}
+	for _, want := range []string{
+		"<p>Hi Bob,</p>",
+		"<p>Cara New just joined your ride.</p>",
+		`Rice University <span style="font-weight:400;">to</span> Hobby Airport (HOU)`,
+		"Saturday, Dec 5 at 12:30 PM",
+		">4 riders (full)</div>",
+		`<a href="https://example.com/rides/yk0AAgAAQACAAAAAAAAAEw"`,
+		">View ride →</a>",
+	} {
+		if !strings.Contains(member.HTML, want) {
+			t.Errorf("member email is missing %q:\n%s", want, member.HTML)
+		}
+	}
+}
+
+func TestEmailEscaping(t *testing.T) {
+	ride := sampleRide()
+	ride.Arrival.Title = "O'Hare & Midway"
+	ride.Owner.FirstName = "<b>Alice</b>"
+
+	messages := sent(t, func(r *Rides) { r.RideCancelled(ride) })
+
+	got := messages["bob@rice.edu"]
+	if want := "Your ride to O'Hare & Midway on Saturday, Dec 5 has been canceled"; got.Subject != want {
+		t.Errorf("subject = %q, want %q", got.Subject, want)
+	}
+	if !strings.Contains(got.HTML, "&lt;b&gt;Alice&lt;/b&gt; Driver canceled your ride.") {
+		t.Errorf("owner name is not escaped in the body:\n%s", got.HTML)
 	}
 }
 
@@ -126,7 +142,7 @@ func TestRideLeft(t *testing.T) {
 	if got, want := recipients(messages), []string{"alice@rice.edu", "bob@rice.edu"}; !slices.Equal(got, want) {
 		t.Fatalf("recipients = %v, want %v", got, want)
 	}
-	if body := messages["alice@rice.edu"].Body; !strings.Contains(body, "Riders: 2 (2 seats open)") {
+	if body := messages["alice@rice.edu"].HTML; !strings.Contains(body, "2 riders (2 seats open)") {
 		t.Errorf("body = %q, want the remaining riders and open seats", body)
 	}
 }
@@ -171,9 +187,9 @@ func TestRideChanged(t *testing.T) {
 			if got, want := recipients(messages), []string{"bob@rice.edu", "cara@rice.edu"}; !slices.Equal(got, want) {
 				t.Fatalf("recipients = %v, want %v", got, want)
 			}
-			body := messages["bob@rice.edu"].Body
+			body := messages["bob@rice.edu"].HTML
 			for _, line := range tt.want {
-				if !strings.Contains(body, line+"\n") {
+				if !strings.Contains(body, "<li>"+line+"</li>") {
 					t.Errorf("body = %q, want line %q", body, line)
 				}
 			}
@@ -187,8 +203,19 @@ func TestRideCancelled(t *testing.T) {
 	if got, want := recipients(messages), []string{"bob@rice.edu", "cara@rice.edu"}; !slices.Equal(got, want) {
 		t.Fatalf("recipients = %v, want %v", got, want)
 	}
-	if body := messages["bob@rice.edu"].Body; !strings.Contains(body, "Alice Driver canceled your ride.") {
+	if body := messages["bob@rice.edu"].HTML; !strings.Contains(body, "Alice Driver canceled your ride.") {
 		t.Errorf("body = %q, want it to name the owner", body)
+	}
+	if body := messages["bob@rice.edu"].HTML; strings.Contains(body, "riders (") {
+		t.Errorf("canceled email shows a rider line:\n%s", body)
+	}
+}
+
+func TestRiderCount(t *testing.T) {
+	for n, want := range map[int]string{1: "1 rider", 2: "2 riders"} {
+		if got := riderCount(n); got != want {
+			t.Errorf("riderCount(%d) = %q, want %q", n, got, want)
+		}
 	}
 }
 

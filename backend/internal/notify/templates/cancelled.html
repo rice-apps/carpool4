@@ -1,0 +1,12 @@
+{{define "subject"}}Your ride to {{.ArrivalLocation}} on {{.DepartureDate}} has been canceled{{end}}
+
+{{define "content" -}}
+<p>{{.OwnerName}} canceled your ride.</p>
+{{template "ride" .}}
+<p>Still need to get there?</p>
+{{template "link" (link .SiteLink "Find another ride")}}
+{{- end}}
+
+{{/* A canceled ride shows no rider line. An empty define would not replace
+the layout's default, so this one prints an empty string instead. */}}
+{{define "riders"}}{{""}}{{end}}

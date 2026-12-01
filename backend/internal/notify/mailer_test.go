@@ -17,7 +17,8 @@ func TestResendSend(t *testing.T) {
 			From    string   `json:"from"`
 			To      []string `json:"to"`
 			Subject string   `json:"subject"`
-			Text    string   `json:"text"`
+			HTML    string   `json:"html"`
+			Text    *string  `json:"text"`
 		}
 	)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -33,7 +34,7 @@ func TestResendSend(t *testing.T) {
 	mailer := NewResend("key_123", "rides@example.edu")
 	mailer.client.BaseURL, _ = url.Parse(server.URL)
 
-	message := Message{To: "a@rice.edu", Subject: "Your ride", Body: "It leaves soon."}
+	message := Message{To: "a@rice.edu", Subject: "Your ride", HTML: "<p>It leaves soon.</p>"}
 	if err := mailer.Send(t.Context(), message); err != nil {
 		t.Fatalf("Send: %v", err)
 	}
@@ -44,7 +45,7 @@ func TestResendSend(t *testing.T) {
 		t.Errorf("got %d requests, want 1", calls)
 	}
 	if payload.From != "rides@example.edu" || !slices.Equal(payload.To, []string{message.To}) ||
-		payload.Subject != message.Subject || payload.Text != message.Body {
+		payload.Subject != message.Subject || payload.HTML != message.HTML || payload.Text != nil {
 		t.Errorf("payload = %+v, want %+v", payload, message)
 	}
 }
@@ -73,7 +74,7 @@ func TestResendSendRetries(t *testing.T) {
 			mailer := NewResend("key_123", "rides@example.edu")
 			mailer.client.BaseURL, _ = url.Parse(server.URL)
 
-			err := mailer.Send(t.Context(), Message{To: "a@rice.edu", Subject: "x", Body: "y"})
+			err := mailer.Send(t.Context(), Message{To: "a@rice.edu", Subject: "x", HTML: "y"})
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("Send error = %v, want error: %t", err, tt.wantErr)
 			}
