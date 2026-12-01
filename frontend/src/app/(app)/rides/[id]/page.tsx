@@ -59,7 +59,7 @@ import { Button } from "@/components/ui/button";
 
 /**
  * A departed ride needs a line because its action buttons are disabled.
- * Otherwise, the heading and button already describe the action.
+ * Otherwise, the buttons already describe the action.
  */
 function actionNote({
   isMember,
@@ -304,11 +304,6 @@ function RideDetails({ id, code }: { id: string; code: string }) {
               </li>
             ))}
           </ul>
-          {!ride.riders.some((rider) => rider.phone || rider.email) && (
-            <p className="tt-foot px-4 py-2.5 text-[13px] text-t2">
-              Contact information will appear once you join.
-            </p>
-          )}
         </Section>
       )}
 
@@ -329,94 +324,82 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.status !== RideStatus.CANCELLED && (
         <RequireProfile>
-          <Section
-            title={
-              isOwner
-                ? "You’re organizing"
-                : isRider
-                  ? "You’re on this ride"
-                  : "Join this ride"
-            }
-          >
-            <div className="px-4 py-3.5">
-              {actionBlurb && (
-                <p className="text-[14px] leading-snug text-t2">
-                  {actionBlurb}
-                </p>
-              )}
-              {notificationBlurb && (
-                <p
-                  className={`text-[13px] leading-snug text-t2 ${actionBlurb ? "mt-2" : ""}`}
-                >
-                  {notificationBlurb}
-                </p>
-              )}
-              <div
-                className={`flex flex-wrap items-center gap-2 ${actionBlurb || notificationBlurb ? "mt-3.5" : ""}`}
+          <div className="mt-6 px-4 sm:px-0">
+            {actionBlurb && (
+              <p className="text-[14px] leading-snug text-t2">{actionBlurb}</p>
+            )}
+            {notificationBlurb && (
+              <p
+                className={`text-[13px] leading-snug text-t2 ${actionBlurb ? "mt-2" : ""}`}
               >
-                {isOwner ? (
-                  <>
-                    <Button asChild={canChange} disabled={!canChange}>
-                      {canChange ? (
-                        <Link href={`/rides/${code}/edit`}>Edit ride</Link>
-                      ) : (
-                        "Edit ride"
-                      )}
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="outline"
-                          disabled={pending || !canChange}
+                {notificationBlurb}
+              </p>
+            )}
+            <div
+              className={`flex flex-wrap items-center gap-2 ${actionBlurb || notificationBlurb ? "mt-3.5" : ""}`}
+            >
+              {isOwner ? (
+                <>
+                  <Button asChild={canChange} disabled={!canChange}>
+                    {canChange ? (
+                      <Link href={`/rides/${code}/edit`}>Edit ride</Link>
+                    ) : (
+                      "Edit ride"
+                    )}
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="outline"
+                        disabled={pending || !canChange}
+                      >
+                        Cancel ride
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
+                        {emailNotifications && (
+                          <AlertDialogDescription>
+                            Riders will be notified about the cancellation.
+                          </AlertDialogDescription>
+                        )}
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Keep ride</AlertDialogCancel>
+                        <AlertDialogAction
+                          variant="destructive"
+                          disabled={pending}
+                          onClick={() => void act("cancel")}
                         >
                           Cancel ride
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
-                          {emailNotifications && (
-                            <AlertDialogDescription>
-                              Riders will be notified about the cancellation.
-                            </AlertDialogDescription>
-                          )}
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Keep ride</AlertDialogCancel>
-                          <AlertDialogAction
-                            variant="destructive"
-                            disabled={pending}
-                            onClick={() => void act("cancel")}
-                          >
-                            Cancel ride
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </>
-                ) : isRider ? (
-                  <Button
-                    variant="outline"
-                    disabled={pending || !canChange}
-                    onClick={() => void act("leave")}
-                  >
-                    {pending ? "Leaving…" : "Leave ride"}
-                  </Button>
-                ) : (
-                  <Button
-                    disabled={pending || state === "full" || state === "past"}
-                    onClick={() => void act("join")}
-                  >
-                    {pending
-                      ? "Joining…"
-                      : state === "full"
-                        ? "Ride is full"
-                        : "Join this ride"}
-                  </Button>
-                )}
-              </div>
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </>
+              ) : isRider ? (
+                <Button
+                  variant="outline"
+                  disabled={pending || !canChange}
+                  onClick={() => void act("leave")}
+                >
+                  {pending ? "Leaving…" : "Leave ride"}
+                </Button>
+              ) : (
+                <Button
+                  disabled={pending || state === "full" || state === "past"}
+                  onClick={() => void act("join")}
+                >
+                  {pending
+                    ? "Joining…"
+                    : state === "full"
+                      ? "Ride is full"
+                      : "Join this ride"}
+                </Button>
+              )}
             </div>
-          </Section>
+          </div>
         </RequireProfile>
       )}
 
