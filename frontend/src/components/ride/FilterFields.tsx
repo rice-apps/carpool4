@@ -6,7 +6,7 @@ import { Popover } from "radix-ui";
 
 import type { Location } from "@/gen/carpool/v1/ride_pb";
 
-import { formatDayLabel } from "@/lib/ride";
+import { dayKey, formatDayLabel } from "@/lib/ride";
 
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
@@ -103,6 +103,8 @@ export function DateField({
 }) {
   const desktop = useIsDesktop();
   const [open, setOpen] = useState(false);
+  /* Search only covers upcoming rides, so past days can't be picked. */
+  const today = dayKey(new Date());
   const trigger = (
     <Trigger label="Date" glyph={<TripsIcon className="size-4" />}>
       {value ? formatDayLabel(value) : "Any date"}
@@ -115,6 +117,7 @@ export function DateField({
         label="Date"
         type="date"
         value={value}
+        min={today}
         className="relative flex min-w-0 flex-1"
         onChange={onChange}
       >
@@ -138,6 +141,7 @@ export function DateField({
         >
           <MonthGrid
             value={value}
+            min={today}
             onChange={(next) => {
               onChange(next);
               setOpen(false);
