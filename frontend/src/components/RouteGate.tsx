@@ -10,7 +10,7 @@ import { getUser } from "@/gen/carpool/v1/user-UserService_connectquery";
 
 import { useAuth } from "@/lib/auth";
 import { isNotFound, isUnimplemented } from "@/lib/requestError";
-import { safeReturnTo } from "@/lib/returnTo";
+import { onboardingHref, safeReturnTo } from "@/lib/returnTo";
 
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { ProfileError } from "@/components/profile/ProfileError";
@@ -39,19 +39,24 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** The signed-in student's profile, and whether it still needs onboarding. */
+// oxlint-disable-next-line react/only-export-components -- Shares the gate's profile check with the board.
+export function useProfileStatus({ enabled = true } = {}) {
+  const query = useQuery(getUser, {}, { enabled });
+  const { data, error } = query;
+  const missing = Boolean(error && isNotFound(error));
+  const incomplete = Boolean(
+    data && !(data.user?.firstName && data.user?.lastName),
+  );
+  return { ...query, needsProfile: missing || incomplete };
+}
+
 function ProfileGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { data, error, isLoading, refetch } = useQuery(getUser, {});
-  const missing = error && isNotFound(error);
-  const incomplete = data && !(data.user?.firstName && data.user?.lastName);
-  const needsProfile = missing || incomplete;
+  const { error, isLoading, refetch, needsProfile } = useProfileStatus();
 
   useEffect(() => {
-    if (needsProfile) {
-      router.replace(
-        `/onboarding?next=${encodeURIComponent(currentDestination())}`,
-      );
-    }
+    if (needsProfile) router.replace(onboardingHref(currentDestination()));
   }, [needsProfile, router]);
 
   if (isLoading || needsProfile) return <LoadingScreen />;

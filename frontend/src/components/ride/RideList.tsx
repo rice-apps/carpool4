@@ -32,11 +32,12 @@ export function RideRow({
   const to = ride.arrivalLocation?.title || "Arrival";
   const sub = caption ?? ride.notes.trim();
   const { clock, meridiem } = timeOfDay(ride);
+  const seats = seatWords(ride);
 
   return (
     <Link
       href={rideHref(ride.id)}
-      aria-label={`View ride from ${from} to ${to}`}
+      aria-label={`View ride from ${from} to ${to}, ${seats}`}
       className="tt-row transition-[background-color] hover:bg-fill active:bg-fill"
     >
       <time className="tt-time">
@@ -59,7 +60,7 @@ export function RideRow({
           </span>
         )}
       </span>
-      <span className="tt-seats">{seatWords(ride)}</span>
+      <span className="tt-seats">{seats}</span>
     </Link>
   );
 }
@@ -103,7 +104,10 @@ export function PostFooter() {
           Not seeing your ride? Post it and other students can join you.
         </p>
         <Button asChild variant="outline" size="sm">
-          <Link href="/rides/new" aria-label="Post a ride on this route">
+          <Link
+            href="/rides/new?from=search"
+            aria-label="Post a ride on this route"
+          >
             Post
           </Link>
         </Button>

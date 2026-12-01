@@ -25,7 +25,7 @@ export function FormPanel({ children }: { children: ReactNode }) {
 }
 
 const CONTROL =
-  "mt-0.5 block w-full bg-transparent text-[15px] text-t1 outline-none placeholder:text-t3";
+  "mt-0.5 block w-full bg-transparent text-[16px] text-t1 outline-none placeholder:text-t3";
 
 export function Field({
   label,

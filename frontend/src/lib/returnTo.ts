@@ -14,3 +14,7 @@ export function safeReturnTo(value: string | null): string {
   }
   return value;
 }
+
+export function onboardingHref(next: string): string {
+  return `/onboarding?next=${encodeURIComponent(safeReturnTo(next))}`;
+}

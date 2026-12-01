@@ -47,6 +47,8 @@ export async function mockServices(
   scenario: {
     role?: "owner" | "visitor";
     phone?: string;
+    firstName?: string;
+    lastName?: string;
     state?: "full" | "cancelled" | "past";
   } = {},
 ) {
@@ -58,8 +60,8 @@ export async function mockServices(
   let joined = false;
   let profile = {
     id: viewerID,
-    firstName: "Viewer",
-    lastName: "Student",
+    firstName: scenario.firstName ?? "Viewer",
+    lastName: scenario.lastName ?? "Student",
     phone: scenario.phone ?? "7135550123",
   };
   let currentTrip = {
@@ -109,6 +111,9 @@ export async function mockServices(
     let result: object;
     let status = 200;
     switch (method) {
+      case "notification-settings":
+        result = { emailNotificationsEnabled: false };
+        break;
       case "ListLocations":
         result = { locations: [rice, airport] };
         break;
@@ -208,6 +213,11 @@ export async function mockServices(
 
 export async function signInAsFixture(page: Page) {
   await page.goto("/");
+  await setFixtureSession(page);
+  await page.reload();
+}
+
+export async function setFixtureSession(page: Page) {
   await page.evaluate(
     ({ id }) => {
       localStorage.setItem(
@@ -232,7 +242,6 @@ export async function signInAsFixture(page: Page) {
     },
     { id: viewerID },
   );
-  await page.reload();
 }
 
 export async function chooseLocation(

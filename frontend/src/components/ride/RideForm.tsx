@@ -20,6 +20,7 @@ import {
   updateUser,
 } from "@/gen/carpool/v1/user-UserService_connectquery";
 
+import { useEmailNotifications } from "@/hooks/useEmailNotifications";
 import { requestErrorMessage } from "@/lib/requestError";
 import { rideHref } from "@/lib/rideLink";
 import { departureTime, localDateTime } from "@/lib/ride";
@@ -36,7 +37,13 @@ import {
 } from "@/components/form/Fields";
 import { Button } from "@/components/ui/button";
 
-export function RideForm({ ride }: { ride?: Ride }) {
+export function RideForm({
+  ride,
+  fromSearch = false,
+}: {
+  ride?: Ride;
+  fromSearch?: boolean;
+}) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const locations = useQuery(listLocations, {});
@@ -44,6 +51,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
   const create = useMutation(createRide);
   const update = useMutation(updateRide);
   const saveProfile = useMutation(updateUser);
+  const emailNotifications = useEmailNotifications();
   const submitting = useRef(false);
   const [from, setFrom] = useState(ride?.departureLocation?.id || "");
   const [to, setTo] = useState(ride?.arrivalLocation?.id || "");
@@ -127,12 +135,26 @@ export function RideForm({ ride }: { ride?: Ride }) {
   }
 
   const back = ride ? rideHref(ride.id) : "/";
+  const showBackLink = Boolean(ride) || fromSearch;
+
+  let notificationMessage: string | null = null;
+  if (emailNotifications) {
+    notificationMessage = ride
+      ? "Riders will be notified if you change the route or departure time."
+      : "You’ll be notified when someone joins your ride.";
+  }
 
   return (
     <PageShell>
       <div className="px-4 pt-3 sm:px-0">
-        <BackLink href={back}>{ride ? "Back to ride" : "Find a ride"}</BackLink>
-        <h1 className="mt-3">{ride ? "Edit your ride" : "Post a ride"}</h1>
+        {showBackLink && (
+          <BackLink href={back}>
+            {ride ? "Back to ride" : "Back to results"}
+          </BackLink>
+        )}
+        <h1 className={showBackLink ? "mt-3" : undefined}>
+          {ride ? "Edit your ride" : "Post a ride"}
+        </h1>
         <p className="mt-0.5 text-[14px] text-t2">
           Add your route, departure time, and available space.
         </p>
@@ -169,7 +191,7 @@ export function RideForm({ ride }: { ride?: Ride }) {
             help={
               ride
                 ? `${ride.riders.length} people are already on this ride.`
-                : "For example, 4 means you and 3 other students."
+                : undefined
             }
             type="number"
             min={minCapacity}
@@ -221,13 +243,20 @@ export function RideForm({ ride }: { ride?: Ride }) {
         )}
         {error && <FormError>{error}</FormError>}
 
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+        {notificationMessage && (
+          <p className="px-4 pt-4 text-[13px] leading-snug text-t2 sm:px-0">
+            {notificationMessage}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 sm:px-0">
           <Button type="submit" disabled={isPending || locations.isLoading}>
             {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
           </Button>
-          <Button asChild variant="quiet">
-            <Link href={back}>Cancel</Link>
-          </Button>
+          {ride && (
+            <Button asChild variant="quiet">
+              <Link href={back}>Cancel</Link>
+            </Button>
+          )}
         </div>
       </form>
     </PageShell>

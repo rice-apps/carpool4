@@ -9,6 +9,10 @@ const config: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/notification-settings",
+        destination: `${backendUrl}/notification-settings`,
+      },
+      {
         source: "/:service(carpool\\.v1\\.[^/]+)/:method",
         destination: `${backendUrl}/:service/:method`,
       },

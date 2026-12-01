@@ -33,6 +33,11 @@ type Config struct {
 	AppURL                 string
 }
 
+// EmailNotificationsEnabled reports whether the email sender is configured.
+func (cfg *Config) EmailNotificationsEnabled() bool {
+	return strings.TrimSpace(cfg.ResendAPIKey) != "" && strings.TrimSpace(cfg.ResendFrom) != ""
+}
+
 // Load returns validated server settings from environment variables, with
 // defaults for the port, pool size, and browser origins. Missing required URLs
 // or invalid connection limits and origins return an error.

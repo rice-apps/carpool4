@@ -95,17 +95,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </nav>
           )}
 
-          {/* Phones had no way in at all: the bottom bar offers gated tabs and
-              the header offered only the post action. */}
-          {bare ? null : session ? (
-            <Link
-              href="/rides/new"
-              aria-label="Post a ride"
-              className="-mr-1.5 ml-auto flex size-10 items-center justify-center rounded-lg text-primary transition-[background-color] active:bg-fill sm:hidden"
-            >
-              <PlusIcon className="size-[22px]" />
-            </Link>
-          ) : (
+          {!bare && !session && (
             <Button asChild size="sm" className="ml-auto sm:hidden">
               <Link href="/login">Sign in</Link>
             </Button>
@@ -121,13 +111,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={`mx-auto w-full max-w-measure px-4 text-[12px] text-t3 ${
           tabless
             ? "pb-10"
-            : "pb-[max(4.75rem,env(safe-area-inset-bottom))] sm:pb-10"
+            : "pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-10"
         }`}
       >
         Built by RiceApps.{" "}
         <Link href="/about" className="font-semibold text-primary">
           About
         </Link>
+        <a
+          href="https://forms.gle/9sqL5NAwcmEwp8267"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="ml-3 inline-block py-1 font-semibold text-primary"
+        >
+          Feedback
+        </a>
       </footer>
 
       {!tabless && (

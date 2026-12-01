@@ -13,13 +13,14 @@ import { LoadingScreen } from "@/components/LoadingScreen";
 import { Button } from "@/components/ui/button";
 
 function reasonFor(next: string): string {
-  if (next === "/rides/new")
+  const pathname = next.split(/[?#]/, 1)[0];
+  if (pathname === "/rides/new")
     return "Use your Rice Google account to post a ride.";
-  if (next.startsWith("/my-rides"))
+  if (pathname.startsWith("/my-rides"))
     return "Use your Rice Google account to see your rides.";
-  if (next.startsWith("/profile"))
+  if (pathname.startsWith("/profile"))
     return "Use your Rice Google account to manage your profile.";
-  if (next.startsWith("/rides/"))
+  if (pathname.startsWith("/rides/"))
     return "Use your Rice Google account to join this ride.";
   return "Use your Rice Google account to post or join a ride.";
 }

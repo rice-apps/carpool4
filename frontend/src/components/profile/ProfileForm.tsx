@@ -117,6 +117,17 @@ function ProfileFields({
     <PageShell>
       <PageHeading
         title={onboarding ? "Complete your profile" : "Your profile"}
+        action={
+          <Button
+            type="button"
+            variant="quiet"
+            size="sm"
+            className="self-start"
+            onClick={() => void leave()}
+          >
+            Sign out
+          </Button>
+        }
       >
         {onboarding
           ? "Add your name to post or join a ride."
@@ -143,14 +154,9 @@ function ProfileFields({
             autoComplete="family-name"
             placeholder="Your last name"
           />
-          <ReadOnlyField
-            label="Rice email"
-            help="Set by your Rice Google account."
-            value={session?.user.email || ""}
-          />
+          <ReadOnlyField label="Rice email" value={session?.user.email || ""} />
           <TextField
             label="Phone number"
-            help="Required to post a ride. Only people on your ride can see it."
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}
@@ -170,16 +176,13 @@ function ProfileFields({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+        <div className="px-4 pt-4 sm:px-0">
           <Button type="submit" disabled={update.isPending}>
             {update.isPending
               ? "Saving…"
               : onboarding
                 ? "Finish profile"
                 : "Save changes"}
-          </Button>
-          <Button type="button" variant="quiet" onClick={() => void leave()}>
-            Sign out
           </Button>
         </div>
       </form>
