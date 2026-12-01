@@ -129,9 +129,7 @@ function ProfileFields({
           </Button>
         }
       >
-        {onboarding
-          ? "Add your name to post or join a ride."
-          : "Manage your name and contact details."}
+        {onboarding && "Add your name to post or join a ride."}
       </PageHeading>
 
       <form className="mt-4" onSubmit={(event) => void save(event)}>

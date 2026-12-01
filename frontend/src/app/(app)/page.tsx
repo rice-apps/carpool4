@@ -127,9 +127,6 @@ export default function HomePage() {
     [rides.data],
   );
 
-  const named = (id: string) =>
-    locations.data?.locations.find((location) => location.id === id)?.title;
-
   if (returning || checkingProfile || onboarding) return <LoadingScreen />;
 
   return (
@@ -235,18 +232,7 @@ export default function HomePage() {
               )}
             </>
           }
-        >
-          Nobody has posted a ride
-          {from && to
-            ? ` from ${named(from)} to ${named(to)}`
-            : from
-              ? ` leaving from ${named(from)}`
-              : to
-                ? ` to ${named(to)}`
-                : ""}
-          {date ? ` on ${formatDayLabel(date)}` : ""}. Post yours, and other
-          students will be able to join your ride!
-        </Notice>
+        />
       )}
     </div>
   );

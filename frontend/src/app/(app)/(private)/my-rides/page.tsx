@@ -56,9 +56,7 @@ export default function MyRidesPage() {
             <Link href="/rides/new">Post a ride</Link>
           </Button>
         }
-      >
-        Rides you have posted or joined.
-      </PageHeading>
+      />
 
       <Tabs value={view} onValueChange={setView}>
         <TabsList className="mx-4 mt-3 sm:mx-0" aria-label="Ride history">
@@ -107,9 +105,7 @@ export default function MyRidesPage() {
                 )
               }
             >
-              {history
-                ? "Your past and cancelled rides will appear here."
-                : "Find a ride, or post your own."}
+              {!history && "Find a ride, or post your own."}
             </Notice>
           )}
         </TabsContent>

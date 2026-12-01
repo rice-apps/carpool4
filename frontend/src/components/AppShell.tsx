@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 
 import { Wordmark } from "@/components/Logo";
 import {
+  FeedbackIcon,
   PersonIcon,
   PlusIcon,
   SearchIcon,
@@ -67,39 +68,52 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mx-auto flex h-[52px] w-full max-w-measure items-center gap-2 px-4">
           <Brand />
 
-          {!bare && (
-            <nav
-              className="ml-auto hidden items-center gap-4 sm:flex"
-              aria-label="Main"
-            >
-              {navigation.map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isCurrent(href) ? "page" : undefined}
-                  /* -my-1/py-1 lifts the hit area to 29px without changing
-                     the bar's layout: the text alone is 21px, under WCAG
-                     2.5.8's 24px floor. */
-                  className={`-my-1 py-1 text-[14px] font-semibold ${
-                    isCurrent(href) ? "text-primary" : "text-t2 hover:text-t1"
-                  }`}
-                >
-                  {label}
-                </Link>
-              ))}
-              {!session && (
-                <Button asChild size="sm">
-                  <Link href="/login">Sign in</Link>
-                </Button>
-              )}
-            </nav>
-          )}
+          <div className="ml-auto flex items-center gap-2">
+            {!bare && (
+              <nav
+                className="hidden items-center gap-3 whitespace-nowrap sm:flex"
+                aria-label="Main"
+              >
+                {navigation.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={isCurrent(href) ? "page" : undefined}
+                    /* -my-1/py-1 lifts the hit area to 29px without changing
+                       the bar's layout: the text alone is 21px, under WCAG
+                       2.5.8's 24px floor. */
+                    className={`-my-1 py-1 text-[14px] font-semibold ${
+                      isCurrent(href) ? "text-primary" : "text-t2 hover:text-t1"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+                {!session && (
+                  <Button asChild size="sm">
+                    <Link href="/login">Sign in</Link>
+                  </Button>
+                )}
+              </nav>
+            )}
 
-          {!bare && !session && (
-            <Button asChild size="sm" className="ml-auto sm:hidden">
-              <Link href="/login">Sign in</Link>
-            </Button>
-          )}
+            {!bare && !session && (
+              <Button asChild size="sm" className="sm:hidden">
+                <Link href="/login">Sign in</Link>
+              </Button>
+            )}
+
+            <a
+              href="https://forms.gle/9sqL5NAwcmEwp8267"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Feedback"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-t2 hover:bg-fill hover:text-t1 sm:h-auto sm:w-auto sm:py-1 sm:text-[14px] sm:font-semibold"
+            >
+              <FeedbackIcon className="size-5 sm:hidden" />
+              <span className="sr-only sm:not-sr-only">Feedback</span>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -118,14 +132,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/about" className="font-semibold text-primary">
           About
         </Link>
-        <a
-          href="https://forms.gle/9sqL5NAwcmEwp8267"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="ml-3 inline-block py-1 font-semibold text-primary"
-        >
-          Feedback
-        </a>
       </footer>
 
       {!tabless && (

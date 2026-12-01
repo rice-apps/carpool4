@@ -58,9 +58,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * The line above the action buttons, or null where the heading and the button
- * already say it — the organizer, a rider and a full ride. A departed ride
- * always needs a line, because the buttons it shows are all disabled.
+ * A departed ride needs a line because its action buttons are disabled.
+ * Otherwise, the heading and button already describe the action.
  */
 function actionNote({
   isMember,
@@ -75,9 +74,8 @@ function actionNote({
     return canChange
       ? null
       : "This ride has departed, so it can no longer be changed.";
-  if (state === "full") return null;
   if (state === "past") return "This ride is in the past.";
-  return "Joining adds you to the ride and shows everyone’s contact details.";
+  return null;
 }
 
 function Pair({ label, children }: { label: string; children: ReactNode }) {

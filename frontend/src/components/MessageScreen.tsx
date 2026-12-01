@@ -16,7 +16,7 @@ export function MessageScreen({
   backLabel?: string;
   action?: ReactNode;
   alert?: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <PageShell>
@@ -28,9 +28,11 @@ export function MessageScreen({
         role={alert ? "alert" : undefined}
       >
         <h1>{title}</h1>
-        <p className="mx-auto mt-1.5 max-w-sm text-pretty text-[14px] leading-snug text-t2">
-          {children}
-        </p>
+        {children && (
+          <p className="mx-auto mt-1.5 max-w-sm text-pretty text-[14px] leading-snug text-t2">
+            {children}
+          </p>
+        )}
         {action && <div className="mt-4">{action}</div>}
       </section>
     </PageShell>
