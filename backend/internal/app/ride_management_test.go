@@ -14,7 +14,7 @@ func TestCreateRideSeatsTheOwnerAndCommits(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
 
-	got, err := NewService(f.fake).CreateRide(t.Context(), CurrentUser{ID: f.owner}, f.input)
+	got, err := NewService(f.fake, NoNotifications).CreateRide(t.Context(), CurrentUser{ID: f.owner}, f.input)
 	if err != nil {
 		t.Fatalf("CreateRide() error = %v", err)
 	}
@@ -60,7 +60,7 @@ func TestCreateRideRollsBackWhenSeatingTheOwnerFails(t *testing.T) {
 	cause := errors.New("occupant write failed")
 	f.fake.failing(opAddOccupant, cause)
 
-	if _, err := NewService(f.fake).CreateRide(t.Context(), CurrentUser{ID: f.owner}, f.input); !errors.Is(err, cause) {
+	if _, err := NewService(f.fake, NoNotifications).CreateRide(t.Context(), CurrentUser{ID: f.owner}, f.input); !errors.Is(err, cause) {
 		t.Errorf("CreateRide() error = %v, want %v", err, cause)
 	}
 	if f.fake.tx.committed {
@@ -76,7 +76,7 @@ func TestUpdateRideStoresNewDetails(t *testing.T) {
 	f := newRideFixture(t)
 	f.input.Notes = "new meeting point"
 
-	got, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input)
+	got, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input)
 	if err != nil {
 		t.Fatalf("UpdateRide() error = %v", err)
 	}
@@ -93,7 +93,7 @@ func TestCancelRideStoresCancelledStatus(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
 
-	got, err := NewService(f.fake).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
+	got, err := NewService(f.fake, NoNotifications).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
 	if err != nil {
 		t.Fatalf("CancelRide() error = %v", err)
 	}
@@ -115,7 +115,7 @@ func TestCancelRideReportsProjectionFailure(t *testing.T) {
 	// The ownership check consults permissions first; fail the lookup after it.
 	f.fake.failingAfter(1, opVisibleContacts, cause)
 
-	got, err := NewService(f.fake).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
+	got, err := NewService(f.fake, NoNotifications).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
 	if !errors.Is(err, cause) {
 		t.Errorf("CancelRide() error = %v, want %v", err, cause)
 	}
@@ -183,14 +183,14 @@ func TestRideWritesAllowARideWithinTheLookback(t *testing.T) {
 	t.Run("update", func(t *testing.T) {
 		t.Parallel()
 		f := justLeft()
-		if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
+		if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
 			t.Errorf("UpdateRide() within the lookback error = %v, want success", err)
 		}
 	})
 	t.Run("cancel", func(t *testing.T) {
 		t.Parallel()
 		f := justLeft()
-		if _, err := NewService(f.fake).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID); err != nil {
+		if _, err := NewService(f.fake, NoNotifications).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID); err != nil {
 			t.Errorf("CancelRide() within the lookback error = %v, want success", err)
 		}
 	})
@@ -214,7 +214,7 @@ func TestRideWriteValidationRejectsInvalidInput(t *testing.T) {
 			f := newRideFixture(t)
 			tc.change(&f.input)
 
-			if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); !errors.Is(err, ErrInvalidArgument) {
+			if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("UpdateRide() error = %v, want ErrInvalidArgument", err)
 			}
 			if f.fake.called(opUpdateRide) {
@@ -230,7 +230,7 @@ func TestUpdateRideReportsACommitFailure(t *testing.T) {
 	cause := errors.New("commit failed")
 	f.fake.failing(opCommit, cause)
 
-	if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); !errors.Is(err, cause) {
+	if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); !errors.Is(err, cause) {
 		t.Errorf("UpdateRide() error = %v, want %v", err, cause)
 	}
 }
@@ -266,7 +266,7 @@ func TestUpdateRideCapacityMustFitOccupancy(t *testing.T) {
 		f := newRideFixture(t).seatPassenger()
 		f.input.Capacity = 2
 
-		if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
+		if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
 			t.Errorf("UpdateRide() with capacity equal to occupancy error = %v, want success", err)
 		}
 	})
@@ -277,7 +277,7 @@ func TestUpdateRideAcceptsNotesAtTheLengthLimit(t *testing.T) {
 	f := newRideFixture(t)
 	f.input.Notes = strings.Repeat("界", 500)
 
-	if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
+	if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID, f.input); err != nil {
 		t.Errorf("UpdateRide() with 500-rune notes error = %v, want success", err)
 	}
 }
@@ -301,7 +301,7 @@ func TestRideWritesRejectEmptyRideID(t *testing.T) {
 			t.Parallel()
 			f := newRideFixture(t)
 
-			if err := tc.call(NewService(f.fake), f); !errors.Is(err, ErrInvalidArgument) {
+			if err := tc.call(NewService(f.fake, NoNotifications), f); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("%s(uuid.Nil) error = %v, want ErrInvalidArgument", tc.name, err)
 			}
 			if f.fake.called(opBegin) {
@@ -322,7 +322,7 @@ func TestRideWritesAuthorizeBeforeValidating(t *testing.T) {
 		t.Parallel()
 		f := newRideFixture(t).editOwner(func(o *UserRecord) { o.Phone = "" })
 
-		if _, err := NewService(f.fake).CreateRide(t.Context(), CurrentUser{ID: f.owner}, RideWriteParams{}); !errors.Is(err, ErrPhoneRequired) {
+		if _, err := NewService(f.fake, NoNotifications).CreateRide(t.Context(), CurrentUser{ID: f.owner}, RideWriteParams{}); !errors.Is(err, ErrPhoneRequired) {
 			t.Errorf("CreateRide() with no phone and empty input error = %v, want ErrPhoneRequired", err)
 		}
 		if f.fake.called(opCreateRide) {
@@ -334,7 +334,7 @@ func TestRideWritesAuthorizeBeforeValidating(t *testing.T) {
 		t.Parallel()
 		f := newRideFixture(t)
 
-		if _, err := NewService(f.fake).UpdateRide(t.Context(), CurrentUser{ID: uuid.New()}, f.ride.ID, RideWriteParams{}); !errors.Is(err, ErrPermissionDenied) {
+		if _, err := NewService(f.fake, NoNotifications).UpdateRide(t.Context(), CurrentUser{ID: uuid.New()}, f.ride.ID, RideWriteParams{}); !errors.Is(err, ErrPermissionDenied) {
 			t.Errorf("UpdateRide() by a stranger with empty input error = %v, want ErrPermissionDenied", err)
 		}
 		if f.fake.called(opUpdateRide) {

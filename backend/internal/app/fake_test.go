@@ -399,7 +399,7 @@ func rejects(t *testing.T, want error, setUp func(*rideFixture), call func(*Serv
 		setUp(&f)
 	}
 
-	if err := call(NewService(f.fake), f); !errors.Is(err, want) {
+	if err := call(NewService(f.fake, NoNotifications), f); !errors.Is(err, want) {
 		t.Errorf("error = %v, want %v", err, want)
 	}
 	if f.fake.tx != nil && f.fake.tx.committed {

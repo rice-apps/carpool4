@@ -36,18 +36,24 @@ func (s *Service) GetRide(ctx context.Context, currentUser CurrentUser, id uuid.
 // getUserViewableRide returns rideID from tx with contacts visible to viewerID. A
 // missing ride or failed lookup or privacy check returns an error.
 func getUserViewableRide(ctx context.Context, tx Transaction, viewerID, rideID uuid.UUID) (Ride, error) {
+	ride, _, err := loadRideForViewer(ctx, tx, viewerID, rideID)
+	return ride, err
+}
+
+// loadRideForViewer is like getUserViewableRide but also returns the
+// LoadedRide, whose contact details are not filtered for viewerID.
+func loadRideForViewer(ctx context.Context, tx Transaction, viewerID, rideID uuid.UUID) (Ride, LoadedRide, error) {
 	loadedRide, err := tx.RidesRepo().GetRide(ctx, rideID)
 	if err != nil {
-		return Ride{}, err
+		return Ride{}, LoadedRide{}, err
 	}
 	if viewerID == uuid.Nil && (loadedRide.DepartureTime.Before(time.Now().Add(-rideDiscoveryLookback)) || loadedRide.Status == RideStatusCancelled) {
-		return Ride{}, ErrRideNotFound
+		return Ride{}, LoadedRide{}, ErrRideNotFound
 	}
 
-	rides := []LoadedRide{loadedRide}
-	results, err := buildRidesForViewer(ctx, tx, viewerID, rides)
+	results, err := buildRidesForViewer(ctx, tx, viewerID, []LoadedRide{loadedRide})
 	if err != nil {
-		return Ride{}, err
+		return Ride{}, LoadedRide{}, err
 	}
-	return results[0], nil
+	return results[0], loadedRide, nil
 }

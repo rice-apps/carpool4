@@ -12,7 +12,7 @@ import (
 
 // newRPCServer wires a supplied database into the public RPC server for integration tests.
 func newRPCServer(database app.Database) *rpc.Server {
-	return rpc.NewServer(app.NewService(database))
+	return rpc.NewServer(app.NewService(database, app.NoNotifications))
 }
 
 // assertRPCContactRedacted fails t unless got keeps wantID but hides every protected contact field.

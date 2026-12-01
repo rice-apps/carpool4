@@ -6,11 +6,14 @@ package app
 //
 // Fields:
 //   - database: starts a transaction for each operation that reads or writes data.
+//   - notifier: informs ride members of joins, updates, and cancellations.
 type Service struct {
 	database Database
+	notifier Notifier
 }
 
-// NewService returns a Service that uses database for its storage access.
-func NewService(database Database) *Service {
-	return &Service{database: database}
+// NewService returns a Service that uses database for storage access and
+// notifier to inform ride members of changes.
+func NewService(database Database, notifier Notifier) *Service {
+	return &Service{database: database, notifier: notifier}
 }

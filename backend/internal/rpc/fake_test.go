@@ -33,7 +33,7 @@ const (
 
 // newTestServer wires a database into an RPC server for handler tests.
 func newTestServer(database app.Database) *Server {
-	return NewServer(app.NewService(database))
+	return NewServer(app.NewService(database, app.NoNotifications))
 }
 
 // testContext puts a verified identity into a fresh context.
