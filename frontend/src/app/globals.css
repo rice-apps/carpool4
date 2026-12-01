@@ -68,6 +68,13 @@
         -webkit-font-smoothing: antialiased;
     }
 
+    @supports (scrollbar-gutter: stable) {
+        /* The root gutter already reserves the scrollbar space Radix compensates for. */
+        body[data-scroll-locked] {
+            margin-right: 0 !important;
+        }
+    }
+
     ::selection {
         background: color-mix(in srgb, var(--brand) 20%, transparent);
         color: var(--t1);
