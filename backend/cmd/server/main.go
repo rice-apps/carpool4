@@ -23,6 +23,7 @@ import (
 	"github.com/rice-apps/carpool4/backend/internal/auth"
 	"github.com/rice-apps/carpool4/backend/internal/config"
 	"github.com/rice-apps/carpool4/backend/internal/db/postgres"
+	"github.com/rice-apps/carpool4/backend/internal/notify"
 	"github.com/rice-apps/carpool4/backend/internal/rpc"
 )
 
@@ -34,7 +35,7 @@ func main() {
 }
 
 // run serves HTTP until interrupted. It returns startup or serving errors and
-// closes the database pool before returning.
+// releases its resources before returning.
 func run() error {
 	// Use the process signal to stop active server work.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -51,7 +52,13 @@ func run() error {
 	}
 	defer db.Close()
 
-	mux, err := setupRouter(ctx, db, cfg)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	notifier := rideNotifier(cfg, logger)
+	defer notifier.Close()
+
+	service := app.NewService(postgres.NewDatabase(db), notifier)
+
+	mux, err := setupRouter(ctx, service, logger, cfg)
 	if err != nil {
 		return err
 	}
@@ -91,12 +98,13 @@ func setupDatabase(ctx context.Context, cfg *config.Config) (*sql.DB, error) {
 //
 // Inputs:
 //   - ctx (context.Context): controls signing-key fetches and refreshes.
-//   - db (*sql.DB): the pool backing application storage.
+//   - service (*app.Service): implements the RPC API.
+//   - logger (*slog.Logger): logs requests and errors.
 //   - cfg (*config.Config): supplies the Supabase URL.
 //
 // It returns an *http.ServeMux or a setup error, including an initial key-fetch
 // failure.
-func setupRouter(ctx context.Context, db *sql.DB, cfg *config.Config) (*http.ServeMux, error) {
+func setupRouter(ctx context.Context, service *app.Service, logger *slog.Logger, cfg *config.Config) (*http.ServeMux, error) {
 	mux := http.NewServeMux()
 	// Health checks stay available without a caller token.
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -109,14 +117,22 @@ func setupRouter(ctx context.Context, db *sql.DB, cfg *config.Config) (*http.Ser
 		return nil, fmt.Errorf("auth: %w", err)
 	}
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	service := app.NewService(postgres.NewDatabase(db))
 	server := rpc.NewServer(service)
 	if err := rpc.Register(mux, server, interceptor, logger); err != nil {
 		return nil, err
 	}
 
 	return mux, nil
+}
+
+// rideNotifier returns a notifier that emails ride members through Resend. It
+// returns app.NoNotifications if Resend is not configured.
+func rideNotifier(cfg *config.Config, logger *slog.Logger) app.Notifier {
+	if cfg.ResendAPIKey == "" || cfg.ResendFrom == "" {
+		logger.Info("notifications disabled: RESEND_API_KEY or RESEND_FROM unset")
+		return app.NoNotifications
+	}
+	return notify.NewRides(notify.NewResend(cfg.ResendAPIKey, cfg.ResendFrom), logger, cfg.AppURL)
 }
 
 // setupMiddleware configures the HTTP middleware.

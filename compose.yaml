@@ -5,6 +5,9 @@ services:
       DATABASE_URL: ${DATABASE_URL:?}
       SUPABASE_URL: ${SUPABASE_URL:?}
       DATABASE_MAX_CONNECTIONS: ${DATABASE_MAX_CONNECTIONS:-10}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      APP_URL: ${APP_URL:-}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]

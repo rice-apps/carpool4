@@ -160,7 +160,7 @@ func (s *Service) UpdateRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, err
 	}
 
-	newRide, err := getUserViewableRide(ctx, tx, currentUserID, ride.ID) // calls for the updated ride
+	newRide, updated, err := loadRideForViewer(ctx, tx, currentUserID, ride.ID)
 	if err != nil {
 		return Ride{}, err
 	}
@@ -170,7 +170,18 @@ func (s *Service) UpdateRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, err
 	}
 
+	if rideDetailsChanged(ride, updated) {
+		s.notifier.RideChanged(updated)
+	}
 	return newRide, nil
+}
+
+// rideDetailsChanged reports whether the departure time or either location
+// differs between before and after.
+func rideDetailsChanged(before, after LoadedRide) bool {
+	return !before.DepartureTime.Equal(after.DepartureTime) ||
+		before.Departure.ID != after.Departure.ID ||
+		before.Arrival.ID != after.Arrival.ID
 }
 
 // CancelRide cancels a ride and returns it with contacts currentUser may see.
@@ -206,6 +217,11 @@ func (s *Service) CancelRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, ErrPermissionDenied
 	}
 
+	// Cancelling is idempotent.
+	if ride.Status == RideStatusCancelled {
+		return ride, nil
+	}
+
 	if !acceptsChanges(ride.DepartureTime) {
 		return Ride{}, ErrRideDeparted
 	}
@@ -215,7 +231,7 @@ func (s *Service) CancelRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, err
 	}
 	// get contacts of canceled ride
-	rideInfo, err := getUserViewableRide(ctx, tx, currentUser.ID, id)
+	rideInfo, cancelled, err := loadRideForViewer(ctx, tx, currentUser.ID, id)
 	if err != nil {
 		return Ride{}, err
 	}
@@ -225,5 +241,6 @@ func (s *Service) CancelRide(ctx context.Context, currentUser CurrentUser, id uu
 	if err != nil {
 		return Ride{}, err
 	}
+	s.notifier.RideCancelled(cancelled)
 	return rideInfo, nil
 }

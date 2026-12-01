@@ -70,7 +70,7 @@ func (s *Service) JoinRide(ctx context.Context, currentUser CurrentUser, rideID 
 		return Ride{}, err
 	}
 	// gets the details of the updated ride
-	updatedRide, err := getUserViewableRide(ctx, tx, currentUser.ID, rideID)
+	updatedRide, joined, err := loadRideForViewer(ctx, tx, currentUser.ID, rideID)
 	//if there is an error, return an empty ride and the lookup or privacy error
 	if err != nil {
 		return Ride{}, err
@@ -79,6 +79,7 @@ func (s *Service) JoinRide(ctx context.Context, currentUser CurrentUser, rideID 
 	if err := tx.Commit(); err != nil {
 		return Ride{}, err
 	}
+	s.notifier.RideJoined(joined, currentUser.ID)
 	return updatedRide, nil
 }
 

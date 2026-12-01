@@ -19,7 +19,7 @@ func TestListRidesAppliesFiltersAndContactPermissions(t *testing.T) {
 	fake := newFakeDatabase([]UserRecord{ride.Owner, ride.Riders[1]}, ride)
 	fake.visible = func(_, target uuid.UUID) bool { return target == rider }
 
-	got, err := NewService(fake).ListRides(t.Context(), CurrentUser{ID: viewer}, ListRidesInput{
+	got, err := NewService(fake, NoNotifications).ListRides(t.Context(), CurrentUser{ID: viewer}, ListRidesInput{
 		DepartureLocationID: &departureID,
 		ArrivalLocationID:   &arrivalID,
 		DepartureAfter:      &departure,
@@ -61,7 +61,7 @@ func TestListRidesHidesPeopleAndNotesFromGuests(t *testing.T) {
 	ride.Capacity = 2
 	fake := newFakeDatabase([]UserRecord{ride.Owner, ride.Riders[1]}, ride).showingContacts()
 
-	got, err := NewService(fake).ListRides(t.Context(), CurrentUser{}, ListRidesInput{})
+	got, err := NewService(fake, NoNotifications).ListRides(t.Context(), CurrentUser{}, ListRidesInput{})
 	if err != nil {
 		t.Fatalf("ListRides() error = %v", err)
 	}
@@ -102,7 +102,7 @@ func TestListRidesClampsDepartureAfterToLookback(t *testing.T) {
 			t.Parallel()
 			fake := newFakeDatabase(nil)
 
-			if _, err := NewService(fake).ListRides(t.Context(), CurrentUser{ID: uuid.New()}, tc.input); err != nil {
+			if _, err := NewService(fake, NoNotifications).ListRides(t.Context(), CurrentUser{ID: uuid.New()}, tc.input); err != nil {
 				t.Fatalf("ListRides() error = %v", err)
 			}
 
@@ -121,7 +121,7 @@ func TestListRidesKeepsLaterDepartureAfter(t *testing.T) {
 	soon := time.Now().Add(2 * time.Hour).Truncate(time.Microsecond)
 	fake := newFakeDatabase(nil)
 
-	if _, err := NewService(fake).ListRides(t.Context(), CurrentUser{ID: uuid.New()}, ListRidesInput{DepartureAfter: &soon}); err != nil {
+	if _, err := NewService(fake, NoNotifications).ListRides(t.Context(), CurrentUser{ID: uuid.New()}, ListRidesInput{DepartureAfter: &soon}); err != nil {
 		t.Fatalf("ListRides() error = %v", err)
 	}
 
@@ -135,7 +135,7 @@ func TestListMyRidesUsesVerifiedCaller(t *testing.T) {
 	viewer := uuid.New()
 	fake := newFakeDatabase(nil, testRide(uuid.New(), uuid.New(), time.Now()))
 
-	if _, err := NewService(fake).ListMyRides(t.Context(), CurrentUser{ID: viewer}); err != nil {
+	if _, err := NewService(fake, NoNotifications).ListMyRides(t.Context(), CurrentUser{ID: viewer}); err != nil {
 		t.Fatalf("ListMyRides() error = %v", err)
 	}
 

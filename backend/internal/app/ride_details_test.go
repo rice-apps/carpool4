@@ -32,7 +32,7 @@ func TestGetRideGuestDiscoveryBoundary(t *testing.T) {
 			ride.Notes = "private note"
 			fake := newFakeDatabase([]UserRecord{ride.Owner}, ride).showingContacts()
 
-			got, err := NewService(fake).GetRide(t.Context(), CurrentUser{}, ride.ID)
+			got, err := NewService(fake, NoNotifications).GetRide(t.Context(), CurrentUser{}, ride.ID)
 			if !tc.wantFound {
 				if !errors.Is(err, ErrRideNotFound) {
 					t.Fatalf("GetRide(%v) error = %v, want ErrRideNotFound", ride.ID, err)
@@ -77,7 +77,7 @@ func TestGetRideAppliesContactPermissions(t *testing.T) {
 			t.Parallel()
 			fake := newFakeDatabase([]UserRecord{ride.Owner}, ride)
 
-			got, err := NewService(fake).GetRide(t.Context(), CurrentUser{ID: tc.viewer}, ride.ID)
+			got, err := NewService(fake, NoNotifications).GetRide(t.Context(), CurrentUser{ID: tc.viewer}, ride.ID)
 			if err != nil {
 				t.Fatalf("GetRide(%v) error = %v", ride.ID, err)
 			}
@@ -101,7 +101,7 @@ func TestGetRideRejectsEmptyRideID(t *testing.T) {
 	t.Parallel()
 	fake := newFakeDatabase(nil)
 
-	if _, err := NewService(fake).GetRide(t.Context(), CurrentUser{ID: uuid.New()}, uuid.Nil); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := NewService(fake, NoNotifications).GetRide(t.Context(), CurrentUser{ID: uuid.New()}, uuid.Nil); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("GetRide(uuid.Nil) error = %v, want ErrInvalidArgument", err)
 	}
 	if fake.called(opBegin) {

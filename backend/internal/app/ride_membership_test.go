@@ -12,7 +12,7 @@ func TestJoinRideSeatsTheCaller(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
 
-	got, err := NewService(f.fake).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
+	got, err := NewService(f.fake, NoNotifications).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
 	if err != nil {
 		t.Fatalf("JoinRide() error = %v", err)
 	}
@@ -31,7 +31,7 @@ func TestLeaveRideRemovesTheCallerAndTheirContactAccess(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t).seatPassenger()
 
-	got, err := NewService(f.fake).LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
+	got, err := NewService(f.fake, NoNotifications).LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
 	if err != nil {
 		t.Fatalf("LeaveRide() error = %v", err)
 	}
@@ -72,7 +72,7 @@ func TestJoinRideFillsTheLastSeat(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
 
-	got, err := NewService(f.fake).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
+	got, err := NewService(f.fake, NoNotifications).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID)
 	if err != nil {
 		t.Fatalf("JoinRide() for the last seat error = %v, want success", err)
 	}
@@ -120,7 +120,7 @@ func TestJoinRideAllowsARideWithinTheLookback(t *testing.T) {
 	f := newRideFixture(t)
 	f.editRide(func(r *LoadedRide) { r.DepartureTime = time.Now().Add(-rideChangeWindow / 2) })
 
-	if _, err := NewService(f.fake).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
+	if _, err := NewService(f.fake, NoNotifications).JoinRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
 		t.Errorf("JoinRide() within the lookback error = %v, want success", err)
 	}
 }
@@ -151,7 +151,7 @@ func TestLeaveRideAllowsARideWithinTheLookback(t *testing.T) {
 		r.DepartureTime = time.Now().Add(-rideChangeWindow / 2)
 	})
 
-	if _, err := NewService(f.fake).LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
+	if _, err := NewService(f.fake, NoNotifications).LeaveRide(t.Context(), CurrentUser{ID: f.passenger}, f.ride.ID); err != nil {
 		t.Errorf("LeaveRide() within the lookback error = %v, want success", err)
 	}
 }
@@ -183,7 +183,7 @@ func TestMembershipChangesRejectEmptyRideID(t *testing.T) {
 			t.Parallel()
 			f := newRideFixture(t)
 
-			if err := tc.call(NewService(f.fake), f); !errors.Is(err, ErrInvalidArgument) {
+			if err := tc.call(NewService(f.fake, NoNotifications), f); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("%s(uuid.Nil) error = %v, want ErrInvalidArgument", tc.name, err)
 			}
 			if f.fake.called(opBegin) {

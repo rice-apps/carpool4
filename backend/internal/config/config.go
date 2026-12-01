@@ -19,12 +19,18 @@ import (
 //   - DatabaseURL: connects the server to PostgreSQL.
 //   - DatabaseMaxConnections: limits the database connection pool.
 //   - AllowedOrigins: lists browser origins allowed by CORS.
+//   - ResendAPIKey, ResendFrom: Resend credentials and sender address. Email is
+//     disabled unless both are set.
+//   - AppURL: base URL of the web app, used for links in email.
 type Config struct {
 	Port                   string
 	SupabaseURL            string
 	DatabaseURL            string
 	DatabaseMaxConnections int
 	AllowedOrigins         []string
+	ResendAPIKey           string
+	ResendFrom             string
+	AppURL                 string
 }
 
 // Load returns validated server settings from environment variables, with
@@ -41,6 +47,9 @@ func Load() (*Config, error) {
 		DatabaseURL:            os.Getenv("DATABASE_URL"),
 		DatabaseMaxConnections: 10,
 		AllowedOrigins:         []string{"http://localhost:3000", "http://127.0.0.1:3000"},
+		ResendAPIKey:           os.Getenv("RESEND_API_KEY"),
+		ResendFrom:             os.Getenv("RESEND_FROM"),
+		AppURL:                 os.Getenv("APP_URL"),
 	}
 
 	if cfg.Port == "" {

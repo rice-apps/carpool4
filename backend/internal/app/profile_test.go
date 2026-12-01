@@ -28,7 +28,7 @@ func TestGetUserAppliesContactPermissions(t *testing.T) {
 				fake.showingContacts()
 			}
 
-			got, err := NewService(fake).GetUser(t.Context(), CurrentUser{ID: viewer}, &target)
+			got, err := NewService(fake, NoNotifications).GetUser(t.Context(), CurrentUser{ID: viewer}, &target)
 			if err != nil {
 				t.Fatalf("GetUser(%v) error = %v", target, err)
 			}
@@ -50,7 +50,7 @@ func TestGetUserReturnsLookupFailure(t *testing.T) {
 	cause := errors.New("private storage detail")
 	fake := newFakeDatabase(nil).failing(opFindUser, cause)
 
-	if _, err := NewService(fake).GetUser(t.Context(), CurrentUser{ID: uuid.New()}, nil); !errors.Is(err, cause) {
+	if _, err := NewService(fake, NoNotifications).GetUser(t.Context(), CurrentUser{ID: uuid.New()}, nil); !errors.Is(err, cause) {
 		t.Errorf("GetUser() error = %v, want %v", err, cause)
 	}
 	requireReadOnly(t, fake)
@@ -72,7 +72,7 @@ func TestGetUserRejectsEmptyTarget(t *testing.T) {
 			t.Parallel()
 			fake := newFakeDatabase(nil)
 
-			if _, err := NewService(fake).GetUser(t.Context(), tc.caller, tc.target); !errors.Is(err, ErrInvalidArgument) {
+			if _, err := NewService(fake, NoNotifications).GetUser(t.Context(), tc.caller, tc.target); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("GetUser() error = %v, want ErrInvalidArgument", err)
 			}
 			if fake.called(opBegin) {
@@ -86,7 +86,7 @@ func TestUpdateUserRejectsAnUnidentifiedCaller(t *testing.T) {
 	t.Parallel()
 	fake := newFakeDatabase(nil)
 
-	_, err := NewService(fake).UpdateUser(t.Context(), CurrentUser{Email: "caller@rice.edu"}, UserInput{
+	_, err := NewService(fake, NoNotifications).UpdateUser(t.Context(), CurrentUser{Email: "caller@rice.edu"}, UserInput{
 		FirstName: "Ada", LastName: "Lovelace",
 	})
 
@@ -106,7 +106,7 @@ func TestUpdateUserTakesIdentityFromTheVerifiedCaller(t *testing.T) {
 	caller := CurrentUser{ID: uuid.New(), Email: "  verified@rice.edu  "}
 	fake := newFakeDatabase(nil).showingContacts()
 
-	got, err := NewService(fake).UpdateUser(t.Context(), caller, UserInput{
+	got, err := NewService(fake, NoNotifications).UpdateUser(t.Context(), caller, UserInput{
 		FirstName: "  Ada  ", LastName: "  Lovelace  ", Phone: "  713-555-0100  ",
 	})
 	if err != nil {
@@ -135,7 +135,7 @@ func TestUpdateUserRollsBackFailedWrites(t *testing.T) {
 			cause := errors.New(string(op) + " failed")
 			fake := newFakeDatabase(nil).showingContacts().failing(op, cause)
 
-			got, err := NewService(fake).UpdateUser(t.Context(), CurrentUser{ID: uuid.New(), Email: "user@rice.edu"},
+			got, err := NewService(fake, NoNotifications).UpdateUser(t.Context(), CurrentUser{ID: uuid.New(), Email: "user@rice.edu"},
 				UserInput{FirstName: "Test", LastName: "User"})
 			if !errors.Is(err, cause) {
 				t.Errorf("UpdateUser() error = %v, want %v", err, cause)
@@ -167,7 +167,7 @@ func TestUpdateUserRejectsInvalidProfiles(t *testing.T) {
 			t.Parallel()
 			fake := newFakeDatabase(nil)
 
-			if _, err := NewService(fake).UpdateUser(t.Context(), caller, tc.input); !errors.Is(err, ErrInvalidArgument) {
+			if _, err := NewService(fake, NoNotifications).UpdateUser(t.Context(), caller, tc.input); !errors.Is(err, ErrInvalidArgument) {
 				t.Errorf("UpdateUser(%+v) error = %v, want ErrInvalidArgument", tc.input, err)
 			}
 			if fake.called(opUpsertUser) {
@@ -184,7 +184,7 @@ func TestUpdateUserAcceptsFieldsAtTheirLimit(t *testing.T) {
 	fake := newFakeDatabase(nil).showingContacts()
 	limit := strings.Repeat("x", 100)
 
-	got, err := NewService(fake).UpdateUser(t.Context(), CurrentUser{ID: uuid.New(), Email: "caller@rice.edu"},
+	got, err := NewService(fake, NoNotifications).UpdateUser(t.Context(), CurrentUser{ID: uuid.New(), Email: "caller@rice.edu"},
 		UserInput{FirstName: limit, LastName: limit, Phone: strings.Repeat("9", 32)})
 	if err != nil {
 		t.Fatalf("UpdateUser() with fields at their limit error = %v", err)
