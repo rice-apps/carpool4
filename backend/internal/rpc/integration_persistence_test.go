@@ -177,8 +177,7 @@ func TestRideListsFilterAndOrderInSQL(t *testing.T) {
 	if len(listed.Msg.Rides) != 3 {
 		t.Fatalf("discovery returned %d rides, want the 3 active ones", len(listed.Msg.Rides))
 	}
-	// Discovery runs the real contact-visibility SQL, so a stranger browsing rides
-	// must not receive anyone's contact details.
+	// Discovery must not return contacts to a viewer outside these rides.
 	for _, ride := range listed.Msg.Rides {
 		assertRPCContactRedacted(t, ride.Owner, f.owner)
 		for _, rider := range ride.Riders {

@@ -42,7 +42,7 @@ type fakeDatabase struct {
 	rides     []LoadedRide
 	locations []LocationRecord
 
-	// visible reports whether viewer may see target's contact details. The zero
+	// visible reports whether viewer may see target's profile contacts. The zero
 	// value hides every contact except the viewer's own.
 	visible func(viewer, target uuid.UUID) bool
 

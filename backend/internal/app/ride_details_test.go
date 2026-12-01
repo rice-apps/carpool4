@@ -61,21 +61,34 @@ func TestGetRideGuestDiscoveryBoundary(t *testing.T) {
 
 func TestGetRideAppliesContactPermissions(t *testing.T) {
 	t.Parallel()
-	owner, stranger := uuid.New(), uuid.New()
+	owner, passenger, stranger := uuid.New(), uuid.New(), uuid.New()
 	ride := testRide(uuid.New(), owner, time.Now().Add(time.Hour))
+	ride.Riders = append(ride.Riders, testUser(passenger, "passenger@rice.edu"))
 	ride.Notes = "meet at the north gate"
 
 	for _, tc := range []struct {
-		name         string
-		viewer       uuid.UUID
-		wantContacts bool
+		name              string
+		viewer            uuid.UUID
+		wantContacts      bool
+		sharedOtherRide   bool
+		omitOwnerOccupant bool
 	}{
-		{name: "owner sees their own contacts", viewer: owner, wantContacts: true},
-		{name: "stranger sees a redacted owner", viewer: stranger},
+		{name: "owner sees all contacts", viewer: owner, wantContacts: true},
+		{name: "owner needs no occupant entry", viewer: owner, wantContacts: true, omitOwnerOccupant: true},
+		{name: "joined rider sees all contacts", viewer: passenger, wantContacts: true},
+		{name: "stranger sees names only", viewer: stranger},
+		{name: "sharing another ride does not reveal contacts", viewer: stranger, sharedOtherRide: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			fake := newFakeDatabase([]UserRecord{ride.Owner}, ride)
+			loaded := ride
+			if tc.omitOwnerOccupant {
+				loaded.Riders = loaded.Riders[1:]
+			}
+			fake := newFakeDatabase([]UserRecord{ride.Owner, ride.Riders[1]}, loaded)
+			if tc.sharedOtherRide {
+				fake.showingContacts()
+			}
 
 			got, err := NewService(fake, NoNotifications).GetRide(t.Context(), CurrentUser{ID: tc.viewer}, ride.ID)
 			if err != nil {
@@ -88,6 +101,17 @@ func TestGetRideAppliesContactPermissions(t *testing.T) {
 			}
 			if diff := cmp.Diff(wantOwner, got.Owner); diff != "" {
 				t.Errorf("GetRide(%v) owner mismatch (-want +got):\n%s", ride.ID, diff)
+			}
+			wantRiders := make([]User, len(loaded.Riders))
+			for i, rider := range loaded.Riders {
+				wantRiders[i] = User{ID: rider.ID, FirstName: rider.FirstName, LastName: rider.LastName}
+				if tc.wantContacts {
+					wantRiders[i].Email = rider.Email
+					wantRiders[i].Phone = rider.Phone
+				}
+			}
+			if diff := cmp.Diff(wantRiders, got.Riders); diff != "" {
+				t.Errorf("GetRide(%v) riders mismatch (-want +got):\n%s", ride.ID, diff)
 			}
 			// Notes reach every signed-in viewer, unlike contact details.
 			if got.Notes != ride.Notes {

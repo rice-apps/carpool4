@@ -39,29 +39,10 @@ func buildUserResult(record UserRecord, includeContact bool) User {
 }
 
 // buildRidesForViewer builds ride results with the fields viewerID may receive.
-// A guest (uuid.Nil) receives trip facts without people or notes. For a signed-in
-// viewer, it uses tx to check contact permissions in one query. A failed lookup
-// returns an error. It preserves ride order and leaves the stored data unchanged.
-func buildRidesForViewer(ctx context.Context, tx Transaction, viewerID uuid.UUID, rides []LoadedRide) ([]Ride, error) {
-	visibleSet := make(map[uuid.UUID]struct{})
-	if viewerID != uuid.Nil {
-		// Resolve every contact decision in the same snapshot as the loaded rides.
-		targets := make([]uuid.UUID, 0)
-		for _, ride := range rides {
-			targets = append(targets, ride.Owner.ID)
-			for _, rider := range ride.Riders {
-				targets = append(targets, rider.ID)
-			}
-		}
-		visible, err := tx.UsersRepo().ListContactVisibleUserIDs(ctx, viewerID, targets)
-		if err != nil {
-			return nil, err
-		}
-		for _, id := range visible {
-			visibleSet[id] = struct{}{}
-		}
-	}
-
+// Guests receive trip facts without people or notes. Signed-in viewers receive
+// names and notes, with contacts only on rides they own or have joined.
+// It preserves ride order and leaves the stored data unchanged.
+func buildRidesForViewer(viewerID uuid.UUID, rides []LoadedRide) []Ride {
 	result := make([]Ride, len(rides))
 	// Build trip facts for everyone; add personal fields only for a verified viewer.
 	for i, loaded := range rides {
@@ -77,15 +58,20 @@ func buildRidesForViewer(ctx context.Context, tx Transaction, viewerID uuid.UUID
 		if viewerID == uuid.Nil {
 			continue
 		}
-		_, ownerVisible := visibleSet[loaded.Owner.ID]
+		isMember := loaded.Owner.ID == viewerID
+		for _, rider := range loaded.Riders {
+			if rider.ID == viewerID {
+				isMember = true
+				break
+			}
+		}
 		riders := make([]User, len(loaded.Riders))
 		for j, rider := range loaded.Riders {
-			_, contactVisible := visibleSet[rider.ID]
-			riders[j] = buildUserResult(rider, contactVisible || rider.ID == viewerID)
+			riders[j] = buildUserResult(rider, isMember)
 		}
-		result[i].Owner = buildUserResult(loaded.Owner, ownerVisible || loaded.Owner.ID == viewerID)
+		result[i].Owner = buildUserResult(loaded.Owner, isMember)
 		result[i].Riders = riders
 		result[i].Notes = loaded.Notes
 	}
-	return result, nil
+	return result
 }

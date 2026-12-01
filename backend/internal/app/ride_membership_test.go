@@ -8,6 +8,38 @@ import (
 	"github.com/google/uuid"
 )
 
+func TestRideContactsFollowMembershipDespiteOtherSharedRides(t *testing.T) {
+	t.Parallel()
+	f := newRideFixture(t)
+	f.fake.showingContacts()
+	service := NewService(f.fake, NoNotifications)
+	viewer := CurrentUser{ID: f.passenger}
+
+	before, err := service.GetRide(t.Context(), viewer, f.ride.ID)
+	if err != nil {
+		t.Fatalf("GetRide() before joining: %v", err)
+	}
+	assertRideContactVisibility(t, before, false)
+
+	joined, err := service.JoinRide(t.Context(), viewer, f.ride.ID)
+	if err != nil {
+		t.Fatalf("JoinRide(): %v", err)
+	}
+	assertRideContactVisibility(t, joined, true)
+
+	left, err := service.LeaveRide(t.Context(), viewer, f.ride.ID)
+	if err != nil {
+		t.Fatalf("LeaveRide(): %v", err)
+	}
+	assertRideContactVisibility(t, left, false)
+
+	after, err := service.GetRide(t.Context(), viewer, f.ride.ID)
+	if err != nil {
+		t.Fatalf("GetRide() after leaving: %v", err)
+	}
+	assertRideContactVisibility(t, after, false)
+}
+
 func TestJoinRideSeatsTheCaller(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)

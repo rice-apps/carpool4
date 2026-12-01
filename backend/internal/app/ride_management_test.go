@@ -106,14 +106,14 @@ func TestCancelRideStoresCancelledStatus(t *testing.T) {
 	}
 }
 
-// TestCancelRideReportsProjectionFailure checks that a lookup failure after the
+// TestCancelRideReportsReloadFailure checks that a lookup failure after the
 // cancel reaches the caller rather than being replaced by the commit result.
-func TestCancelRideReportsProjectionFailure(t *testing.T) {
+func TestCancelRideReportsReloadFailure(t *testing.T) {
 	t.Parallel()
 	f := newRideFixture(t)
-	cause := errors.New("projection unavailable")
-	// The ownership check consults permissions first; fail the lookup after it.
-	f.fake.failingAfter(1, opVisibleContacts, cause)
+	cause := errors.New("ride reload unavailable")
+	// The first read checks ownership; fail the read after cancellation.
+	f.fake.failingAfter(1, opGetRide, cause)
 
 	got, err := NewService(f.fake, NoNotifications).CancelRide(t.Context(), CurrentUser{ID: f.owner}, f.ride.ID)
 	if !errors.Is(err, cause) {
@@ -123,7 +123,7 @@ func TestCancelRideReportsProjectionFailure(t *testing.T) {
 		t.Errorf("CancelRide() returned a ride despite the failure (-want +got):\n%s", diff)
 	}
 	if f.fake.tx.committed {
-		t.Error("CancelRide committed after the projection failed")
+		t.Error("CancelRide committed after the reload failed")
 	}
 }
 

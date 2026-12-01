@@ -19,7 +19,7 @@ const rideDiscoveryLookback = time.Hour
 //
 // Results may include rides departed within the past hour, but never rides
 // older than input.DepartureAfter when that bound is later. Contacts are shown
-// only when currentUser may see them. Guest results omit people and notes. Storage
+// only to members of each ride. Guest results omit people and notes. Storage
 // failures return an error.
 func (s *Service) ListRides(ctx context.Context, currentUser CurrentUser, input ListRidesInput) ([]Ride, error) {
 
@@ -52,7 +52,7 @@ func (s *Service) ListRides(ctx context.Context, currentUser CurrentUser, input 
 	}
 	//convert database layer ListRides output to []Rides
 	//helper prepares info based on user's allowed context, takes care of guest case
-	return buildRidesForViewer(ctx, tx, currentUser.ID, loadedRides)
+	return buildRidesForViewer(currentUser.ID, loadedRides), nil
 }
 
 // ListMyRides returns rides owned or joined by currentUser.
@@ -79,10 +79,5 @@ func (s *Service) ListMyRides(ctx context.Context, currentUser CurrentUser) ([]R
 	}
 
 	// convert LoadedRides to Rides
-	viewerRides, err := buildRidesForViewer(ctx, tx, currentUser.ID, ridesRepo)
-	if err != nil {
-		return nil, err
-	}
-
-	return viewerRides, nil
+	return buildRidesForViewer(currentUser.ID, ridesRepo), nil
 }
