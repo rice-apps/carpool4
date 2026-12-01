@@ -15,12 +15,13 @@ import {
 
 import { useAuth } from "@/lib/auth";
 import { requestErrorMessage } from "@/lib/requestError";
-import { returnToKey } from "@/lib/returnTo";
+import { onboardingHref } from "@/lib/returnTo";
 import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
 
-import { usePendingReturn } from "@/hooks/usePendingReturn";
+import { takePendingReturn, usePendingReturn } from "@/hooks/usePendingReturn";
 
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { useProfileStatus } from "@/components/RouteGate";
 import { Notice } from "@/components/Notice";
 import {
   DayGroup,
@@ -56,7 +57,10 @@ export default function HomePage() {
   function updateFilters(next: typeof filters) {
     setFilters(next);
     try {
-      sessionStorage.setItem("ride-filters", new URLSearchParams(next).toString());
+      sessionStorage.setItem(
+        "ride-filters",
+        new URLSearchParams(next).toString(),
+      );
     } catch {
       /* Keep the selection in memory when it cannot be stored. */
     }
@@ -70,19 +74,42 @@ export default function HomePage() {
     departureBefore: bounds ? timestampFromDate(bounds.end) : undefined,
   });
 
+  /*
+   * Sign-in always lands here, so this is where a new student is sent to
+   * onboarding — including one who signed in from the board itself, whose
+   * destination ("/") has no profile gate of its own.
+   */
   const pendingReturn = usePendingReturn();
+  const signedIn = !loading && Boolean(session);
+  const profile = useProfileStatus({ enabled: signedIn });
 
   useEffect(() => {
-    if (loading || !pendingReturn) return;
-    try {
-      sessionStorage.removeItem(returnToKey);
-    } catch {
-      /* Private mode: nothing to clear. */
+    if (loading) return;
+    if (!session) {
+      if (pendingReturn) takePendingReturn({ rerender: true });
+      return;
     }
-    if (session) router.replace(pendingReturn);
-  }, [loading, session, router, pendingReturn]);
+    if (profile.isLoading) return;
+    if (profile.needsProfile) {
+      router.replace(onboardingHref(pendingReturn ?? "/"));
+      if (pendingReturn) takePendingReturn();
+    } else if (pendingReturn && pendingReturn !== "/") {
+      router.replace(pendingReturn);
+      takePendingReturn();
+    } else if (pendingReturn) {
+      takePendingReturn({ rerender: true });
+    }
+  }, [
+    loading,
+    session,
+    router,
+    pendingReturn,
+    profile.isLoading,
+    profile.needsProfile,
+  ]);
 
   const returning = (loading || Boolean(session)) && pendingReturn !== null;
+  const onboarding = signedIn && profile.needsProfile;
 
   const days = useMemo(
     () => groupRidesByDay(rides.data?.rides ?? []),
@@ -92,7 +119,7 @@ export default function HomePage() {
   const named = (id: string) =>
     locations.data?.locations.find((location) => location.id === id)?.title;
 
-  if (returning) return <LoadingScreen />;
+  if (returning || onboarding) return <LoadingScreen />;
 
   return (
     <div className="mx-auto w-full max-w-measure sm:px-4">

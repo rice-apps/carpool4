@@ -71,6 +71,41 @@ test("search context survives the sign-in handoff with posting instructions", as
   await expect(page.getByRole("link", { name: "Back to results" })).toBeVisible();
 });
 
+test("Find a ride works after the sign-in handoff", async ({ page }) => {
+  await mockServices(page, { value: true });
+  const destination = "/rides/new";
+  await page.goto(`/login?next=${encodeURIComponent(destination)}`);
+  await page.evaluate(
+    ([key, value]) => sessionStorage.setItem(key, value),
+    ["carpool-return-to", destination],
+  );
+  await setFixtureSession(page);
+  await page.goto("/");
+  await expect(page).toHaveURL(destination);
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Find a ride", exact: true })
+    .click();
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
+
+test("signing in from the board sends a new student to onboarding", async ({ page }) => {
+  await mockServices(page, { value: false });
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Continue with Rice Google" }).click();
+  await expect(page).toHaveURL(/\/mock-auth\/auth\/v1\/authorize/);
+  await page.goto("/login");
+  await setFixtureSession(page);
+  await page.goto("/");
+  await expect(page).toHaveURL(`/onboarding?next=${encodeURIComponent("/")}`);
+  await page.getByLabel("First name").fill("Viewer");
+  await page.getByLabel("Last name").fill("Student");
+  await page.getByRole("button", { name: "Finish profile" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toBeVisible();
+});
+
 test("search context survives profile onboarding", async ({ page }) => {
   await mockServices(page, { value: false });
   await signInAsFixture(page);
