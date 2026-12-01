@@ -106,6 +106,21 @@ func TestCancelRideNotifiesWithUnfilteredContacts(t *testing.T) {
 	}
 }
 
+func TestCancelRideTwiceNotifiesOnce(t *testing.T) {
+	fake, ride, _ := notifyFixture()
+	notifier := &recordingNotifier{}
+	service := NewService(fake, notifier)
+
+	for range 2 {
+		if _, err := service.CancelRide(t.Context(), CurrentUser{ID: ride.Owner.ID}, ride.ID); err != nil {
+			t.Fatalf("CancelRide: %v", err)
+		}
+	}
+	if got := len(notifier.cancelled); got != 1 {
+		t.Errorf("got %d notifications, want 1", got)
+	}
+}
+
 func TestNoNotificationWithoutCommit(t *testing.T) {
 	tests := []struct {
 		name string

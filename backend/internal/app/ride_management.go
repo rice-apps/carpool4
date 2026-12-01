@@ -217,6 +217,12 @@ func (s *Service) CancelRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, ErrPermissionDenied
 	}
 
+	// Cancelling an already cancelled ride is a no-op, so a repeated request
+	// does not notify riders again.
+	if ride.Status == RideStatusCancelled {
+		return ride, nil
+	}
+
 	if !acceptsChanges(ride.DepartureTime) {
 		return Ride{}, ErrRideDeparted
 	}

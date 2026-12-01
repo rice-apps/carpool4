@@ -58,6 +58,44 @@ func TestResendSend(t *testing.T) {
 	}
 }
 
+func TestResendSendRetries(t *testing.T) {
+	tests := []struct {
+		name     string
+		statuses []int
+		wantErr  bool
+	}{
+		{"rate limited then sent", []int{http.StatusTooManyRequests, http.StatusOK}, false},
+		{"rate limited every time", []int{http.StatusTooManyRequests, http.StatusTooManyRequests, http.StatusTooManyRequests}, true},
+		{"invalid request", []int{http.StatusUnprocessableEntity}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var keys []string
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				keys = append(keys, r.Header.Get("Idempotency-Key"))
+				w.Header().Set("Retry-After", "0")
+				w.WriteHeader(tt.statuses[min(len(keys), len(tt.statuses))-1])
+				w.Write([]byte(`{"id":"stub"}`))
+			}))
+			defer server.Close()
+
+			mailer := NewResend("key_123", "rides@example.edu")
+			mailer.client.BaseURL, _ = url.Parse(server.URL)
+
+			err := mailer.Send(t.Context(), Message{To: []string{"a@rice.edu"}, Subject: "x", Body: "y"})
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("Send error = %v, want error: %t", err, tt.wantErr)
+			}
+			if len(keys) != len(tt.statuses) {
+				t.Errorf("got %d requests, want %d", len(keys), len(tt.statuses))
+			}
+			if keys[0] == "" || slices.ContainsFunc(keys, func(k string) bool { return k != keys[0] }) {
+				t.Errorf("idempotency keys = %q, want one non-empty key on every attempt", keys)
+			}
+		})
+	}
+}
+
 type chanMailer chan Message
 
 func (c chanMailer) Send(_ context.Context, m Message) error {
