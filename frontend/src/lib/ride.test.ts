@@ -51,23 +51,23 @@ test("full guest ride has no available seats", () => {
 test("seat words say the same thing on every surface", () => {
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { capacity: 4, occupied: 1 })),
-    "3 of 4 seats left",
+    "3 seats open",
   );
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { capacity: 3, occupied: 2 })),
-    "1 of 3 seats left",
+    "1 seat open",
   );
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { capacity: 1, occupied: 0 })),
-    "1 of 1 seat left",
+    "1 seat open",
   );
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { capacity: 2, occupied: 2 })),
-    "Full · 2 seats total",
+    "Full",
   );
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { capacity: 1, occupied: 1 })),
-    "Full · 1 seat total",
+    "Full",
   );
   assert.equal(seatWords(rideAt("2020-01-01T14:00")), "Departed");
   assert.equal(

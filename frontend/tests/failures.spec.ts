@@ -147,9 +147,9 @@ test("a component that throws mid-render leaves the app usable", async ({
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "This page didn’t load",
   );
-  await expect(page.getByRole("main").getByRole("alert")).toContainText(
-    "We faced an unknown error.",
-  );
+  await expect(
+    page.getByRole("main").getByRole("button", { name: "Try again" }),
+  ).toBeEnabled();
   await expect(
     page.getByRole("link", { name: "Rice Carpool home" }),
   ).toBeVisible();

@@ -155,9 +155,6 @@ export function RideForm({
         <h1 className={showBackLink ? "mt-3" : undefined}>
           {ride ? "Edit your ride" : "Post a ride"}
         </h1>
-        <p className="mt-0.5 text-[14px] text-t2">
-          Add your route, departure time, and available space.
-        </p>
       </div>
 
       <form className="mt-4" onSubmit={(event) => void save(event)}>

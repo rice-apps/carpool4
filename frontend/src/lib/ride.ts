@@ -110,10 +110,8 @@ export function seatWords(ride: Ride): string {
   const terminal = rideStateWord(ride);
   if (terminal) return terminal;
   const open = availableSeats(ride);
-  const total = Math.max(ride.capacity, 0);
-  const seats = total === 1 ? "seat" : "seats";
-  if (open === 0) return `Full · ${total} ${seats} total`;
-  return `${open} of ${total} ${seats} left`;
+  if (open === 0) return "Full";
+  return `${open} ${open === 1 ? "seat" : "seats"} open`;
 }
 
 export function seatDetail(ride: Ride): string {

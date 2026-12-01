@@ -7,7 +7,7 @@ export function Notice({
   alert = false,
 }: {
   title: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
   action?: ReactNode;
   alert?: boolean;
 }) {
@@ -17,9 +17,11 @@ export function Notice({
       role={alert ? "alert" : undefined}
     >
       <h2>{title}</h2>
-      <p className="mx-auto mt-1.5 max-w-sm text-pretty text-[14px] leading-snug text-t2">
-        {children}
-      </p>
+      {children && (
+        <p className="mx-auto mt-1.5 max-w-sm text-pretty text-[14px] leading-snug text-t2">
+          {children}
+        </p>
+      )}
       {action && (
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {action}

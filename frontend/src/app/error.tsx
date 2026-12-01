@@ -13,8 +13,6 @@ export default function ErrorScreen({ reset }: { reset: () => void }) {
           Try again
         </Button>
       }
-    >
-      We faced an unknown error.
-    </MessageScreen>
+    />
   );
 }

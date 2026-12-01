@@ -16,7 +16,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { requestErrorMessage } from "@/lib/requestError";
 import { onboardingHref } from "@/lib/returnTo";
-import { dayBounds, formatDayLabel, groupRidesByDay } from "@/lib/ride";
+import { dayBounds, dayKey, formatDayLabel, groupRidesByDay } from "@/lib/ride";
 
 import { takePendingReturn, usePendingReturn } from "@/hooks/usePendingReturn";
 
@@ -30,6 +30,15 @@ import {
 } from "@/components/ride/RideList";
 import { RouteControl } from "@/components/ride/RouteControl";
 import { Button } from "@/components/ui/button";
+
+/*
+ * Search never returns rides from earlier days (the server only looks back an
+ * hour), so a past date would always come up empty. Drop it instead — it can
+ * arrive from storage after midnight, or from a native picker that ignores min.
+ */
+function upcomingDate(date: string): string {
+  return date && date < dayKey(new Date()) ? "" : date;
+}
 
 export default function HomePage() {
   const router = useRouter();
@@ -47,14 +56,15 @@ export default function HomePage() {
       setFilters({
         from: params.get("from") || "",
         to: params.get("to") || "",
-        date: params.get("date") || "",
+        date: upcomingDate(params.get("date") || ""),
       });
     } catch {
       /* Filters still work when browser storage is unavailable. */
     }
   }, []);
 
-  function updateFilters(next: typeof filters) {
+  function updateFilters(choice: typeof filters) {
+    const next = { ...choice, date: upcomingDate(choice.date) };
     setFilters(next);
     try {
       sessionStorage.setItem(
@@ -116,9 +126,6 @@ export default function HomePage() {
     () => groupRidesByDay(rides.data?.rides ?? []),
     [rides.data],
   );
-
-  const named = (id: string) =>
-    locations.data?.locations.find((location) => location.id === id)?.title;
 
   if (returning || checkingProfile || onboarding) return <LoadingScreen />;
 
@@ -225,18 +232,7 @@ export default function HomePage() {
               )}
             </>
           }
-        >
-          Nobody has posted a ride
-          {from && to
-            ? ` from ${named(from)} to ${named(to)}`
-            : from
-              ? ` leaving from ${named(from)}`
-              : to
-                ? ` to ${named(to)}`
-                : ""}
-          {date ? ` on ${formatDayLabel(date)}` : ""}. Post yours, and other
-          students will be able to join your ride!
-        </Notice>
+        />
       )}
     </div>
   );
