@@ -1,0 +1,8 @@
+{{define "subject"}}{{.RiderName}} left your ride to {{.ArrivalLocation}} on {{.DepartureDate}}{{end}}
+
+{{define "content" -}}
+<p>{{.RiderName}} left your ride.</p>
+{{template "ride" .}}
+<p>Want to fill the seat? Share the ride link with friends or in a group chat.</p>
+{{template "link" (link .RideLink "Share the ride")}}
+{{- end}}
