@@ -1,5 +1,5 @@
 /** A field's label: Small, medium weight, ink. Sits above its box. */
-export const CAPTION = "text-[14px] font-medium leading-6 text-t1";
+export const CAPTION = "text-[14px] font-medium leading-5 text-t1";
 
 /** The kit's input box: steel outline, soft radius, blue focus. */
 export const BOX =

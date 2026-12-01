@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 function Heading({ children }: { children: string }) {
   return (
-    <h2 className="mt-12 border-b pb-2 text-[26px] font-medium leading-10">
+    <h2 className="mt-8 border-b pb-2">
       {children}
     </h2>
   );
@@ -22,13 +22,13 @@ export default function AboutPage() {
       <PageHeading title="About" />
 
       <div className="px-4 sm:px-0">
-        <p className="mt-5 max-w-prose text-pretty text-[18px] leading-7">
+        <p className="mt-4 max-w-prose text-pretty text-[16px] leading-6">
           Getting to the airport from Rice costs the same whether you ride solo
           or split it four ways. Rice Carpool is a platform where students post
           their upcoming trips so others heading the same way can share the
           ride.
         </p>
-        <p className="mt-4 max-w-prose text-pretty text-[16px] font-light leading-6 text-t2">
+        <p className="mt-3 max-w-prose text-pretty text-[15px] leading-[22px] text-t2">
           Rice Carpool is maintained by{" "}
           <a
             href="https://riceapps.org/"
@@ -43,9 +43,9 @@ export default function AboutPage() {
         </p>
 
         <Heading>Team</Heading>
-        <ul className="mt-4 grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-2 items-start gap-x-6 gap-y-3 sm:grid-cols-3">
           {TEAM.map((person) => (
-            <li key={person.name} className="group text-[16px] leading-6">
+            <li key={person.name} className="group text-[15px] leading-[22px]">
               {person.name}
               <span className="block text-[14px] leading-5 text-t3">
                 <span className="group-hover:hidden">{person.role}</span>
@@ -58,10 +58,10 @@ export default function AboutPage() {
         </ul>
 
         <Heading>Built on their work</Heading>
-        <dl className="mt-4">
+        <dl className="mt-3">
           {PAST.map((crew) => (
-            <div key={crew.group} className="mt-5 first:mt-0">
-              <dt className="text-[16px] font-medium text-primary">
+            <div key={crew.group} className="mt-4 first:mt-0">
+              <dt className="text-[15px] font-medium text-primary">
                 {crew.group}
               </dt>
               <dd className="mt-1 text-pretty text-[14px] leading-6 text-t2">

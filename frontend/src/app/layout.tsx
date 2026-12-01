@@ -13,7 +13,7 @@ import { Providers } from "@/app/providers";
 
 const sans = Roboto({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans-face",
   display: "swap",
 });

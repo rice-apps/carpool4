@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         and the bar must not change height between routes.
       */}
       <header className="sticky top-0 z-10 border-b bg-background">
-        <div className="mx-auto flex h-[60px] w-full max-w-measure items-center gap-2 px-4">
+        <div className="mx-auto flex h-14 w-full max-w-measure items-center gap-2 px-4">
           <Brand />
 
           {!bare && (

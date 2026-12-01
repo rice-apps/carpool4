@@ -22,14 +22,14 @@ import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 
 export function FormPanel({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-1 gap-5 px-4 sm:px-0">{children}</div>;
+  return <div className="grid grid-cols-1 gap-3 px-4 sm:px-0">{children}</div>;
 }
 
-const CONTROL = `mt-1.5 block w-full px-3.5 py-2.5 text-[16px] leading-6 text-t1 placeholder:text-t3 ${BOX} ${BOX_FOCUS}`;
+const CONTROL = `mt-1 block w-full px-3.5 py-2.5 text-[16px] leading-6 text-t1 placeholder:text-t3 ${BOX} ${BOX_FOCUS}`;
 
 function Help({ children }: { children: ReactNode }) {
   return (
-    <span className="mt-1.5 block text-[12px] leading-4 text-t2">
+    <span className="mt-1 block text-[12px] leading-4 text-t2">
       {children}
     </span>
   );
@@ -147,7 +147,7 @@ function Row({
   );
 }
 
-const TRIGGER = `mt-1.5 flex w-full min-w-0 ${BOX}`;
+const TRIGGER = `mt-1 flex w-full min-w-0 ${BOX}`;
 
 export function SelectField({
   label,

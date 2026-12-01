@@ -79,9 +79,9 @@ function actionNote({
 
 function Pair({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-4 border-t px-4 py-3.5 first:border-t-0">
-      <dt className="w-24 shrink-0 text-[14px] leading-6 text-t3">{label}</dt>
-      <dd className="min-w-0 flex-1 text-[16px] leading-6">{children}</dd>
+    <div className="flex gap-4 border-t px-4 py-3 first:border-t-0">
+      <dt className="w-24 shrink-0 text-[14px] leading-[22px] text-t3">{label}</dt>
+      <dd className="min-w-0 flex-1 text-[15px] leading-[22px]">{children}</dd>
     </div>
   );
 }
@@ -108,7 +108,7 @@ function Phone({ value }: { value: string }) {
 function Section({
   title,
   children,
-  className = "mt-3",
+  className = "mt-1",
 }: {
   title: ReactNode;
   children: ReactNode;
@@ -218,25 +218,25 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
   return (
     <PageShell>
-      <div className="px-4 pt-6 sm:px-0 sm:pt-8">
+      <div className="px-4 pt-4 sm:px-0 sm:pt-6">
         <BackLink href="/">Find a ride</BackLink>
 
-        <h1 className="mt-4">
+        <h1 className="mt-3">
           {from}
           <RouteArrowIcon className="mx-2 inline size-[0.7em] text-accent [vertical-align:-0.02em]" />
           {to}
         </h1>
         <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <time className="text-[18px] font-medium leading-6 text-primary">
+          <time className="text-[16px] font-medium leading-6 text-primary">
             <Clock value={formatTimeOfDay(ride)} />
           </time>
-          <span className="text-[16px] font-light leading-6 text-t2">
+          <span className="text-[15px] leading-6 text-t2">
             {departs ? relativeDayLabel(dayKey(departs)) : "Time unavailable"}
           </span>
         </p>
       </div>
 
-      <Section title="Ride details" className="mt-4">
+      <Section title="Ride details" className="mt-1">
         <dl>
           <Pair label="Leaving from">
             <span className="font-medium">{from}</span>
@@ -261,7 +261,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.notes && (
         <Section title="Notes from the organizer">
-          <p className="whitespace-pre-wrap break-words px-4 py-3.5 text-[16px] leading-6">
+          <p className="whitespace-pre-wrap break-words px-4 py-3 text-[15px] leading-[22px]">
             {ride.notes}
           </p>
         </Section>
@@ -272,11 +272,11 @@ function RideDetails({ id, code }: { id: string; code: string }) {
           <ul>
             {ride.riders.map((rider) => (
               <li
-                className="border-t px-4 py-3.5 first:border-t-0"
+                className="border-t px-4 py-3 first:border-t-0"
                 key={rider.id}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="min-w-0 max-w-full break-words text-[16px] font-medium leading-6">
+                  <span className="min-w-0 max-w-full break-words text-[15px] font-medium leading-[22px]">
                     {rider.firstName} {rider.lastName}
                   </span>
                   <span className="shrink-0 text-[14px] text-t3">
@@ -309,7 +309,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
       {!session && state === "open" && (
         <Section title="Join this ride">
           <div className="px-4 py-4">
-            <p className="text-[16px] font-light leading-6 text-t2">
+            <p className="text-[15px] leading-[22px] text-t2">
               Sign in with your Rice Google account to join.
             </p>
             <Button asChild className="mt-4">
@@ -323,15 +323,15 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.status !== RideStatus.CANCELLED && (
         <RequireProfile>
-          <div className="mt-8 px-4 sm:px-0">
+          <div className="mt-5 px-4 sm:px-0">
             {actionBlurb && (
-              <p className="text-[16px] font-light leading-6 text-t2">
+              <p className="text-[15px] leading-[22px] text-t2">
                 {actionBlurb}
               </p>
             )}
             {notificationBlurb && (
               <p
-                className={`text-[14px] leading-6 text-t3 ${actionBlurb ? "mt-1" : ""}`}
+                className={`text-[14px] leading-5 text-t3 ${actionBlurb ? "mt-1" : ""}`}
               >
                 {notificationBlurb}
               </p>

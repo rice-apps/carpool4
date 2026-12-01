@@ -30,7 +30,7 @@ export function RouteControl({
   onSwap,
 }: Props) {
   return (
-    <div className="px-4 pb-1 pt-5 sm:px-0 sm:pt-8">
+    <div className="px-4 pb-1 pt-4 sm:px-0 sm:pt-6">
       <div className="flex items-center gap-2">
         <div className="grid min-w-0 flex-1 gap-2">
           <Leg
@@ -52,7 +52,7 @@ export function RouteControl({
           type="button"
           aria-label="Swap departure and arrival"
           onClick={onSwap}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-edge bg-card text-primary transition-[background-color,border-color] hover:border-t3 hover:bg-fill"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-edge bg-card text-primary transition-[background-color,border-color] hover:border-t3 hover:bg-fill"
         >
           <SwapIcon className="size-[18px] rotate-90" />
         </button>
@@ -65,7 +65,7 @@ export function RouteControl({
             type="button"
             aria-label="Show any date"
             onClick={() => onDate("")}
-            className="flex size-9 items-center justify-center rounded-full text-t2 transition-colors hover:bg-fill hover:text-t1"
+            className="flex size-8 items-center justify-center rounded-full text-t2 transition-colors hover:bg-fill hover:text-t1"
           >
             <CloseIcon className="size-4" />
           </button>

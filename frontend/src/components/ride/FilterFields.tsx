@@ -35,7 +35,7 @@ function Trigger({
   children: ReactNode;
 }) {
   return (
-    <span className="flex h-12 min-w-0 flex-1 items-center gap-3 pl-5 pr-4 text-left">
+    <span className="flex h-11 min-w-0 flex-1 items-center gap-3 pl-4 pr-4 text-left">
       <span className="w-9 shrink-0 text-[14px] text-t3">{label}</span>
       <span
         className={`min-w-0 flex-1 truncate text-[16px] ${muted ? "text-t2" : "font-medium text-t1"}`}
@@ -112,7 +112,7 @@ export function DateField({
   /* Search only covers upcoming rides, so past days can't be picked. */
   const today = dayKey(new Date());
   /* The kit's chip: outlined while open-ended, blue-tinted once a day is set. */
-  const chip = `relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[14px] transition-[background-color,border-color,box-shadow] ${
+  const chip = `relative inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,box-shadow] ${
     value
       ? "border-accent-soft bg-accent-soft font-medium text-primary"
       : "border-edge bg-card text-t2 hover:bg-fill hover:text-t1"

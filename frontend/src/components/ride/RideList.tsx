@@ -98,8 +98,12 @@ export function DayGroup({
 
 export function PostFooter() {
   return (
-    <div className="mt-8 flex items-center gap-3 px-4 sm:px-0">
-      <p className="min-w-0 flex-1 text-[16px] font-light leading-6 text-t2">
+    /*
+     * Tinted, not outlined: the outlined cards above are rides, this is not.
+     * 30px = the button's 18px end radius + its 12px inset, so the two nest.
+     */
+    <div className="mx-4 mt-5 flex items-center gap-3 rounded-[30px] bg-fill py-3 pl-5 pr-3 sm:mx-0">
+      <p className="min-w-0 flex-1 text-[15px] leading-[22px] text-t1">
         Can’t find a ride?
       </p>
       <div>

@@ -132,7 +132,7 @@ function ProfileFields({
         {onboarding && "Add your name to post or join a ride."}
       </PageHeading>
 
-      <form className="mt-6" onSubmit={(event) => void save(event)}>
+      <form className="mt-5" onSubmit={(event) => void save(event)}>
         <FormPanel>
           <TextField
             label="First name"
@@ -174,7 +174,7 @@ function ProfileFields({
           </p>
         )}
 
-        <div className="px-4 pt-8 sm:px-0">
+        <div className="px-4 pt-5 sm:px-0">
           <Button type="submit" size="lg" disabled={update.isPending}>
             {update.isPending
               ? "Saving…"

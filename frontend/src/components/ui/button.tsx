@@ -20,8 +20,8 @@ const variants = {
 
 const sizes = {
   sm: "h-9 px-4 text-[14px]",
-  default: "h-11 px-6 text-[16px]",
-  lg: "h-12 px-8 text-[16px]",
+  default: "h-10 px-5 text-[15px]",
+  lg: "h-11 px-6 text-[16px]",
 } as const;
 
 export type ButtonVariant = keyof typeof variants;

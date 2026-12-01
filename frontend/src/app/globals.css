@@ -108,21 +108,15 @@
         font-feature-settings: "tnum" 1;
     }
 
-    /* Brand scale: Heading 3 (26/40) on phones, Heading 2 (38/48) from sm. */
+    /* Brand Heading 3 size with a tighter leading: this is an app, not a
+     landing page, so the display steps (38, 56) are left out. */
     h1 {
         font-size: 26px;
-        line-height: 40px;
+        line-height: 32px;
         font-weight: 500;
         letter-spacing: -0.01em;
         color: var(--navy);
         text-wrap: balance;
-    }
-    @media (width >= 40rem) {
-        h1 {
-            font-size: 38px;
-            line-height: 48px;
-            letter-spacing: -0.015em;
-        }
     }
     h2 {
         font-size: 18px;
@@ -147,7 +141,7 @@
 @layer components {
     /* Section label above a group: Body Medium, navy. */
     .tt-day {
-        @apply flex items-baseline justify-between gap-3 px-4 pb-2 pt-6 sm:px-0;
+        @apply flex items-baseline justify-between gap-3 px-4 pb-1.5 pt-3 sm:px-0;
     }
     .tt-day b {
         @apply text-[16px] font-medium leading-6 text-primary;
@@ -156,7 +150,7 @@
         @apply border-y bg-card;
     }
     .tt-row {
-        @apply flex w-full items-center gap-4 border-t bg-card px-4 py-3.5 text-left;
+        @apply flex w-full items-center gap-4 border-t bg-card px-4 py-3 text-left;
     }
     /* The rounded group clips overflow, so the ring is drawn inside the row. */
     .tt-row:focus-visible {
@@ -193,7 +187,7 @@
         @apply mx-0;
     }
     .tt-route {
-        @apply text-[16px] leading-6 text-t1;
+        @apply text-[15px] leading-[22px] text-t1;
     }
     .tt-seats {
         @apply shrink-0 whitespace-nowrap text-[14px] text-t2;

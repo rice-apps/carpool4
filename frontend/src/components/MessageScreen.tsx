@@ -20,20 +20,20 @@ export function MessageScreen({
 }) {
   return (
     <PageShell>
-      <div className="px-4 pt-6 sm:px-0">
+      <div className="px-4 pt-4 sm:px-0 sm:pt-6">
         <BackLink href={back}>{backLabel}</BackLink>
       </div>
       <section
-        className="px-6 pt-12 text-center"
+        className="px-6 pt-10 text-center"
         role={alert ? "alert" : undefined}
       >
         <h1>{title}</h1>
         {children && (
-          <p className="mx-auto mt-2 max-w-sm text-pretty text-[16px] font-light leading-6 text-t2">
+          <p className="mx-auto mt-2 max-w-sm text-pretty text-[15px] leading-[22px] text-t2">
             {children}
           </p>
         )}
-        {action && <div className="mt-6">{action}</div>}
+        {action && <div className="mt-5">{action}</div>}
       </section>
     </PageShell>
   );

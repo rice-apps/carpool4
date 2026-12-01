@@ -146,18 +146,18 @@ export function RideForm({
 
   return (
     <PageShell>
-      <div className="px-4 pt-6 sm:px-0 sm:pt-8">
+      <div className="px-4 pt-4 sm:px-0 sm:pt-6">
         {showBackLink && (
           <BackLink href={back}>
             {ride ? "Back to ride" : "Back to results"}
           </BackLink>
         )}
-        <h1 className={showBackLink ? "mt-4" : "sm:mt-2"}>
+        <h1 className={showBackLink ? "mt-3" : undefined}>
           {ride ? "Edit your ride" : "Post a ride"}
         </h1>
       </div>
 
-      <form className="mt-6" onSubmit={(event) => void save(event)}>
+      <form className="mt-5" onSubmit={(event) => void save(event)}>
         <FormPanel>
           <SelectField
             label="Leaving from"
@@ -241,12 +241,12 @@ export function RideForm({
         {error && <FormError>{error}</FormError>}
 
         {notificationMessage && (
-          <p className="px-4 pt-6 text-[14px] leading-6 text-t3 sm:px-0">
+          <p className="px-4 pt-5 text-[14px] leading-5 text-t3 sm:px-0">
             {notificationMessage}
           </p>
         )}
         <div
-          className={`flex flex-wrap items-center gap-3 px-4 sm:px-0 ${notificationMessage ? "pt-3" : "pt-8"}`}
+          className={`flex flex-wrap items-center gap-3 px-4 sm:px-0 ${notificationMessage ? "pt-3" : "pt-5"}`}
         >
           <Button
             type="submit"
