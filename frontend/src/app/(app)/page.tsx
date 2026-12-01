@@ -109,6 +109,7 @@ export default function HomePage() {
   ]);
 
   const returning = (loading || Boolean(session)) && pendingReturn !== null;
+  const checkingProfile = signedIn && profile.isLoading;
   const onboarding = signedIn && profile.needsProfile;
 
   const days = useMemo(
@@ -119,7 +120,7 @@ export default function HomePage() {
   const named = (id: string) =>
     locations.data?.locations.find((location) => location.id === id)?.title;
 
-  if (returning || onboarding) return <LoadingScreen />;
+  if (returning || checkingProfile || onboarding) return <LoadingScreen />;
 
   return (
     <div className="mx-auto w-full max-w-measure sm:px-4">

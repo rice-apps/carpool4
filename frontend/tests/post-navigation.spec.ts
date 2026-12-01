@@ -106,6 +106,31 @@ test("signing in from the board sends a new student to onboarding", async ({ pag
   await expect(page.getByRole("combobox", { name: "From", exact: true })).toBeVisible();
 });
 
+test("the board waits for the signed-in student's profile check", async ({ page }) => {
+  await mockServices(page, { value: false });
+  await page.goto("/login");
+  await setFixtureSession(page);
+
+  const profileResponse = Promise.withResolvers<void>();
+  await page.route("**/mock-api/**/GetUser", async (route) => {
+    await profileResponse.promise;
+    await route.fallback();
+  });
+  const profileRequest = page.waitForRequest("**/mock-api/**/GetUser");
+  await page.goto("/");
+  await profileRequest;
+
+  try {
+    await expect(page.getByRole("main").getByRole("status")).toHaveText("Loading…");
+    await expect(page.getByRole("combobox", { name: "From", exact: true })).toHaveCount(0);
+  } finally {
+    profileResponse.resolve();
+  }
+
+  await expect(page).toHaveURL(`/onboarding?next=${encodeURIComponent("/")}`);
+  await expect(page.getByRole("heading", { name: "Complete your profile" })).toBeVisible();
+});
+
 test("search context survives profile onboarding", async ({ page }) => {
   await mockServices(page, { value: false });
   await signInAsFixture(page);

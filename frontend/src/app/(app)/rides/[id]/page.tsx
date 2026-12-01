@@ -379,7 +379,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                           <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
                           {emailNotifications && (
                             <AlertDialogDescription>
-                              Riders will be notified about the cancellation
+                              Riders will be notified about the cancellation.
                             </AlertDialogDescription>
                           )}
                         </AlertDialogHeader>
