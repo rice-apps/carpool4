@@ -112,7 +112,7 @@ export function DateField({
   /* Search only covers upcoming rides, so past days can't be picked. */
   const today = dayKey(new Date());
   /* The kit's chip: outlined while open-ended, blue-tinted once a day is set. */
-  const chip = `relative inline-flex h-8 items-center gap-2 rounded-full border px-3.5 text-[14px] transition-[background-color,border-color,box-shadow] ${
+  const chip = `relative inline-flex h-8 items-center gap-2.5 rounded-full border px-4 text-[14px] transition-[background-color,border-color,box-shadow] ${
     value
       ? "border-accent-soft bg-accent-soft font-medium text-primary"
       : "border-edge bg-card text-t2 hover:bg-fill hover:text-t1"

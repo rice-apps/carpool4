@@ -44,7 +44,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "group inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-edge px-3.5 text-[14px] text-t2 transition-[background-color,border-color,color] hover:bg-fill hover:text-t1 data-[state=active]:border-accent-soft data-[state=active]:bg-accent-soft data-[state=active]:pl-2.5 data-[state=active]:font-medium data-[state=active]:text-primary",
+        "group inline-flex h-8 items-center gap-2.5 whitespace-nowrap rounded-full border border-edge px-4 text-[14px] text-t2 transition-[background-color,border-color,color] hover:bg-fill hover:text-t1 data-[state=active]:border-accent-soft data-[state=active]:bg-accent-soft data-[state=active]:font-medium data-[state=active]:text-primary",
         className,
       )}
       {...props}

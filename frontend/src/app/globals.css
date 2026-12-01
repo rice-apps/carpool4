@@ -8,6 +8,7 @@
     --color-primary-strong: var(--navy-strong);
     --color-accent: var(--blue);
     --color-accent-soft: var(--blue-soft);
+    --color-brand: var(--brand-blue);
     --color-muted: var(--fill);
     --color-muted-foreground: var(--t2);
     --color-destructive: var(--danger);
@@ -36,7 +37,9 @@
 
 /*
  * The brand guide's five colours, plus the working tints derived from them.
- *   #000F1D ink · #002140 navy · #2F7CAA blue · #C0C9CE steel · #FFFFFF
+ *   #000F1D ink · #002140 navy · #38A6E7 blue · #C0C9CE steel · #FFFFFF
+ * The logo uses #38A6E7 as is (logos are exempt from contrast rules); the
+ * interface uses #297BAB, the same hue darkened to pass 4.5:1 on white.
  */
 :root {
     --bg: #ffffff;
@@ -51,8 +54,9 @@
     --navy: #002140;
     --navy-fg: #ffffff;
     --navy-strong: #000f1d;
-    --blue: #2f7caa;
-    --blue-soft: #b2cde0;
+    --blue: #297bab;
+    --brand-blue: #38a6e7;
+    --blue-soft: #a1c6e6;
     --danger: #a3291f;
     --danger-strong: #851f17;
     color-scheme: light;

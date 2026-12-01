@@ -10,7 +10,8 @@ export const OPENGRAPH_SIZE = { width: 1200, height: 630 };
 const INK = "#000f1d";
 const NAVY = "#002140";
 const MUTED = "#44515d";
-const BLUE = "#2f7caa";
+/* The brand blue as is: these images only carry the logo and the route. */
+const BRAND_BLUE = "#38a6e7";
 
 const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
@@ -56,7 +57,7 @@ function wordmark(fontSize: number) {
         color: NAVY,
       }}
     >
-      rice<span style={{ color: BLUE, fontWeight: 400 }}>carpool</span>
+      rice<span style={{ color: BRAND_BLUE, fontWeight: 400 }}>carpool</span>
     </div>
   );
 }
