@@ -19,9 +19,10 @@ import (
 //   - DatabaseURL: connects the server to PostgreSQL.
 //   - DatabaseMaxConnections: limits the database connection pool.
 //   - AllowedOrigins: lists browser origins allowed by CORS.
-//   - ResendAPIKey, ResendFrom: Resend credentials and sender address. Email is
-//     disabled unless both are set.
+//   - ResendAPIKey, ResendFrom: Resend credentials and sender address.
 //   - AppURL: base URL of the web app, used for links in email.
+//
+// Email is disabled unless ResendAPIKey, ResendFrom and AppURL are all set.
 type Config struct {
 	Port                   string
 	SupabaseURL            string
@@ -35,7 +36,9 @@ type Config struct {
 
 // EmailNotificationsEnabled reports whether the email sender is configured.
 func (cfg *Config) EmailNotificationsEnabled() bool {
-	return strings.TrimSpace(cfg.ResendAPIKey) != "" && strings.TrimSpace(cfg.ResendFrom) != ""
+	return strings.TrimSpace(cfg.ResendAPIKey) != "" &&
+		strings.TrimSpace(cfg.ResendFrom) != "" &&
+		strings.TrimSpace(cfg.AppURL) != ""
 }
 
 // Load returns validated server settings from environment variables, with

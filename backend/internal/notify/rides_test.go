@@ -1,0 +1,201 @@
+package notify
+
+import (
+	"context"
+	"log/slog"
+	"maps"
+	"slices"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/rice-apps/carpool4/backend/internal/app"
+)
+
+type slowMailer struct{ sent atomic.Bool }
+
+func (m *slowMailer) Send(context.Context, Message) error {
+	time.Sleep(50 * time.Millisecond)
+	m.sent.Store(true)
+	return nil
+}
+
+func TestCloseWaitsForSends(t *testing.T) {
+	ride := sampleRide()
+	mailer := &slowMailer{}
+	rides := NewRides(mailer, slog.New(slog.DiscardHandler), "https://example.com")
+
+	rides.RideCancelled(ride)
+	rides.Close()
+
+	if !mailer.sent.Load() {
+		t.Error("Close returned before the email was sent")
+	}
+}
+
+type chanMailer chan Message
+
+func (c chanMailer) Send(_ context.Context, m Message) error {
+	c <- m
+	return nil
+}
+
+// sent returns every message notify sends, keyed by recipient.
+func sent(t *testing.T, notify func(*Rides)) map[string]Message {
+	t.Helper()
+	mailer := make(chanMailer, 10)
+	rides := NewRides(mailer, slog.New(slog.DiscardHandler), "https://example.com/")
+	notify(rides)
+	rides.Close()
+	close(mailer)
+
+	messages := map[string]Message{}
+	for m := range mailer {
+		messages[m.To] = m
+	}
+	return messages
+}
+
+var (
+	alice = app.UserRecord{ID: uuid.New(), FirstName: "Alice", LastName: "Driver", Email: "alice@rice.edu"}
+	bob   = app.UserRecord{ID: uuid.New(), FirstName: "Bob", LastName: "Rider", Email: "bob@rice.edu"}
+	cara  = app.UserRecord{ID: uuid.New(), FirstName: "Cara", LastName: "New", Email: "cara@rice.edu"}
+)
+
+// sampleRide is Alice's ride with Bob and Cara aboard.
+func sampleRide() app.LoadedRide {
+	return app.LoadedRide{
+		ID:            uuid.MustParse("ca4d0002-0000-4000-8000-000000000013"),
+		DepartureTime: time.Date(2099, 12, 5, 18, 30, 0, 0, time.UTC),
+		Owner:         alice,
+		Departure:     app.LocationRecord{ID: uuid.New(), Title: "Rice University"},
+		Arrival:       app.LocationRecord{ID: uuid.New(), Title: "Hobby Airport (HOU)"},
+		Riders:        []app.UserRecord{alice, bob, cara},
+		Capacity:      4,
+	}
+}
+
+func recipients(messages map[string]Message) []string {
+	return slices.Sorted(maps.Keys(messages))
+}
+
+func TestRideJoined(t *testing.T) {
+	ride := sampleRide()
+	ride.Riders = append(ride.Riders, app.UserRecord{ID: uuid.New(), FirstName: "No", LastName: "Email"})
+
+	messages := sent(t, func(r *Rides) { r.RideJoined(ride, cara.ID) })
+
+	if got, want := recipients(messages), []string{"alice@rice.edu", "bob@rice.edu", "cara@rice.edu"}; !slices.Equal(got, want) {
+		t.Fatalf("recipients = %v, want %v", got, want)
+	}
+	if got, want := messages["cara@rice.edu"].Subject, "You're in! Ride to Hobby Airport (HOU) on Saturday, Dec 5"; got != want {
+		t.Errorf("joiner subject = %q, want %q", got, want)
+	}
+
+	want := Message{
+		To:      "bob@rice.edu",
+		Subject: "Cara New joined your ride to Hobby Airport (HOU) on Saturday, Dec 5",
+		Body: `Hi Bob,
+
+Cara New just joined your ride.
+
+Destination: Hobby Airport (HOU)
+Date: Saturday, Dec 5
+Departure: 12:30 PM from Rice University
+Riders: 4 (full)
+
+View ride: https://example.com/rides/yk0AAgAAQACAAAAAAAAAEw
+
+Rice Carpool
+`,
+	}
+	if got := messages["bob@rice.edu"]; got != want {
+		t.Errorf("member email =\n%+v\nwant\n%+v", got, want)
+	}
+}
+
+func TestRideLeft(t *testing.T) {
+	ride := sampleRide()
+	ride.Riders = []app.UserRecord{alice, bob}
+
+	messages := sent(t, func(r *Rides) { r.RideLeft(ride, cara) })
+
+	if got, want := recipients(messages), []string{"alice@rice.edu", "bob@rice.edu"}; !slices.Equal(got, want) {
+		t.Fatalf("recipients = %v, want %v", got, want)
+	}
+	if body := messages["alice@rice.edu"].Body; !strings.Contains(body, "Riders: 2 (2 seats open)") {
+		t.Errorf("body = %q, want the remaining riders and open seats", body)
+	}
+}
+
+func TestRideLeftCanceledRide(t *testing.T) {
+	ride := sampleRide()
+	ride.Riders = []app.UserRecord{alice, bob}
+	ride.Status = app.RideStatusCancelled
+
+	if messages := sent(t, func(r *Rides) { r.RideLeft(ride, cara) }); len(messages) != 0 {
+		t.Errorf("sent %d emails about a canceled ride, want none", len(messages))
+	}
+}
+
+func TestRideChanged(t *testing.T) {
+	tests := []struct {
+		name   string
+		modify func(*app.LoadedRide)
+		want   []string
+	}{
+		{"departure time", func(r *app.LoadedRide) { r.DepartureTime = r.DepartureTime.Add(time.Hour) },
+			[]string{"Departure time: 12:30 PM → 1:30 PM"}},
+		{"seats only", func(r *app.LoadedRide) { r.Capacity = 5 }, nil},
+		{"departure and arrival locations", func(r *app.LoadedRide) {
+			r.Departure.Title, r.Arrival.Title = "Duncan College", "IAH"
+		}, []string{"Destination: Hobby Airport (HOU) → IAH", "Departure location: Rice University → Duncan College"}},
+		{"notes only", func(r *app.LoadedRide) { r.Notes = "Bring snacks" }, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			before, after := sampleRide(), sampleRide()
+			tt.modify(&after)
+
+			messages := sent(t, func(r *Rides) { r.RideChanged(before, after) })
+
+			if tt.want == nil {
+				if len(messages) != 0 {
+					t.Errorf("sent %d emails, want none", len(messages))
+				}
+				return
+			}
+			if got, want := recipients(messages), []string{"bob@rice.edu", "cara@rice.edu"}; !slices.Equal(got, want) {
+				t.Fatalf("recipients = %v, want %v", got, want)
+			}
+			body := messages["bob@rice.edu"].Body
+			for _, line := range tt.want {
+				if !strings.Contains(body, line+"\n") {
+					t.Errorf("body = %q, want line %q", body, line)
+				}
+			}
+		})
+	}
+}
+
+func TestRideCancelled(t *testing.T) {
+	messages := sent(t, func(r *Rides) { r.RideCancelled(sampleRide()) })
+
+	if got, want := recipients(messages), []string{"bob@rice.edu", "cara@rice.edu"}; !slices.Equal(got, want) {
+		t.Fatalf("recipients = %v, want %v", got, want)
+	}
+	if body := messages["bob@rice.edu"].Body; !strings.Contains(body, "Alice Driver canceled your ride.") {
+		t.Errorf("body = %q, want it to name the owner", body)
+	}
+}
+
+func TestOpenSeats(t *testing.T) {
+	for n, want := range map[int]string{-1: "full", 0: "full", 1: "1 seat open", 3: "3 seats open"} {
+		if got := openSeats(n); got != want {
+			t.Errorf("openSeats(%d) = %q, want %q", n, got, want)
+		}
+	}
+}

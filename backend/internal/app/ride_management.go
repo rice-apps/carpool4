@@ -170,18 +170,8 @@ func (s *Service) UpdateRide(ctx context.Context, currentUser CurrentUser, id uu
 		return Ride{}, err
 	}
 
-	if rideDetailsChanged(ride, updated) {
-		s.notifier.RideChanged(updated)
-	}
+	s.notifier.RideChanged(ride, updated)
 	return newRide, nil
-}
-
-// rideDetailsChanged reports whether the departure time or either location
-// differs between before and after.
-func rideDetailsChanged(before, after LoadedRide) bool {
-	return !before.DepartureTime.Equal(after.DepartureTime) ||
-		before.Departure.ID != after.Departure.ID ||
-		before.Arrival.ID != after.Arrival.ID
 }
 
 // CancelRide cancels a ride and returns it with contacts currentUser may see.

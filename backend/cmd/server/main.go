@@ -127,10 +127,10 @@ func setupRouter(ctx context.Context, service *app.Service, logger *slog.Logger,
 }
 
 // rideNotifier returns a notifier that emails ride members through Resend. It
-// returns app.NoNotifications if Resend is not configured.
+// returns app.NoNotifications if email is not configured.
 func rideNotifier(cfg *config.Config, logger *slog.Logger) app.Notifier {
 	if !cfg.EmailNotificationsEnabled() {
-		logger.Info("notifications disabled: RESEND_API_KEY or RESEND_FROM unset")
+		logger.Info("notifications disabled: RESEND_API_KEY, RESEND_FROM or APP_URL unset")
 		return app.NoNotifications
 	}
 	return notify.NewRides(notify.NewResend(cfg.ResendAPIKey, cfg.ResendFrom), logger, cfg.AppURL)

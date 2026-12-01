@@ -6,7 +6,7 @@ package app
 //
 // Fields:
 //   - database: starts a transaction for each operation that reads or writes data.
-//   - notifier: informs ride members of joins, updates, and cancellations.
+//   - notifier: informs ride members of changes to their rides.
 type Service struct {
 	database Database
 	notifier Notifier

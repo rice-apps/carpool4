@@ -1,0 +1,15 @@
+{{.RiderName}} left your ride to {{.ArrivalLocation}} on {{.DepartureDate}}
+
+Hi {{.RecipientName}},
+
+{{.RiderName}} has left your ride.
+
+Destination: {{.ArrivalLocation}}
+Date: {{.DepartureDate}}
+Departure: {{.DepartureTime}} from {{.DepartureLocation}}
+Riders: {{.OccupiedSeats}} ({{.OpenSeats}})
+
+Want to fill the open spot? Share the ride link with friends or in a group chat:
+{{.RideLink}}
+
+Rice Carpool
