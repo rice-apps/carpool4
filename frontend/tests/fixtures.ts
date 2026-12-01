@@ -111,6 +111,9 @@ export async function mockServices(
     let result: object;
     let status = 200;
     switch (method) {
+      case "notification-settings":
+        result = { emailNotificationsEnabled: false };
+        break;
       case "ListLocations":
         result = { locations: [rice, airport] };
         break;

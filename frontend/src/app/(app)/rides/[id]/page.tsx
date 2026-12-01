@@ -16,6 +16,8 @@ import {
 } from "@/gen/carpool/v1/ride-RideService_connectquery";
 import { RideStatus } from "@/gen/carpool/v1/ride_pb";
 
+import { useEmailNotifications } from "@/hooks/useEmailNotifications";
+
 import { useAuth } from "@/lib/auth";
 import { formatPhone, telHref } from "@/lib/phone";
 import { isNotFound, requestErrorMessage } from "@/lib/requestError";
@@ -139,6 +141,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
   const join = useMutation(joinRide);
   const leave = useMutation(leaveRide);
   const cancel = useMutation(cancelRide);
+  const emailNotifications = useEmailNotifications();
 
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
@@ -200,6 +203,17 @@ function RideDetails({ id, code }: { id: string; code: string }) {
     canChange,
     state,
   });
+  let notificationBlurb: string | null = null;
+  if (emailNotifications && canChange) {
+    if (isOwner) {
+      notificationBlurb = "You’ll be notified when someone joins your ride.";
+    } else if (isRider) {
+      notificationBlurb =
+        "You’ll get emails when someone joins, the route or departure time changes, or the ride is cancelled.";
+    } else if (state === "open") {
+      notificationBlurb = "People on this ride will be emailed when you join.";
+    }
+  }
   const pending = join.isPending || leave.isPending || cancel.isPending;
   const departs = departureTime(ride);
   const from = ride.departureLocation?.title || "Departure";
@@ -332,8 +346,15 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                   {actionBlurb}
                 </p>
               )}
+              {notificationBlurb && (
+                <p
+                  className={`text-[13px] leading-snug text-t2 ${actionBlurb ? "mt-2" : ""}`}
+                >
+                  {notificationBlurb}
+                </p>
+              )}
               <div
-                className={`flex flex-wrap items-center gap-2 ${actionBlurb ? "mt-3.5" : ""}`}
+                className={`flex flex-wrap items-center gap-2 ${actionBlurb || notificationBlurb ? "mt-3.5" : ""}`}
               >
                 {isOwner ? (
                   <>
@@ -356,9 +377,11 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            All riders will be notified.
-                          </AlertDialogDescription>
+                          {emailNotifications && (
+                            <AlertDialogDescription>
+                              Riders will be notified about the cancellation
+                            </AlertDialogDescription>
+                          )}
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Keep ride</AlertDialogCancel>

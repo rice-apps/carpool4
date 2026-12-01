@@ -20,6 +20,7 @@ import {
   updateUser,
 } from "@/gen/carpool/v1/user-UserService_connectquery";
 
+import { useEmailNotifications } from "@/hooks/useEmailNotifications";
 import { requestErrorMessage } from "@/lib/requestError";
 import { rideHref } from "@/lib/rideLink";
 import { departureTime, localDateTime } from "@/lib/ride";
@@ -50,6 +51,7 @@ export function RideForm({
   const create = useMutation(createRide);
   const update = useMutation(updateRide);
   const saveProfile = useMutation(updateUser);
+  const emailNotifications = useEmailNotifications();
   const submitting = useRef(false);
   const [from, setFrom] = useState(ride?.departureLocation?.id || "");
   const [to, setTo] = useState(ride?.arrivalLocation?.id || "");
@@ -134,6 +136,13 @@ export function RideForm({
 
   const back = ride ? rideHref(ride.id) : "/";
   const showBackLink = Boolean(ride) || fromSearch;
+
+  let notificationMessage: string | null = null;
+  if (emailNotifications) {
+    notificationMessage = ride
+      ? "Riders will be notified if you change the route or departure time."
+      : "You’ll be notified when someone joins your ride.";
+  }
 
   return (
     <PageShell>
@@ -234,7 +243,12 @@ export function RideForm({
         )}
         {error && <FormError>{error}</FormError>}
 
-        <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-0">
+        {notificationMessage && (
+          <p className="px-4 pt-4 text-[13px] leading-snug text-t2 sm:px-0">
+            {notificationMessage}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-3 sm:px-0">
           <Button type="submit" disabled={isPending || locations.isLoading}>
             {isPending ? "Saving…" : ride ? "Save ride" : "Post ride"}
           </Button>

@@ -110,6 +110,7 @@ func setupRouter(ctx context.Context, service *app.Service, logger *slog.Logger,
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
+	mux.Handle("GET /notification-settings", notificationSettingsHandler(cfg))
 
 	// RPC routes share token verification and application storage.
 	interceptor, err := auth.NewInterceptor(ctx, cfg.SupabaseURL)
@@ -128,7 +129,7 @@ func setupRouter(ctx context.Context, service *app.Service, logger *slog.Logger,
 // rideNotifier returns a notifier that emails ride members through Resend. It
 // returns app.NoNotifications if Resend is not configured.
 func rideNotifier(cfg *config.Config, logger *slog.Logger) app.Notifier {
-	if cfg.ResendAPIKey == "" || cfg.ResendFrom == "" {
+	if !cfg.EmailNotificationsEnabled() {
 		logger.Info("notifications disabled: RESEND_API_KEY or RESEND_FROM unset")
 		return app.NoNotifications
 	}
