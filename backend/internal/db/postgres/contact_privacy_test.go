@@ -9,9 +9,8 @@ import (
 	"github.com/rice-apps/carpool4/backend/internal/dbtest"
 )
 
-// TestListContactVisibleUserIDsRequiresASharedRide checks the query behind every
-// contact-privacy decision in the product. The application trusts this list
-// completely, so the rule has to be proven against real SQL rather than a fake.
+// TestListContactVisibleUserIDsRequiresASharedRide checks profile-contact
+// permissions against real SQL rather than a fake.
 func TestListContactVisibleUserIDsRequiresASharedRide(t *testing.T) {
 	ctx := context.Background()
 	db := dbtest.DB(t)

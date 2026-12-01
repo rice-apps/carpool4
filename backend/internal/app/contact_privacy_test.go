@@ -9,6 +9,17 @@ import (
 	"github.com/google/uuid"
 )
 
+func assertRideContactVisibility(t *testing.T, ride Ride, wantVisible bool) {
+	t.Helper()
+	people := append([]User{ride.Owner}, ride.Riders...)
+	for _, person := range people {
+		if (person.Email != "") != wantVisible || (person.Phone != "") != wantVisible {
+			t.Errorf("ride %v user %v contact visibility: email present = %v, phone present = %v, want %v",
+				ride.ID, person.ID, person.Email != "", person.Phone != "", wantVisible)
+		}
+	}
+}
+
 func TestGetVisibleProfileAppliesContactPermissions(t *testing.T) {
 	t.Parallel()
 	record := testUser(uuid.New(), "omar@rice.edu")

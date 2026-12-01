@@ -16,8 +16,9 @@ func TestListRidesAppliesFiltersAndContactPermissions(t *testing.T) {
 
 	ride := testRide(uuid.New(), owner, departure)
 	ride.Riders = append(ride.Riders, testUser(rider, "rider@rice.edu"))
-	fake := newFakeDatabase([]UserRecord{ride.Owner, ride.Riders[1]}, ride)
-	fake.visible = func(_, target uuid.UUID) bool { return target == rider }
+	memberRide := testRide(uuid.New(), owner, departure.Add(time.Hour))
+	memberRide.Riders = append(memberRide.Riders, ride.Riders[1], testUser(viewer, "viewer@rice.edu"))
+	fake := newFakeDatabase([]UserRecord{ride.Owner, ride.Riders[1], memberRide.Riders[2]}, ride, memberRide).showingContacts()
 
 	got, err := NewService(fake, NoNotifications).ListRides(t.Context(), CurrentUser{ID: viewer}, ListRidesInput{
 		DepartureLocationID: &departureID,
@@ -36,18 +37,14 @@ func TestListRidesAppliesFiltersAndContactPermissions(t *testing.T) {
 	if diff := cmp.Diff(wantQuery, *fake.tx.ridesQuery); diff != "" {
 		t.Errorf("ListRides query mismatch (-want +got):\n%s", diff)
 	}
-	if len(got) != 1 {
-		t.Fatalf("ListRides() returned %d rides, want 1", len(got))
+	if len(got) != 2 {
+		t.Fatalf("ListRides() returned %d rides, want 2", len(got))
 	}
-	if got[0].Owner.Email != "" {
-		t.Errorf("owner email = %q, want it hidden from an unrelated viewer", got[0].Owner.Email)
-	}
-	if got[0].Riders[1].Email == "" {
-		t.Error("rider email is hidden, want it visible to a viewer who may see this rider")
-	}
-	// Contact permissions resolve in one batch for the whole page of rides.
-	if len(fake.tx.contactTargets) != 1 {
-		t.Errorf("contact permission lookups = %d, want 1", len(fake.tx.contactTargets))
+	for i, want := range []LoadedRide{ride, memberRide} {
+		if got[i].ID != want.ID {
+			t.Errorf("ride %d ID = %v, want %v", i, got[i].ID, want.ID)
+		}
+		assertRideContactVisibility(t, got[i], i == 1)
 	}
 	requireReadOnly(t, fake)
 }

@@ -9,9 +9,9 @@ import (
 	"github.com/rice-apps/carpool4/backend/internal/gen/carpool/v1"
 )
 
-// TestPastSharedRideGrantsSelectiveContactVisibility checks historical co-rider access.
-// A past cancelled ride reveals shared users' contacts, but unrelated passengers remain redacted.
-func TestPastSharedRideGrantsSelectiveContactVisibility(t *testing.T) {
+// A past shared ride still grants profile access, but each ride response requires
+// membership in that ride, including immediately after joining or leaving.
+func TestRideContactsRequireMembershipDespitePastSharedRide(t *testing.T) {
 	f := newDBMutationFixture(t)
 	f.request.Capacity = 3
 	id := f.create(t)
@@ -43,19 +43,15 @@ func TestPastSharedRideGrantsSelectiveContactVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ride.Msg.Ride.Owner.Email != owner+"@rice.edu" {
-		t.Fatal("past ride did not grant owner contact")
+	assertRPCRideContactVisibility(t, ride.Msg.Ride, false)
+	listed, err := f.server.ListRides(dbCaller(f.second), connect.NewRequest(&carpoolv1.ListRidesRequest{}))
+	if err != nil {
+		t.Fatalf("ListRides() error = %v", err)
 	}
-	var checkedRider bool
-	for _, rider := range ride.Msg.Ride.Riders {
-		if rider.Id == f.first.String() {
-			assertRPCContactRedacted(t, rider, f.first)
-			checkedRider = true
-		}
+	if len(listed.Msg.Rides) != 1 || listed.Msg.Rides[0].Id != id {
+		t.Fatalf("discovery did not return the current ride: %v", listed.Msg.Rides)
 	}
-	if !checkedRider {
-		t.Fatalf("ride %s has no rider %s, so its redaction was never checked", id, f.first)
-	}
+	assertRPCRideContactVisibility(t, listed.Msg.Rides[0], false)
 	mine, err := f.server.ListMyRides(dbCaller(f.first), connect.NewRequest(&carpoolv1.ListMyRidesRequest{}))
 	if err != nil {
 		t.Fatalf("ListMyRides() error = %v", err)
@@ -63,14 +59,44 @@ func TestPastSharedRideGrantsSelectiveContactVisibility(t *testing.T) {
 	if len(mine.Msg.Rides) != 1 {
 		t.Fatalf("participant history = %d rides, want 1", len(mine.Msg.Rides))
 	}
-	if mine.Msg.Rides[0].Owner.Email == "" {
-		t.Error("owner email is hidden in the participant's own history, want it visible")
-	}
+	assertRPCRideContactVisibility(t, mine.Msg.Rides[0], true)
 	participant, err := f.server.GetRide(dbCaller(f.first), connect.NewRequest(&carpoolv1.GetRideRequest{Id: id}))
 	if err != nil {
 		t.Fatalf("GetRide() error = %v", err)
 	}
-	if participant.Msg.Ride.Owner.Email == "" {
-		t.Error("owner email is hidden from a participant, want it visible")
+	assertRPCRideContactVisibility(t, participant.Msg.Ride, true)
+	owned, err := f.server.GetRide(dbCaller(f.owner), connect.NewRequest(&carpoolv1.GetRideRequest{Id: id}))
+	if err != nil {
+		t.Fatalf("owner GetRide() error = %v", err)
+	}
+	assertRPCRideContactVisibility(t, owned.Msg.Ride, true)
+	joined, err := f.server.JoinRide(dbCaller(f.second), connect.NewRequest(&carpoolv1.JoinRideRequest{RideId: id}))
+	if err != nil {
+		t.Fatalf("JoinRide() error = %v", err)
+	}
+	assertRPCRideContactVisibility(t, joined.Msg.Ride, true)
+	left, err := f.server.LeaveRide(dbCaller(f.second), connect.NewRequest(&carpoolv1.LeaveRideRequest{RideId: id}))
+	if err != nil {
+		t.Fatalf("LeaveRide() error = %v", err)
+	}
+	assertRPCRideContactVisibility(t, left.Msg.Ride, false)
+	after, err := f.server.GetRide(dbCaller(f.second), connect.NewRequest(&carpoolv1.GetRideRequest{Id: id}))
+	if err != nil {
+		t.Fatalf("GetRide() after leaving error = %v", err)
+	}
+	assertRPCRideContactVisibility(t, after.Msg.Ride, false)
+}
+
+func assertRPCRideContactVisibility(t *testing.T, ride *carpoolv1.Ride, wantVisible bool) {
+	t.Helper()
+	if ride == nil || ride.Owner == nil || len(ride.Riders) == 0 {
+		t.Fatal("ride must include its owner and riders")
+	}
+	people := append([]*carpoolv1.User{ride.Owner}, ride.Riders...)
+	for _, person := range people {
+		if (person.Email != "") != wantVisible || (person.Phone != "") != wantVisible {
+			t.Errorf("ride %s user %s contact visibility: email present = %v, phone present = %v, want %v",
+				ride.Id, person.Id, person.Email != "", person.Phone != "", wantVisible)
+		}
 	}
 }
