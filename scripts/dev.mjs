@@ -187,13 +187,13 @@ async function main() {
   if (!selected) throw new Error("Usage: node scripts/dev.mjs <setup|backend|frontend|dev>");
   const controller = new AbortController();
   const interrupt = () => controller.abort();
-  process.once("SIGINT", interrupt);
-  process.once("SIGTERM", interrupt);
+  
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+  for (const signal of signals) process.on(signal, interrupt);
   try {
     return await selected(controller.signal);
   } finally {
-    process.removeListener("SIGINT", interrupt);
-    process.removeListener("SIGTERM", interrupt);
+    for (const signal of signals) process.removeListener(signal, interrupt);
   }
 }
 
