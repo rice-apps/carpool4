@@ -35,7 +35,7 @@ func main() {
 }
 
 // run serves HTTP until interrupted. It returns startup or serving errors and
-// closes the database pool before returning.
+// releases its resources before returning.
 func run() error {
 	// Use the process signal to stop active server work.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -53,7 +53,10 @@ func run() error {
 	defer db.Close()
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	service := app.NewService(postgres.NewDatabase(db), rideNotifier(cfg, logger))
+	notifier := rideNotifier(cfg, logger)
+	defer notifier.Close()
+
+	service := app.NewService(postgres.NewDatabase(db), notifier)
 
 	mux, err := setupRouter(ctx, service, logger, cfg)
 	if err != nil {

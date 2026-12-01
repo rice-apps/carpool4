@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -93,6 +94,27 @@ func TestResendSendRetries(t *testing.T) {
 				t.Errorf("idempotency keys = %q, want one non-empty key on every attempt", keys)
 			}
 		})
+	}
+}
+
+type slowMailer struct{ sent atomic.Bool }
+
+func (m *slowMailer) Send(context.Context, Message) error {
+	time.Sleep(50 * time.Millisecond)
+	m.sent.Store(true)
+	return nil
+}
+
+func TestCloseWaitsForSends(t *testing.T) {
+	ride, _, _ := sampleRide()
+	mailer := &slowMailer{}
+	rides := NewRides(mailer, slog.New(slog.DiscardHandler), "")
+
+	rides.RideChanged(ride)
+	rides.Close()
+
+	if !mailer.sent.Load() {
+		t.Error("Close returned before the email was sent")
 	}
 }
 

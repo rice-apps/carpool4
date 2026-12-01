@@ -19,8 +19,8 @@ import (
 //   - DatabaseURL: connects the server to PostgreSQL.
 //   - DatabaseMaxConnections: limits the database connection pool.
 //   - AllowedOrigins: lists browser origins allowed by CORS.
-//   - ResendAPIKey: authenticates with Resend. Email is disabled if unset.
-//   - ResendFrom: sender address for email. Email is disabled if unset.
+//   - ResendAPIKey, ResendFrom: Resend credentials and sender address. Email is
+//     disabled unless both are set.
 //   - AppURL: base URL of the web app, used for links in email.
 type Config struct {
 	Port                   string

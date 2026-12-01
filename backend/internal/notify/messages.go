@@ -1,13 +1,15 @@
 package notify
 
 import (
+	"context"
 	"encoding/base64"
 	"fmt"
 	"log/slog"
 	"slices"
 	"strings"
+	"sync"
 	"time"
-	_ "time/tzdata" // The container image does not include zoneinfo.
+	_ "time/tzdata" // the container image has no zoneinfo
 
 	"github.com/google/uuid"
 
@@ -28,13 +30,14 @@ func mustLoadLocation(name string) *time.Location {
 // Rides is an app.Notifier that emails a ride's owner and riders. The user who
 // made the change is not emailed.
 type Rides struct {
-	mailer Mailer
-	logger *slog.Logger
-	appURL string
+	mailer  Mailer
+	logger  *slog.Logger
+	appURL  string
+	pending sync.WaitGroup
 }
 
-// NewRides returns a Rides that sends email with mailer and logs failures to
-// logger. If appURL is non-empty, each email links to the ride.
+// NewRides returns a Rides that sends through mailer and logs failures to
+// logger. If appURL is set, each email links to the ride.
 func NewRides(mailer Mailer, logger *slog.Logger, appURL string) *Rides {
 	return &Rides{mailer: mailer, logger: logger, appURL: strings.TrimSuffix(appURL, "/")}
 }
@@ -71,16 +74,29 @@ func (r *Rides) send(ride app.LoadedRide, actorID uuid.UUID, subject, body strin
 	if r.appURL != "" {
 		body += fmt.Sprintf("\n\nSee the ride: %s/rides/%s\n", r.appURL, rideCode(ride.ID))
 	}
-	deliver(r.logger, r.mailer, Message{
-		To:      recipients(ride, actorID),
-		Subject: subject,
-		Body:    body,
+	message := Message{To: recipients(ride, actorID), Subject: subject, Body: body}
+
+	// The caller's context may end before the send does.
+	r.pending.Go(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), sendTimeout)
+		defer cancel()
+		if err := r.mailer.Send(ctx, message); err != nil {
+			r.logger.Error("notification not sent",
+				slog.String("subject", message.Subject),
+				slog.Int("recipients", len(message.To)),
+				slog.String("error", err.Error()))
+		}
 	})
 }
 
-// recipients returns the distinct, non-empty email addresses of the ride's
-// owner and riders, excluding the user with ID excluded. The owner is included
-// separately because they are not guaranteed to appear in ride.Riders.
+// Close waits for pending emails to be sent or fail.
+func (r *Rides) Close() error {
+	r.pending.Wait()
+	return nil
+}
+
+// recipients returns the distinct email addresses of the ride's owner and
+// riders, except excluded. The owner is not guaranteed to be among the riders.
 func recipients(ride app.LoadedRide, excluded uuid.UUID) []string {
 	var to []string
 	for _, u := range append([]app.UserRecord{ride.Owner}, ride.Riders...) {

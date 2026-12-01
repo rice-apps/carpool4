@@ -19,6 +19,7 @@ func (n *recordingNotifier) RideJoined(ride LoadedRide, _ uuid.UUID) {
 }
 func (n *recordingNotifier) RideChanged(ride LoadedRide)   { n.changed = append(n.changed, ride) }
 func (n *recordingNotifier) RideCancelled(ride LoadedRide) { n.cancelled = append(n.cancelled, ride) }
+func (n *recordingNotifier) Close() error                  { return nil }
 
 func notifyFixture() (*fakeDatabase, LoadedRide, UserRecord) {
 	owner := UserRecord{ID: uuid.New(), FirstName: "Alice", Email: "alice@rice.edu"}
