@@ -147,7 +147,7 @@
 @layer components {
     /* Section label above a group: Body Medium, navy. */
     .tt-day {
-        @apply flex items-baseline justify-between gap-3 px-4 pb-2 pt-6 sm:px-1;
+        @apply flex items-baseline justify-between gap-3 px-4 pb-2 pt-6 sm:px-0;
     }
     .tt-day b {
         @apply text-[16px] font-medium leading-6 text-primary;
@@ -158,11 +158,20 @@
     .tt-row {
         @apply flex w-full items-center gap-4 border-t bg-card px-4 py-3.5 text-left;
     }
+    /* The rounded group clips overflow, so the ring is drawn inside the row. */
+    .tt-row:focus-visible {
+        outline-offset: -2px;
+    }
+    .tt-group > .tt-row:first-child {
+        border-top-left-radius: inherit;
+        border-top-right-radius: inherit;
+    }
+    .tt-group > .tt-row:last-child {
+        border-bottom-left-radius: inherit;
+        border-bottom-right-radius: inherit;
+    }
     .tt-group > :first-child {
         @apply border-t-0;
-    }
-    .tt-foot {
-        @apply border-t;
     }
     @media (width >= 40rem) {
         .tt-group {

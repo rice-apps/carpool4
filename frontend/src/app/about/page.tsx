@@ -32,7 +32,7 @@ export default function AboutPage() {
           Rice Carpool is maintained by{" "}
           <a
             href="https://riceapps.org/"
-            className="font-medium text-accent underline"
+            className="font-medium text-accent underline decoration-accent/40 decoration-1 transition-colors hover:decoration-accent"
           >
             RiceApps
           </a>

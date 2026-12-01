@@ -98,7 +98,7 @@ export function DayGroup({
 
 export function PostFooter() {
   return (
-    <div className="mt-8 flex items-center gap-3 px-4 sm:px-1">
+    <div className="mt-8 flex items-center gap-3 px-4 sm:px-0">
       <p className="min-w-0 flex-1 text-[16px] font-light leading-6 text-t2">
         Can’t find a ride?
       </p>

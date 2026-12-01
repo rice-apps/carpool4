@@ -63,7 +63,7 @@ export function RouteControl({
         {date && (
           <button
             type="button"
-            aria-label="Any date"
+            aria-label="Show any date"
             onClick={() => onDate("")}
             className="flex size-9 items-center justify-center rounded-full text-t2 transition-colors hover:bg-fill hover:text-t1"
           >

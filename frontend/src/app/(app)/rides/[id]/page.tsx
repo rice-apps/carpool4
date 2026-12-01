@@ -79,7 +79,7 @@ function actionNote({
 
 function Pair({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-4 border-t px-4 py-3.5 first:border-t-0 sm:px-5">
+    <div className="flex gap-4 border-t px-4 py-3.5 first:border-t-0">
       <dt className="w-24 shrink-0 text-[14px] leading-6 text-t3">{label}</dt>
       <dd className="min-w-0 flex-1 text-[16px] leading-6">{children}</dd>
     </div>
@@ -261,7 +261,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.notes && (
         <Section title="Notes from the organizer">
-          <p className="whitespace-pre-wrap break-words px-4 py-3.5 text-[16px] leading-6 sm:px-5">
+          <p className="whitespace-pre-wrap break-words px-4 py-3.5 text-[16px] leading-6">
             {ride.notes}
           </p>
         </Section>
@@ -272,7 +272,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
           <ul>
             {ride.riders.map((rider) => (
               <li
-                className="border-t px-4 py-3.5 first:border-t-0 sm:px-5"
+                className="border-t px-4 py-3.5 first:border-t-0"
                 key={rider.id}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -308,7 +308,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {!session && state === "open" && (
         <Section title="Join this ride">
-          <div className="px-4 py-4 sm:px-5">
+          <div className="px-4 py-4">
             <p className="text-[16px] font-light leading-6 text-t2">
               Sign in with your Rice Google account to join.
             </p>
@@ -323,7 +323,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.status !== RideStatus.CANCELLED && (
         <RequireProfile>
-          <div className="mt-8 px-4 sm:px-1">
+          <div className="mt-8 px-4 sm:px-0">
             {actionBlurb && (
               <p className="text-[16px] font-light leading-6 text-t2">
                 {actionBlurb}
@@ -406,7 +406,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {actionError && (
         <p
-          className="px-4 pt-3 text-[14px] leading-6 text-destructive sm:px-1"
+          className="px-4 pt-3 text-[14px] leading-6 text-destructive sm:px-0"
           role="alert"
         >
           {actionError}

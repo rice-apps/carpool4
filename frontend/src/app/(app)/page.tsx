@@ -147,7 +147,7 @@ export default function HomePage() {
 
       {locations.error && (
         <p
-          className="px-4 pt-3 text-[14px] text-destructive sm:px-1"
+          className="px-4 pt-3 text-[14px] text-destructive sm:px-0"
           role="alert"
         >
           {requestErrorMessage(
@@ -193,7 +193,7 @@ export default function HomePage() {
         </Notice>
       ) : days.length ? (
         <>
-          <p className="px-4 pt-3 text-[12px] leading-4 text-t3 sm:px-1">
+          <p className="px-4 pt-3 text-[12px] leading-4 text-t3 sm:px-0">
             All times are in local Houston time.
           </p>
           {days.map((day) => (

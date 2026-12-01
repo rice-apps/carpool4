@@ -5,6 +5,7 @@ import { useState, type ReactNode, type ComponentProps } from "react";
 import { Popover } from "radix-ui";
 
 import { formatDayLabel } from "@/lib/ride";
+import { cn } from "@/lib/utils";
 
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
@@ -21,7 +22,7 @@ import { SelectorIcon, TripsIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 
 export function FormPanel({ children }: { children: ReactNode }) {
-  return <div className="grid gap-5 px-4 sm:px-0">{children}</div>;
+  return <div className="grid grid-cols-1 gap-5 px-4 sm:px-0">{children}</div>;
 }
 
 const CONTROL = `mt-1.5 block w-full px-3.5 py-2.5 text-[16px] leading-6 text-t1 placeholder:text-t3 ${BOX} ${BOX_FOCUS}`;
@@ -84,7 +85,7 @@ export function TextField({
 }: { label: string; help?: ReactNode } & ComponentProps<"input">) {
   return (
     <Field label={label} help={help}>
-      <input {...props} className={`${CONTROL} ${className ?? ""}`} />
+      <input {...props} className={cn(CONTROL, className)} />
     </Field>
   );
 }
@@ -100,7 +101,9 @@ export function ReadOnlyField({
 }) {
   return (
     <Field label={label} help={help}>
-      <span className={`${CONTROL} border-line bg-fill text-t2 hover:border-line`}>
+      <span
+        className={cn(CONTROL, "border-line bg-fill text-t2 hover:border-line")}
+      >
         {value}
       </span>
     </Field>
@@ -117,7 +120,7 @@ export function TextAreaField({
     <Field label={label} help={help}>
       <textarea
         {...props}
-        className={`${CONTROL} resize-y ${className ?? ""}`}
+        className={cn(CONTROL, "resize-y", className)}
       />
     </Field>
   );
@@ -133,7 +136,7 @@ function Row({
   glyph: ReactNode;
 }) {
   return (
-    <span className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left">
+    <span className="flex w-full min-w-0 items-center gap-2 px-3.5 py-2.5 text-left">
       <span
         className={`min-w-0 flex-1 truncate text-[16px] leading-6 ${value ? "text-t1" : "text-t3"}`}
       >
@@ -144,7 +147,7 @@ function Row({
   );
 }
 
-const TRIGGER = `mt-1.5 flex w-full ${BOX}`;
+const TRIGGER = `mt-1.5 flex w-full min-w-0 ${BOX}`;
 
 export function SelectField({
   label,
