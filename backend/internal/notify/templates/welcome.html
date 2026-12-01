@@ -1,0 +1,13 @@
+{{define "subject"}}You're in! Ride to {{.ArrivalLocation}} on {{.DepartureDate}}{{end}}
+
+{{define "content" -}}
+<p>You've joined {{.OwnerName}}'s ride.</p>
+{{template "ride" .}}
+<p>We'll email you if anything changes.</p>
+<p>Can't make it anymore? Leave the ride so someone else can take your seat.</p>
+{{template "link" (link .RideLink "Leave the ride")}}
+{{- end}}
+
+{{define "riders"}}
+<div style="margin-top:8px;font-size:14px;">Riders: {{.RiderNames}}</div>
+{{- end}}

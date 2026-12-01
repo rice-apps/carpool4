@@ -17,11 +17,11 @@ import (
 
 const sendAttempts = 3
 
-// Message is a plain-text email to one recipient.
+// Message is an HTML email to one recipient.
 type Message struct {
 	To      string
 	Subject string
-	Body    string
+	HTML    string
 }
 
 // Mailer sends email.
@@ -48,7 +48,9 @@ func (r *Resend) Send(ctx context.Context, message Message) error {
 		From:    r.from,
 		To:      []string{message.To},
 		Subject: message.Subject,
-		Text:    message.Body,
+		// Resend generates the plain-text version from the HTML when Text is
+		// empty.
+		Html: message.HTML,
 	}
 	opts := &resend.SendEmailOptions{IdempotencyKey: uuid.NewString()}
 

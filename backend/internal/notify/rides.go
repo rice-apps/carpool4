@@ -5,11 +5,12 @@ import (
 	"embed"
 	"encoding/base64"
 	"fmt"
+	"html/template"
 	"log/slog"
 	"slices"
 	"strings"
 	"sync"
-	"text/template"
+	texttemplate "text/template"
 	"time"
 	_ "time/tzdata" // the container image has no zoneinfo
 
@@ -18,13 +19,42 @@ import (
 	"github.com/rice-apps/carpool4/backend/internal/app"
 )
 
-// Each template renders the subject on its first line, then a blank line,
-// then the body.
+// Each email template defines a "subject" and the "content" that
+// templates/layout.html wraps in the full HTML page. It may also define
+// "riders" to replace the seat count shown in the ride details box.
 //
-//go:embed templates/*.txt
+//go:embed templates/*.html
 var templateFiles embed.FS
 
-var templates = template.Must(template.ParseFS(templateFiles, "templates/*.txt"))
+// emailTemplate renders one kind of email.
+type emailTemplate struct {
+	subject *texttemplate.Template // plain text, so the subject is not HTML-escaped
+	body    *template.Template
+}
+
+// link is the argument of the "link" template.
+type link struct{ URL, Label string }
+
+var templateFuncs = map[string]any{
+	"link": func(url, label string) link { return link{url, label} },
+}
+
+var templates = loadTemplates("welcome", "joined", "left", "changed", "cancelled")
+
+// loadTemplates parses templates/<name>.html for each name. The email's file
+// is parsed after the layout so that its definitions replace the layout's
+// defaults.
+func loadTemplates(names ...string) map[string]emailTemplate {
+	loaded := make(map[string]emailTemplate, len(names))
+	for _, name := range names {
+		file := "templates/" + name + ".html"
+		loaded[name] = emailTemplate{
+			subject: texttemplate.Must(texttemplate.New(name).Funcs(templateFuncs).ParseFS(templateFiles, file)),
+			body:    template.Must(template.New(name).Funcs(templateFuncs).ParseFS(templateFiles, "templates/layout.html", file)),
+		}
+	}
+	return loaded
+}
 
 const sendTimeout = 10 * time.Second
 
@@ -48,9 +78,9 @@ type email struct {
 	DepartureLocation string
 	DepartureDate     string
 	DepartureTime     string
-	OccupiedSeats     int
-	OpenSeats         string
-	RiderNames        string
+	RiderCount        string // "1 rider", "3 riders"
+	OpenSeats         string // "full", "1 seat open", "2 seats open"
+	RiderNames        string // "Alice Driver, Bob Rider, Cara New"
 	RideLink          string
 	SiteLink          string
 	Changes           []change
@@ -78,10 +108,10 @@ func NewRides(mailer Mailer, logger *slog.Logger, siteURL string) *Rides {
 func (r *Rides) RideJoined(ride app.LoadedRide, joinerID uuid.UUID) {
 	joiner := findUser(ride.Riders, joinerID)
 	e := r.details(ride)
-	r.send("welcome.txt", joiner, e)
+	r.send("welcome", joiner, e)
 
 	e.RiderName = displayName(joiner)
-	r.sendAll("joined.txt", ride, joinerID, e)
+	r.sendAll("joined", ride, joinerID, e)
 }
 
 // RideLeft tells the owner and remaining riders that rider left, unless the
@@ -92,7 +122,7 @@ func (r *Rides) RideLeft(ride app.LoadedRide, rider app.UserRecord) {
 	}
 	e := r.details(ride)
 	e.RiderName = displayName(rider)
-	r.sendAll("left.txt", ride, rider.ID, e)
+	r.sendAll("left", ride, rider.ID, e)
 }
 
 // RideChanged tells the riders what the owner changed. Edits that change
@@ -103,12 +133,12 @@ func (r *Rides) RideChanged(before, after app.LoadedRide) {
 	if len(e.Changes) == 0 {
 		return
 	}
-	r.sendAll("changed.txt", after, after.Owner.ID, e)
+	r.sendAll("changed", after, after.Owner.ID, e)
 }
 
 // RideCancelled tells the riders that the owner cancelled the ride.
 func (r *Rides) RideCancelled(ride app.LoadedRide) {
-	r.sendAll("cancelled.txt", ride, ride.Owner.ID, r.details(ride))
+	r.sendAll("cancelled", ride, ride.Owner.ID, r.details(ride))
 }
 
 // Close waits for pending emails to be sent or fail. Notifications must not
@@ -132,7 +162,7 @@ func (r *Rides) details(ride app.LoadedRide) email {
 		DepartureLocation: ride.Departure.Title,
 		DepartureDate:     departureDate(ride.DepartureTime),
 		DepartureTime:     departureTime(ride.DepartureTime),
-		OccupiedSeats:     len(people),
+		RiderCount:        riderCount(len(people)),
 		OpenSeats:         openSeats(int(ride.Capacity) - len(people)),
 		RiderNames:        strings.Join(names, ", "),
 		RideLink:          r.siteURL + "/rides/" + rideCode(ride.ID),
@@ -158,15 +188,25 @@ func (r *Rides) send(name string, to app.UserRecord, e email) {
 		e.RecipientName = "there"
 	}
 
-	var text strings.Builder
-	if err := templates.ExecuteTemplate(&text, name, e); err != nil {
+	t, ok := templates[name]
+	if !ok {
+		r.logger.Error("notification not rendered",
+			slog.String("template", name),
+			slog.String("error", "unknown template"))
+		return
+	}
+	var subject, body strings.Builder
+	err := t.subject.ExecuteTemplate(&subject, "subject", e)
+	if err == nil {
+		err = t.body.ExecuteTemplate(&body, "layout", e)
+	}
+	if err != nil {
 		r.logger.Error("notification not rendered",
 			slog.String("template", name),
 			slog.String("error", err.Error()))
 		return
 	}
-	subject, body, _ := strings.Cut(text.String(), "\n\n")
-	message := Message{To: to.Email, Subject: subject, Body: body}
+	message := Message{To: to.Email, Subject: subject.String(), HTML: body.String()}
 
 	// The caller's context may end before the send does.
 	r.pending.Go(func() {
@@ -211,6 +251,13 @@ func findUser(users []app.UserRecord, id uuid.UUID) app.UserRecord {
 		return users[i]
 	}
 	return app.UserRecord{}
+}
+
+func riderCount(n int) string {
+	if n == 1 {
+		return "1 rider"
+	}
+	return fmt.Sprintf("%d riders", n)
 }
 
 func openSeats(n int) string {

@@ -1,0 +1,7 @@
+{{define "subject"}}{{.RiderName}} joined your ride to {{.ArrivalLocation}} on {{.DepartureDate}}{{end}}
+
+{{define "content" -}}
+<p>{{.RiderName}} just joined your ride.</p>
+{{template "ride" .}}
+{{template "link" (link .RideLink "View ride")}}
+{{- end}}
