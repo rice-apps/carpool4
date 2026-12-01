@@ -6,6 +6,8 @@ import { Tabs as TabsPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+import { CheckIcon } from "@/components/icons";
+
 function Tabs({
   className,
   ...props
@@ -13,7 +15,7 @@ function Tabs({
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-1", className)}
       {...props}
     />
   );
@@ -26,28 +28,30 @@ function TabsList({
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn(
-        "inline-flex w-fit items-center gap-1 rounded-lg bg-fill p-1",
-        className,
-      )}
+      className={cn("flex w-fit flex-wrap items-center gap-2", className)}
       {...props}
     />
   );
 }
 
+/* The brand kit's chip: outlined at rest, blue-tinted with a check when on. */
 function TabsTrigger({
   className,
+  children,
   ...props
 }: ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "rounded-md px-3 py-1.5 text-[13px] font-bold whitespace-nowrap text-t2 transition-[background-color,color] hover:text-t1 data-[state=active]:bg-card data-[state=active]:text-t1",
+        "group inline-flex h-8 items-center gap-2.5 whitespace-nowrap rounded-full border border-edge px-4 text-[14px] text-t2 transition-[background-color,border-color,color] hover:bg-fill hover:text-t1 data-[state=active]:border-accent-soft data-[state=active]:bg-accent-soft data-[state=active]:font-medium data-[state=active]:text-primary",
         className,
       )}
       {...props}
-    />
+    >
+      <CheckIcon className="hidden size-3.5 group-data-[state=active]:block" />
+      {children}
+    </TabsPrimitive.Trigger>
   );
 }
 

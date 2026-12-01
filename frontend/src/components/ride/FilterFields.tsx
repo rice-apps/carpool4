@@ -11,7 +11,6 @@ import { dayKey, formatDayLabel } from "@/lib/ride";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 
 import { MonthGrid } from "@/components/form/MonthGrid";
-import { CAPTION } from "@/components/form/classes";
 import {
   NativeDateInput,
   NativeSelect,
@@ -20,24 +19,30 @@ import {
 } from "@/components/form/controls";
 import { SelectorIcon, TripsIcon } from "@/components/icons";
 
+/* The kit's search field: a full pill with a quiet leading label. */
+const PILL =
+  "flex w-full min-w-0 rounded-full border border-edge bg-card transition-[border-color,box-shadow] hover:border-t3 disabled:opacity-60";
+const PILL_FOCUS =
+  "outline-none focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-accent/20";
+
 function Trigger({
   label,
+  muted,
   children,
-  glyph,
 }: {
   label: string;
+  muted: boolean;
   children: ReactNode;
-  glyph: ReactNode;
 }) {
   return (
-    <span className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5">
-      <span className="grid min-w-0 flex-1 gap-px text-left">
-        <span className={CAPTION}>{label}</span>
-        <span className="truncate text-[15px] font-semibold text-t1">
-          {children}
-        </span>
+    <span className="flex h-11 min-w-0 flex-1 items-center gap-3 pl-4 pr-4 text-left">
+      <span className="w-9 shrink-0 text-[14px] text-t3">{label}</span>
+      <span
+        className={`min-w-0 flex-1 truncate text-[16px] ${muted ? "text-t2" : "font-medium text-t1"}`}
+      >
+        {children}
       </span>
-      <span className="shrink-0 text-t2">{glyph}</span>
+      <SelectorIcon className="size-4 shrink-0 text-t3" />
     </span>
   );
 }
@@ -61,9 +66,10 @@ export function Leg({
     value: location.id,
     label: location.title,
   }));
+  const title = locations.find((item) => item.id === value)?.title;
   const trigger = (
-    <Trigger label={label} glyph={<SelectorIcon className="size-4" />}>
-      {locations.find((item) => item.id === value)?.title ?? ANYWHERE}
+    <Trigger label={label} muted={!title}>
+      {title ?? ANYWHERE}
     </Trigger>
   );
 
@@ -74,7 +80,7 @@ export function Leg({
       choices={choices}
       clearLabel={ANYWHERE}
       disabled={disabled}
-      className="flex min-w-0 flex-1 outline-none focus-visible:bg-fill"
+      className={`${PILL} ${PILL_FOCUS}`}
       onChange={onChange}
     >
       {trigger}
@@ -86,7 +92,7 @@ export function Leg({
       choices={choices}
       clearLabel={ANYWHERE}
       disabled={disabled}
-      className="relative flex min-w-0 flex-1"
+      className={`relative ${PILL}`}
       onChange={onChange}
     >
       {trigger}
@@ -105,10 +111,17 @@ export function DateField({
   const [open, setOpen] = useState(false);
   /* Search only covers upcoming rides, so past days can't be picked. */
   const today = dayKey(new Date());
+  /* The kit's chip: outlined while open-ended, blue-tinted once a day is set. */
+  const chip = `relative inline-flex h-8 items-center gap-2.5 rounded-full border px-4 text-[14px] transition-[background-color,border-color,box-shadow] ${
+    value
+      ? "border-accent-soft bg-accent-soft font-medium text-primary"
+      : "border-edge bg-card text-t2 hover:bg-fill hover:text-t1"
+  }`;
   const trigger = (
-    <Trigger label="Date" glyph={<TripsIcon className="size-4" />}>
+    <>
+      <TripsIcon className="size-4 shrink-0" />
       {value ? formatDayLabel(value) : "Any date"}
-    </Trigger>
+    </>
   );
 
   if (!desktop)
@@ -118,7 +131,7 @@ export function DateField({
         type="date"
         value={value}
         min={today}
-        className="relative flex min-w-0 flex-1"
+        className={chip}
         onChange={onChange}
       >
         {trigger}
@@ -129,7 +142,7 @@ export function DateField({
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         aria-label="Date"
-        className="flex min-w-0 flex-1 outline-none focus-visible:bg-fill"
+        className={`${chip} ${PILL_FOCUS}`}
       >
         {trigger}
       </Popover.Trigger>

@@ -38,7 +38,7 @@ export function RideRow({
     <Link
       href={rideHref(ride.id)}
       aria-label={`View ride from ${from} to ${to}, ${seats}`}
-      className="tt-row transition-[background-color] hover:bg-fill active:bg-fill"
+      className="tt-row transition-[background-color] duration-150 hover:bg-fill active:bg-fill"
     >
       <time className="tt-time">
         <b>
@@ -50,12 +50,12 @@ export function RideRow({
         <span className="tt-route flex flex-wrap items-baseline gap-x-1.5">
           <span className={`min-w-0 ${dimFrom ? "text-t3" : ""}`}>{from}</span>
           <span className={`min-w-0 ${dimTo ? "text-t3" : ""}`}>
-            <RouteArrowIcon className="mr-1.5 inline size-[0.95em] text-t3 [vertical-align:-0.1em]" />
+            <RouteArrowIcon className="mr-1.5 inline size-[0.9em] text-accent [vertical-align:-0.08em]" />
             {to}
           </span>
         </span>
         {sub && (
-          <span className="mt-0.5 block truncate text-[12px] text-t3">
+          <span className="block truncate text-[14px] leading-5 text-t2">
             {sub}
           </span>
         )}
@@ -98,11 +98,15 @@ export function DayGroup({
 
 export function PostFooter() {
   return (
-    <div className="tt-group mt-6">
-      <div className="tt-foot flex items-center gap-3 bg-card px-4 py-3">
-        <p className="min-w-0 flex-1 text-[13px] leading-snug text-t2">
-          Can't find a ride?
-        </p>
+    /*
+     * Tinted, not outlined: the outlined cards above are rides, this is not.
+     * 30px = the button's 18px end radius + its 12px inset, so the two nest.
+     */
+    <div className="mx-4 mt-5 flex items-center gap-3 rounded-[30px] bg-fill py-3 pl-5 pr-3 sm:mx-0">
+      <p className="min-w-0 flex-1 text-[15px] leading-[22px] text-t1">
+        Can’t find a ride?
+      </p>
+      <div>
         <Button asChild variant="outline" size="sm">
           <Link
             href="/rides/new?from=search"
@@ -120,13 +124,13 @@ export function RideRowSkeleton() {
   return (
     <div className="tt-row" aria-hidden="true">
       <span className="tt-time">
-        <span className="block h-[22px] w-12 rounded bg-fill" />
-        <span className="mt-0.5 block h-3 w-6 rounded bg-fill" />
+        <span className="block h-6 w-12 rounded-full bg-fill" />
+        <span className="mt-1 block h-3 w-6 rounded-full bg-fill" />
       </span>
-      <span className="min-w-0 flex-1 pt-0.5">
-        <span className="block h-3.5 w-44 rounded bg-fill" />
+      <span className="min-w-0 flex-1">
+        <span className="block h-4 w-44 rounded-full bg-fill" />
       </span>
-      <span className="block h-3 w-10 self-center rounded bg-fill" />
+      <span className="block h-3.5 w-12 rounded-full bg-fill" />
     </div>
   );
 }

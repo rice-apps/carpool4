@@ -9,18 +9,19 @@ import { OVERLAY } from "@/components/form/classes";
 export type Choice = { value: string; label: string };
 
 export const PANEL =
-  "z-50 overflow-hidden rounded-lg border bg-card shadow-overlay";
+  "z-50 overflow-hidden rounded-xl border border-edge bg-card shadow-overlay";
 
 // Radix rejects "" as a value.
 const EMPTY = "__empty";
 
-const FOCUS = "focus-within:bg-fill";
+const FOCUS =
+  "focus-within:border-accent focus-within:ring-[3px] focus-within:ring-accent/20";
 
 function Item({ value, children }: { value: string; children: ReactNode }) {
   return (
     <Select.Item
       value={value}
-      className="cursor-pointer select-none rounded-md px-2.5 py-2 text-[15px] outline-none data-[highlighted]:bg-fill data-[state=checked]:font-semibold"
+      className="cursor-pointer select-none rounded-lg px-3 py-2 text-[16px] leading-6 text-t1 outline-none data-[highlighted]:bg-fill data-[state=checked]:font-medium data-[state=checked]:text-primary"
     >
       <Select.ItemText>{children}</Select.ItemText>
     </Select.Item>

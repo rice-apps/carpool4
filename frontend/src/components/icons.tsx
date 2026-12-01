@@ -53,15 +53,6 @@ export function PersonIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function FeedbackIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <Glyph {...props}>
-      <path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3Z" />
-      <path d="M8 9h8M8 12.5h5" />
-    </Glyph>
-  );
-}
-
 export function RouteArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Glyph {...props}>
@@ -99,6 +90,22 @@ export function SwapIcon(props: SVGProps<SVGSVGElement>) {
     <Glyph strokeWidth={2.2} {...props}>
       <path d="M4.5 8.5h15M16 5 19.5 8.5M16 12 19.5 8.5" />
       <path d="M19.5 15.5h-15M8 12 4.5 15.5M8 19 4.5 15.5" />
+    </Glyph>
+  );
+}
+
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Glyph strokeWidth={2.4} {...props}>
+      <path d="m5.5 12.5 4.5 4.5 8.5-9.5" />
+    </Glyph>
+  );
+}
+
+export function CloseIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Glyph strokeWidth={2.2} {...props}>
+      <path d="m7 7 10 10M17 7 7 17" />
     </Glyph>
   );
 }

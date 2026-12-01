@@ -18,12 +18,12 @@ export function Notice({
     >
       <h2>{title}</h2>
       {children && (
-        <p className="mx-auto mt-1.5 max-w-sm text-pretty text-[14px] leading-snug text-t2">
+        <p className="mx-auto mt-2 max-w-sm text-pretty text-[15px] leading-[22px] text-t2">
           {children}
         </p>
       )}
       {action && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           {action}
         </div>
       )}

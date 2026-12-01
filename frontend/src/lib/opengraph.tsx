@@ -7,9 +7,11 @@ import { ImageResponse } from "next/og";
 
 export const OPENGRAPH_SIZE = { width: 1200, height: 630 };
 
-const INK = "#14171a";
-const MUTED = "#52585f";
-const BRAND = "#1f5d4c";
+const INK = "#000f1d";
+const NAVY = "#002140";
+const MUTED = "#44515d";
+/* The brand blue as is: these images only carry the logo and the route. */
+const BRAND_BLUE = "#38a6e7";
 
 const PADDING = 96;
 const WIDTH = OPENGRAPH_SIZE.width - PADDING * 2;
@@ -21,20 +23,12 @@ const asset = (path: string) =>
 
 const ARROW = `data:image/svg+xml;base64,${asset("app/icon.svg").toString("base64")}`;
 
-const fonts = [
-  {
-    name: "Schibsted Grotesk",
-    data: asset("fonts/SchibstedGrotesk-Regular.ttf"),
-    weight: 400 as const,
-    style: "normal" as const,
-  },
-  {
-    name: "Schibsted Grotesk",
-    data: asset("fonts/SchibstedGrotesk-ExtraBold.ttf"),
-    weight: 800 as const,
-    style: "normal" as const,
-  },
-];
+const fonts = ([400, 500, 700] as const).map((weight) => ({
+  name: "Roboto",
+  data: asset(`fonts/Roboto-${weight}.woff`),
+  weight,
+  style: "normal" as const,
+}));
 
 export function opengraphImage(card: ReactElement) {
   return new ImageResponse(card, { ...OPENGRAPH_SIZE, fonts });
@@ -47,9 +41,9 @@ const FRAME = {
   flexDirection: "column" as const,
   justifyContent: "center",
   alignItems: "flex-start",
-  background: "#f8f8f5",
+  background: "#ffffff",
   padding: PADDING,
-  fontFamily: "Schibsted Grotesk",
+  fontFamily: "Roboto",
 };
 
 function wordmark(fontSize: number) {
@@ -58,12 +52,12 @@ function wordmark(fontSize: number) {
       style={{
         display: "flex",
         fontSize,
-        fontWeight: 800,
-        letterSpacing: "-0.035em",
-        color: INK,
+        fontWeight: 700,
+        letterSpacing: "-0.02em",
+        color: NAVY,
       }}
     >
-      rice<span style={{ color: BRAND }}>carpool</span>
+      rice<span style={{ color: BRAND_BLUE, fontWeight: 400 }}>carpool</span>
     </div>
   );
 }
@@ -106,7 +100,7 @@ function routeSize(from: string, to: string) {
 
 export function rideCard(from: string, to: string, when: string) {
   const fontSize = routeSize(from, to);
-  const route = { fontSize, fontWeight: 800, color: INK };
+  const route = { fontSize, fontWeight: 500, color: INK };
   const arrow = Math.round(fontSize * 0.875);
 
   return (

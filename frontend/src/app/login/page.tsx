@@ -70,10 +70,10 @@ function SignIn() {
   if (loading || session) return <LoadingScreen />;
 
   return (
-    <div className="mx-auto w-full max-w-measure px-4 py-10">
+    <div className="mx-auto w-full max-w-measure px-4 pb-10 pt-4 sm:pt-6">
       <BackLink href="/">Find a ride</BackLink>
-      <h1 className="mt-5">Sign in</h1>
-      <p className="mt-1 text-pretty text-[15px] leading-snug text-t2">
+      <h1 className="mt-6">Sign in</h1>
+      <p className="mt-1 text-pretty text-[15px] leading-[22px] text-t2">
         {reasonFor(next)}
       </p>
 
@@ -87,7 +87,7 @@ function SignIn() {
       </Button>
 
       {error && (
-        <p className="mt-3 text-[14px] text-destructive" role="alert">
+        <p className="mt-3 text-[14px] leading-6 text-destructive" role="alert">
           {error}
         </p>
       )}

@@ -36,7 +36,6 @@ import {
 import { BackLink } from "@/components/BackLink";
 import { PageShell } from "@/components/PageShell";
 import { RequireProfile } from "@/components/RouteGate";
-import { CAPTION } from "@/components/form/classes";
 import { RouteArrowIcon } from "@/components/icons";
 import { Clock } from "@/components/ride/Clock";
 import {
@@ -80,9 +79,9 @@ function actionNote({
 
 function Pair({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="border-t px-4 py-3 first:border-t-0">
-      <dt className={CAPTION}>{label}</dt>
-      <dd className="mt-1 text-[15px] leading-snug">{children}</dd>
+    <div className="flex gap-4 border-t px-4 py-3 first:border-t-0">
+      <dt className="w-24 shrink-0 text-[14px] leading-[22px] text-t3">{label}</dt>
+      <dd className="min-w-0 flex-1 text-[15px] leading-[22px]">{children}</dd>
     </div>
   );
 }
@@ -92,13 +91,13 @@ function Phone({ value }: { value: string }) {
   const shown = formatPhone(value);
   if (!dial) {
     return (
-      <span className="py-0.5 text-[14px] font-semibold text-t1">{shown}</span>
+      <span className="py-0.5 text-[14px] text-t1">{shown}</span>
     );
   }
   return (
     <a
       href={dial}
-      className="py-0.5 text-[14px] font-semibold text-primary"
+      className="py-0.5 text-[14px] font-medium text-accent hover:underline"
       data-numeric
     >
       {shown}
@@ -109,7 +108,7 @@ function Phone({ value }: { value: string }) {
 function Section({
   title,
   children,
-  className = "mt-3",
+  className = "mt-1",
 }: {
   title: ReactNode;
   children: ReactNode;
@@ -219,30 +218,30 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
   return (
     <PageShell>
-      <div className="px-4 pt-4 sm:px-0">
+      <div className="px-4 pt-4 sm:px-0 sm:pt-6">
         <BackLink href="/">Find a ride</BackLink>
 
-        <h1 className="mt-2.5 leading-tight">
+        <h1 className="mt-3">
           {from}
-          <RouteArrowIcon className="mx-1.5 inline size-[0.8em] text-t3 [vertical-align:-0.02em]" />
+          <RouteArrowIcon className="mx-2 inline size-[0.7em] text-accent [vertical-align:-0.02em]" />
           {to}
         </h1>
-        <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <time className="text-[18px] font-bold tracking-[-0.035em]">
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <time className="text-[16px] font-medium leading-6 text-primary">
             <Clock value={formatTimeOfDay(ride)} />
           </time>
-          <span className="text-[14px] text-t2">
+          <span className="text-[15px] leading-6 text-t2">
             {departs ? relativeDayLabel(dayKey(departs)) : "Time unavailable"}
           </span>
         </p>
       </div>
 
-      <Section title="Ride details" className="mt-5">
+      <Section title="Ride details" className="mt-1">
         <dl>
           <Pair label="Leaving from">
             <span className="font-medium">{from}</span>
             {ride.departureLocation?.address && (
-              <span className="mt-0.5 block text-[13px] text-t2">
+              <span className="block text-[14px] leading-5 text-t2">
                 {ride.departureLocation.address}
               </span>
             )}
@@ -250,7 +249,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
           <Pair label="Going to">
             <span className="font-medium">{to}</span>
             {ride.arrivalLocation?.address && (
-              <span className="mt-0.5 block text-[13px] text-t2">
+              <span className="block text-[14px] leading-5 text-t2">
                 {ride.arrivalLocation.address}
               </span>
             )}
@@ -262,7 +261,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.notes && (
         <Section title="Notes from the organizer">
-          <p className="whitespace-pre-wrap break-words px-4 py-2.5 text-[15px] leading-snug">
+          <p className="whitespace-pre-wrap break-words px-4 py-3 text-[15px] leading-[22px]">
             {ride.notes}
           </p>
         </Section>
@@ -277,10 +276,10 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                 key={rider.id}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="min-w-0 max-w-full break-words text-[15px] font-medium">
+                  <span className="min-w-0 max-w-full break-words text-[15px] font-medium leading-[22px]">
                     {rider.firstName} {rider.lastName}
                   </span>
-                  <span className="shrink-0 text-[13px] text-t2">
+                  <span className="shrink-0 text-[14px] text-t3">
                     {rider.id === ride.owner?.id
                       ? "Organizer"
                       : rider.id === session.user.id
@@ -294,7 +293,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                     {rider.email && (
                       <a
                         href={`mailto:${rider.email}`}
-                        className="break-all py-0.5 text-[13px] text-primary underline"
+                        className="break-all py-0.5 text-[14px] text-accent hover:underline"
                       >
                         {rider.email}
                       </a>
@@ -309,11 +308,11 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {!session && state === "open" && (
         <Section title="Join this ride">
-          <div className="px-4 py-3">
-            <p className="text-[14px] leading-snug text-t2">
+          <div className="px-4 py-4">
+            <p className="text-[15px] leading-[22px] text-t2">
               Sign in with your Rice Google account to join.
             </p>
-            <Button asChild className="mt-3">
+            <Button asChild className="mt-4">
               <Link href={`/login?next=${encodeURIComponent(`/rides/${code}`)}`}>
                 Sign in to join
               </Link>
@@ -324,19 +323,21 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {session && ride.status !== RideStatus.CANCELLED && (
         <RequireProfile>
-          <div className="mt-6 px-4 sm:px-0">
+          <div className="mt-5 px-4 sm:px-0">
             {actionBlurb && (
-              <p className="text-[14px] leading-snug text-t2">{actionBlurb}</p>
+              <p className="text-[15px] leading-[22px] text-t2">
+                {actionBlurb}
+              </p>
             )}
             {notificationBlurb && (
               <p
-                className={`text-[13px] leading-snug text-t2 ${actionBlurb ? "mt-2" : ""}`}
+                className={`text-[14px] leading-5 text-t3 ${actionBlurb ? "mt-1" : ""}`}
               >
                 {notificationBlurb}
               </p>
             )}
             <div
-              className={`flex flex-wrap items-center gap-2 ${actionBlurb || notificationBlurb ? "mt-3.5" : ""}`}
+              className={`flex flex-wrap items-center gap-3 ${actionBlurb || notificationBlurb ? "mt-4" : ""}`}
             >
               {isOwner ? (
                 <>
@@ -405,7 +406,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
 
       {actionError && (
         <p
-          className="px-4 pt-3 text-[14px] text-destructive sm:px-0"
+          className="px-4 pt-3 text-[14px] leading-6 text-destructive sm:px-0"
           role="alert"
         >
           {actionError}

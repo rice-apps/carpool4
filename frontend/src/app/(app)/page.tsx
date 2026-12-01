@@ -146,7 +146,10 @@ export default function HomePage() {
       />
 
       {locations.error && (
-        <p className="px-4 py-2 text-[13px] text-destructive" role="alert">
+        <p
+          className="px-4 pt-3 text-[14px] text-destructive sm:px-0"
+          role="alert"
+        >
           {requestErrorMessage(
             locations.error,
             "Getting locations",
@@ -154,7 +157,7 @@ export default function HomePage() {
           )}{" "}
           <button
             onClick={() => void locations.refetch()}
-            className="underline"
+            className="font-medium underline"
           >
             Try again
           </button>
@@ -190,7 +193,7 @@ export default function HomePage() {
         </Notice>
       ) : days.length ? (
         <>
-          <p className="px-4 pb-1 text-[12px] text-t2">
+          <p className="px-4 pt-3 text-[12px] leading-4 text-t3 sm:px-0">
             All times are in local Houston time.
           </p>
           {days.map((day) => (
