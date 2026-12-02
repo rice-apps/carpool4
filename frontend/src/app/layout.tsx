@@ -5,6 +5,7 @@ import { Roboto } from "next/font/google";
 
 import "./globals.css";
 
+import { Analytics } from "@/components/Analytics";
 import { AppShell } from "@/components/AppShell";
 
 import { SITE } from "@/lib/site";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
