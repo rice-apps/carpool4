@@ -104,6 +104,18 @@ test("guests filter rides, recover from an empty result, and sign in to join", a
   await expect(
     page.getByRole("heading", { name: "No rides on this route yet" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page.getByLabel("From", { exact: true })).toHaveText(
+    /Anywhere/,
+  );
+  await expect(
+    page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Clear filters" }),
+  ).toHaveCount(0);
+
+  await chooseLocation(page, "From", airport.title);
   await chooseLocation(page, "To", rice.title);
   await page
     .getByRole("button", { name: "Swap departure and arrival" })

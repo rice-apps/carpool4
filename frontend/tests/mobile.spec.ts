@@ -44,6 +44,47 @@ test("ride filters survive returning from a ride and reloading", async ({ page }
   await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
 });
 
+test("clear filters resets the route and date while rides still show", async ({
+  page,
+}) => {
+  await mockServices(page, { value: true });
+  await page.goto("/");
+  const clear = page.getByRole("button", { name: "Clear filters" });
+  await expect(
+    page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+  await expect(clear).toHaveCount(0);
+
+  const date = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+  }).format(new Date(trip.departureTime));
+  await page.getByLabel("Date", { exact: true }).fill(date);
+  await expect(
+    page.getByRole("button", { name: "Show any date" }),
+  ).toBeVisible();
+  await expect(clear).toHaveCount(0);
+
+  await page.getByLabel("From", { exact: true }).selectOption(rice.id);
+  await page.getByLabel("To", { exact: true }).selectOption(airport.id);
+  await expect(
+    page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+
+  await clear.click();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue("");
+  await expect(clear).toHaveCount(0);
+  await expect(page.getByLabel("From", { exact: true })).toBeFocused();
+
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "View ride from Rice to IAH" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
+  await expect(clear).toHaveCount(0);
+});
+
 for (const width of [320, 375, 568]) {
   test(`long rider names fit the ride details at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 568 });

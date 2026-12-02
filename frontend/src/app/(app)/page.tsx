@@ -76,6 +76,11 @@ export default function HomePage() {
     }
   }
 
+  const hasFilters = Boolean(from || to || date);
+  function clearFilters() {
+    updateFilters({ from: "", to: "", date: "" });
+  }
+
   const bounds = dayBounds(date);
   const rides = useQuery(listRides, {
     departureLocationId: from || undefined,
@@ -143,6 +148,7 @@ export default function HomePage() {
         onTo={(to) => updateFilters({ ...filters, to })}
         onDate={(date) => updateFilters({ ...filters, date })}
         onSwap={() => updateFilters({ from: to, to: from, date })}
+        onClear={clearFilters}
       />
 
       {locations.error && (
@@ -225,11 +231,8 @@ export default function HomePage() {
                   Post a ride
                 </Link>
               </Button>
-              {(from || to || date) && (
-                <Button
-                  variant="outline"
-                  onClick={() => updateFilters({ from: "", to: "", date: "" })}
-                >
+              {hasFilters && (
+                <Button variant="outline" onClick={clearFilters}>
                   Show all rides
                 </Button>
               )}
