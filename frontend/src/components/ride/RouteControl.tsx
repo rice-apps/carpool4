@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import type { Location } from "@/gen/carpool/v1/ride_pb";
 
 import { CloseIcon, SwapIcon } from "@/components/icons";
@@ -16,6 +18,7 @@ type Props = {
   onTo: (value: string) => void;
   onDate: (value: string) => void;
   onSwap: () => void;
+  onClear: () => void;
 };
 
 export function RouteControl({
@@ -28,9 +31,13 @@ export function RouteControl({
   onTo,
   onDate,
   onSwap,
+  onClear,
 }: Props) {
+  const root = useRef<HTMLDivElement>(null);
+  const showClear = Boolean(from || to);
+
   return (
-    <div className="px-4 pb-1 pt-4 sm:px-0 sm:pt-6">
+    <div ref={root} className="px-4 pb-1 pt-4 sm:px-0 sm:pt-6">
       <div className="flex items-center gap-2">
         <div className="grid min-w-0 flex-1 gap-2">
           <Leg
@@ -68,6 +75,20 @@ export function RouteControl({
             className="flex size-8 items-center justify-center rounded-full text-t2 transition-colors hover:bg-fill hover:text-t1"
           >
             <CloseIcon className="size-4" />
+          </button>
+        )}
+        {showClear && (
+          <button
+            type="button"
+            onClick={() => {
+              onClear();
+              root.current
+                ?.querySelector<HTMLElement>('[aria-label="From"]')
+                ?.focus();
+            }}
+            className="-mr-3 ml-auto flex h-8 shrink-0 items-center rounded-full px-3 text-[14px] text-t2 transition-colors hover:bg-fill hover:text-t1"
+          >
+            Clear filters
           </button>
         )}
       </div>
