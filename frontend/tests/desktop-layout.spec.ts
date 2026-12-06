@@ -31,6 +31,37 @@ for (const height of [320, 900]) {
   });
 }
 
+test("the destination menu scrolls only when the locations exceed the available space", async ({ page }) => {
+  const locations = Array.from({ length: 12 }, (_, index) => ({
+    id: String(index + 1),
+    title: `Location ${index + 1}`,
+  }));
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await mockServices(page, { value: true });
+  await page.route("**/ListLocations", (route) => route.fulfill({ json: { locations } }));
+  await signInAsFixture(page);
+  await page.goto("/rides/new");
+
+  const destination = page.getByRole("combobox", { name: "Going to" });
+  const menu = page.getByRole("listbox");
+  const first = page.getByRole("option", { name: "Location 1", exact: true });
+  const last = page.getByRole("option", { name: "Location 12", exact: true });
+  await destination.click();
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(last).not.toBeInViewport();
+  await menu.hover();
+  await page.mouse.wheel(0, 600);
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await last.click();
+  await expect(destination).toHaveText("Location 12");
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await destination.click();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(last).toBeInViewport({ ratio: 1 });
+});
+
 test("the cancel-ride dialog preserves page alignment", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 320 });
   await mockServices(page, { value: true }, { role: "owner" });
