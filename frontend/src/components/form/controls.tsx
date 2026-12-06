@@ -63,9 +63,12 @@ export function PopupSelect({
           position="popper"
           sideOffset={6}
           className={PANEL}
-          style={{ minWidth: "var(--radix-select-trigger-width)" }}
+          style={{
+            minWidth: "var(--radix-select-trigger-width)",
+            maxHeight: "var(--radix-select-content-available-height)",
+          }}
         >
-          <Select.Viewport className="p-1">
+          <Select.Viewport className="p-1" style={{ scrollbarWidth: "thin" }}>
             {clearLabel && <Item value={EMPTY}>{clearLabel}</Item>}
             {choices.map((choice) => (
               <Item key={choice.value} value={choice.value}>
