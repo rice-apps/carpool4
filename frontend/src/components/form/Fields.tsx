@@ -233,7 +233,7 @@ function timeOptions(current: string): string[] {
 
 type DateTimeProps = {
   label: string;
-  /** A local "YYYY-MM-DDTHH:mm", or "" when unset. */
+  /** Houston "YYYY-MM-DDTHH:mm", or "" when unset. */
   value: string;
   /** Earliest allowed value, in the same shape. */
   min: string;

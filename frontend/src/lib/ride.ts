@@ -12,7 +12,7 @@ export const DISPLAY_ZONE = "America/Chicago";
 
 const zoneClock = new Intl.DateTimeFormat("en-US", {
   timeZone: DISPLAY_ZONE,
-  hour12: false,
+  hourCycle: "h23",
   year: "numeric",
   month: "2-digit",
   day: "2-digit",
@@ -37,7 +37,7 @@ function zoneOffsetMs(at: Date): number {
     readParts(parts, "year"),
     readParts(parts, "month") - 1,
     readParts(parts, "day"),
-    readParts(parts, "hour") % 24,
+    readParts(parts, "hour"),
     readParts(parts, "minute"),
     readParts(parts, "second"),
   );
@@ -125,13 +125,23 @@ const DAY_KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export function dayKey(date: Date): string {
+/** Houston wall time as "YYYY-MM-DDTHH:mm", the datetime-local shape. */
+export function houstonDateTime(date: Date): string {
   const parts = zoneClock.formatToParts(date);
-  return [
-    readParts(parts, "year"),
-    pad(readParts(parts, "month")),
-    pad(readParts(parts, "day")),
-  ].join("-");
+  const field = (type: string) => pad(readParts(parts, type));
+  return `${field("year")}-${field("month")}-${field("day")}T${field("hour")}:${field("minute")}`;
+}
+
+/** Inverse of houstonDateTime; null if malformed or skipped by daylight saving. */
+export function parseHoustonDateTime(value: string): Date | null {
+  const [y, m, d, h, min] = value.split(/[-T:]/).map(Number);
+  if (Number.isNaN(Date.UTC(y, m - 1, d, h, min))) return null;
+  const at = zonedInstant(y, m, d, h, min, 0, 0);
+  return houstonDateTime(at) === value ? at : null;
+}
+
+export function dayKey(date: Date): string {
+  return houstonDateTime(date).slice(0, 10);
 }
 
 /** Calendar arithmetic on a day key. UTC has no daylight saving, so this is exact. */
@@ -227,19 +237,6 @@ export function timeOfDay(ride: Ride): { clock: string; meridiem: string } {
 export function formatTimeOfDay(ride: Ride): string {
   const { clock, meridiem } = timeOfDay(ride);
   return meridiem ? `${clock} ${meridiem}` : clock;
-}
-
-/**
- * Feeds a datetime-local input, which is unavoidably in the browser's own zone.
- * Posting therefore still happens in local time; only display is pinned.
- */
-export function localDateTime(date: Date): string {
-  const day = [
-    date.getFullYear(),
-    pad(date.getMonth() + 1),
-    pad(date.getDate()),
-  ];
-  return `${day.join("-")}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function rideCardText(

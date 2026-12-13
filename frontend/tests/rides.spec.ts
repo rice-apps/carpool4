@@ -183,6 +183,36 @@ test("mobile posting validates the route and saves the form fields", async ({
   ).toBeVisible();
 });
 
+test.describe("from the West Coast", () => {
+  test.use({ timezoneId: "America/Los_Angeles" });
+
+  test("rides are posted, read and edited in Houston time", async ({
+    page,
+  }) => {
+    const calls = await mockServices(page, { value: true });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await signInAsFixture(page);
+    await page.goto("/rides/new");
+    await page.getByLabel("Leaving from").selectOption(rice.id);
+    await page.getByLabel("Going to").selectOption(airport.id);
+    await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
+    await page.getByLabel("Total seats, including you").fill("4");
+    await page.getByRole("button", { name: "Post ride", exact: true }).click();
+
+    // 2 PM CST, not 2 PM Pacific.
+    await expect(page).toHaveURL(ridePath);
+    expect(calls.created[0].departureTime).toBe("2099-11-20T20:00:00Z");
+    await expect(
+      page.getByRole("main").getByText("2:00 PM", { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Edit ride", exact: true }).click();
+    await expect(page.getByLabel("Departure date and time")).toHaveValue(
+      "2099-11-20T14:00",
+    );
+  });
+});
+
 test("joining shows contact details and allows leaving", async ({ page }) => {
   const calls = await mockServices(page, { value: true });
   await signInAsFixture(page);

@@ -13,6 +13,8 @@ import {
   formatDayLabel,
   formatTimeOfDay,
   groupRidesByDay,
+  houstonDateTime,
+  parseHoustonDateTime,
   relativeDayLabel,
   rideCardText,
   seatDetail,
@@ -104,6 +106,21 @@ test("day keys follow Houston, not the machine's own zone", () => {
   assert.equal(dayKey(new Date("2026-12-19T05:30:00Z")), "2026-12-18");
   // 06:30 UTC has crossed midnight there.
   assert.equal(dayKey(new Date("2026-12-19T06:30:00Z")), "2026-12-19");
+});
+
+test("form times are Houston wall times, and the skipped DST hour is refused", () => {
+  const fivePm = new Date("2026-12-18T23:00:00Z");
+  assert.equal(houstonDateTime(fivePm), "2026-12-18T17:00");
+  assert.equal(
+    parseHoustonDateTime("2026-12-18T17:00")?.toISOString(),
+    fivePm.toISOString(),
+  );
+  assert.equal(
+    houstonDateTime(new Date("2026-12-19T06:00:00Z")),
+    "2026-12-19T00:00",
+  );
+  assert.equal(parseHoustonDateTime("2026-03-08T02:30"), null);
+  assert.equal(parseHoustonDateTime("2026-02-30T12:00"), null);
 });
 
 test("day bounds wrap a Houston day, in standard time and in daylight time", () => {
