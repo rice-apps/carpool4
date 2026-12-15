@@ -190,6 +190,7 @@ test.describe("from the West Coast", () => {
     page,
   }) => {
     const calls = await mockServices(page, { value: true });
+    // Phone width renders native selects, which selectOption can drive.
     await page.setViewportSize({ width: 375, height: 812 });
     await signInAsFixture(page);
     await page.goto("/rides/new");

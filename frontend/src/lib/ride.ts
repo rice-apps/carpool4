@@ -132,12 +132,38 @@ export function houstonDateTime(date: Date): string {
   return `${field("year")}-${field("month")}-${field("day")}T${field("hour")}:${field("minute")}`;
 }
 
-/** Inverse of houstonDateTime; null if malformed or skipped by daylight saving. */
-export function parseHoustonDateTime(value: string): Date | null {
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Inverse of houstonDateTime; null if malformed or skipped by daylight saving.
+ * A wall time the fall-back hour repeats names two instants: the first is
+ * chosen unless it has already passed, in which case the second, still ahead,
+ * is the one meant.
+ */
+export function parseHoustonDateTime(
+  value: string,
+  now: Date = new Date(),
+): Date | null {
   const [y, m, d, h, min] = value.split(/[-T:]/).map(Number);
   if (Number.isNaN(Date.UTC(y, m - 1, d, h, min))) return null;
   const at = zonedInstant(y, m, d, h, min, 0, 0);
-  return houstonDateTime(at) === value ? at : null;
+  if (houstonDateTime(at) !== value) return null;
+  if (at.getTime() <= now.getTime()) {
+    const repeat = new Date(at.getTime() + HOUR_MS);
+    if (houstonDateTime(repeat) === value) return repeat;
+  }
+  return at;
+}
+
+/**
+ * The earliest wall time a departure picker should offer. During the first
+ * pass of the fall-back hour every minute of that hour comes around again, so
+ * the floor drops to the top of the hour; submit still checks the instant.
+ */
+export function earliestHoustonDateTime(now: Date = new Date()): string {
+  const wall = houstonDateTime(now);
+  const repeats = houstonDateTime(new Date(now.getTime() + HOUR_MS)) === wall;
+  return repeats ? `${wall.slice(0, 14)}00` : wall;
 }
 
 export function dayKey(date: Date): string {

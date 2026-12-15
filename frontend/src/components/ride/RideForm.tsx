@@ -25,6 +25,7 @@ import { requestErrorMessage } from "@/lib/requestError";
 import { rideHref } from "@/lib/rideLink";
 import {
   departureTime,
+  earliestHoustonDateTime,
   houstonDateTime,
   parseHoustonDateTime,
 } from "@/lib/ride";
@@ -180,7 +181,7 @@ export function RideForm({
           <DateTimeField
             label="Departure date and time"
             value={when}
-            min={houstonDateTime(new Date())}
+            min={earliestHoustonDateTime()}
             onChange={setWhen}
           />
           <TextField
