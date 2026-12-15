@@ -13,6 +13,9 @@ import {
   formatDayLabel,
   formatTimeOfDay,
   groupRidesByDay,
+  earliestHoustonDateTime,
+  houstonDateTime,
+  parseHoustonDateTime,
   relativeDayLabel,
   rideCardText,
   seatDetail,
@@ -104,6 +107,52 @@ test("day keys follow Houston, not the machine's own zone", () => {
   assert.equal(dayKey(new Date("2026-12-19T05:30:00Z")), "2026-12-18");
   // 06:30 UTC has crossed midnight there.
   assert.equal(dayKey(new Date("2026-12-19T06:30:00Z")), "2026-12-19");
+});
+
+test("form times are Houston wall times, and the skipped DST hour is refused", () => {
+  const fivePm = new Date("2026-12-18T23:00:00Z");
+  const dayBefore = new Date("2026-12-17T23:00:00Z");
+  assert.equal(houstonDateTime(fivePm), "2026-12-18T17:00");
+  assert.equal(
+    parseHoustonDateTime("2026-12-18T17:00", dayBefore)?.toISOString(),
+    fivePm.toISOString(),
+  );
+  assert.equal(
+    houstonDateTime(new Date("2026-12-19T06:00:00Z")),
+    "2026-12-19T00:00",
+  );
+  assert.equal(parseHoustonDateTime("2026-03-08T02:30"), null);
+  assert.equal(parseHoustonDateTime("2026-02-30T12:00"), null);
+});
+
+test("a repeated fall-back time resolves to the pass still ahead", () => {
+  // 1 Nov 2026: 01:00 CDT is 06:00Z; the clock falls back and 01:00 CST is 07:00Z.
+  const firstPass = new Date("2026-11-01T06:10:00Z"); // 01:10 CDT
+  const secondPass = new Date("2026-11-01T07:15:00Z"); // 01:15 CST
+  assert.equal(
+    parseHoustonDateTime("2026-11-01T01:30", firstPass)?.toISOString(),
+    "2026-11-01T06:30:00.000Z",
+  );
+  assert.equal(
+    parseHoustonDateTime("2026-11-01T01:30", secondPass)?.toISOString(),
+    "2026-11-01T07:30:00.000Z",
+  );
+  // An unrepeated time in the past stays in the past, for submit to refuse.
+  assert.equal(
+    parseHoustonDateTime("2026-11-01T00:30", secondPass)?.toISOString(),
+    "2026-11-01T05:30:00.000Z",
+  );
+});
+
+test("the picker floor drops to the top of the hour only on its first pass", () => {
+  assert.equal(
+    earliestHoustonDateTime(new Date("2026-11-01T06:45:00Z")),
+    "2026-11-01T01:00",
+  );
+  assert.equal(
+    earliestHoustonDateTime(new Date("2026-11-01T07:15:00Z")),
+    "2026-11-01T01:15",
+  );
 });
 
 test("day bounds wrap a Houston day, in standard time and in daylight time", () => {

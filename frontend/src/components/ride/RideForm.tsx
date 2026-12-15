@@ -23,7 +23,12 @@ import {
 import { useEmailNotifications } from "@/hooks/useEmailNotifications";
 import { requestErrorMessage } from "@/lib/requestError";
 import { rideHref } from "@/lib/rideLink";
-import { departureTime, localDateTime } from "@/lib/ride";
+import {
+  departureTime,
+  earliestHoustonDateTime,
+  houstonDateTime,
+  parseHoustonDateTime,
+} from "@/lib/ride";
 
 import { BackLink } from "@/components/BackLink";
 import { PageShell } from "@/components/PageShell";
@@ -55,9 +60,9 @@ export function RideForm({
   const submitting = useRef(false);
   const [from, setFrom] = useState(ride?.departureLocation?.id || "");
   const [to, setTo] = useState(ride?.arrivalLocation?.id || "");
-  const [when, setWhen] = useState(
-    ride && departureTime(ride) ? localDateTime(departureTime(ride)!) : "",
-  );
+  const original = ride ? departureTime(ride) : null;
+  const originalWhen = original ? houstonDateTime(original) : "";
+  const [when, setWhen] = useState(originalWhen);
   const [capacity, setCapacity] = useState(ride?.capacity || 4);
   const [notes, setNotes] = useState(ride?.notes || "");
   const [phone, setPhone] = useState("");
@@ -79,18 +84,14 @@ export function RideForm({
     event.preventDefault();
     if (submitting.current) return;
     setError("");
-    const departure = new Date(when);
+    // Re-parsing an untouched time could pick the wrong pass of a fall-back hour.
+    const departure =
+      original && when === originalWhen ? original : parseHoustonDateTime(when);
     if (!from || !to) return setError("Choose both locations.");
     if (from === to)
       return setError("Choose different departure and arrival locations.");
-    if (
-      !when ||
-      Number.isNaN(departure.getTime()) ||
-      departure.getTime() <= Date.now()
-    )
+    if (!departure || departure.getTime() <= Date.now())
       return setError("Choose a future departure time.");
-    if (localDateTime(departure) !== when)
-      return setError("Choose a valid local departure time.");
     if (!Number.isInteger(capacity) || capacity < minCapacity)
       return setError(
         `Capacity must be at least ${minCapacity}, including everyone already on this ride.`,
@@ -180,7 +181,7 @@ export function RideForm({
           <DateTimeField
             label="Departure date and time"
             value={when}
-            min={localDateTime(new Date())}
+            min={earliestHoustonDateTime()}
             onChange={setWhen}
           />
           <TextField
