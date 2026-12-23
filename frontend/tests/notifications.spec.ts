@@ -17,7 +17,7 @@ test("organizers see email information when posting, editing, and cancelling", a
   await expect(page.getByText("You’ll get an email when someone joins or leaves your ride.")).toBeVisible();
 
   await page.goto(`${ridePath}/edit`);
-  await expect(page.getByText("Riders will be notified if you change the route or departure time.")).toBeVisible();
+  await expect(page.getByText("Riders will get an email if you change the route or departure time.")).toBeVisible();
 
   await page.goto(ridePath);
   await page.getByRole("button", { name: "Cancel ride", exact: true }).click();
@@ -29,7 +29,7 @@ test("joining explains which ride events send emails", async ({ page }) => {
   await notificationSettings(page, true);
   await signInAsFixture(page);
   await page.goto(ridePath);
-  await expect(page.getByText("You and the other riders will get an email when you join.")).toBeVisible();
+  await expect(page.getByText("Everyone on this ride will get an email when you join. You’ll see each other’s contact info on this page.")).toBeVisible();
   await page.getByRole("button", { name: "Join this ride", exact: true }).click();
   await expect(page.getByText("You’ll get emails when someone joins or leaves, the route or departure time changes, or the ride is canceled.")).toBeVisible();
 });
@@ -54,7 +54,7 @@ for (const unavailable of ["disabled", "failed", "missing", "invalid", "loading"
     await page.goto(`${ridePath}/edit`);
     await expect(page.getByRole("heading", { name: "Edit your ride" })).toBeVisible();
     await expect(page.getByText("Contact riders directly about your changes.")).toHaveCount(0);
-    await expect(page.getByText("Riders will be notified if you change the route or departure time.")).toHaveCount(0);
+    await expect(page.getByText("Riders will get an email if you change the route or departure time.")).toHaveCount(0);
 
     await page.goto(ridePath);
     await page.getByRole("button", { name: "Cancel ride", exact: true }).click();

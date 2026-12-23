@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { useAuth } from "@/lib/auth";
@@ -102,13 +101,6 @@ function SignIn() {
           {error}
         </p>
       )}
-
-      <Link
-        href="/privacy"
-        className="mt-3 block w-fit text-[14px] font-medium text-accent underline"
-      >
-        Privacy Policy
-      </Link>
     </div>
   );
 }

@@ -57,17 +57,20 @@ import {
 import { Button } from "@/components/ui/button";
 
 /**
- * A departed ride needs a line because its action buttons are disabled.
- * Otherwise, the buttons already describe the action.
+ * A departed ride needs a line because its action buttons are disabled. An
+ * open ride says what joining shows to the other riders. Otherwise, the
+ * buttons already describe the action.
  */
 function actionNote({
   isMember,
   canChange,
   state,
+  emailNotifications,
 }: {
   isMember: boolean;
   canChange: boolean;
   state: ReturnType<typeof rideState>;
+  emailNotifications: boolean;
 }): string | null {
   if (isMember)
     return canChange
@@ -75,7 +78,9 @@ function actionNote({
       : "This ride has departed, so it can no longer be changed.";
   if (state === "past") return "This ride is in the past.";
   if (state === "open")
-    return "If you join, people on this ride can see your Rice email and phone number, even after the ride ends or is canceled.";
+    return emailNotifications
+      ? "Everyone on this ride will get an email when you join. You’ll see each other’s contact info on this page."
+      : "Once you join, you’ll see each other’s contact info on this page.";
   return null;
 }
 
@@ -201,6 +206,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
     isMember: isOwner || isRider,
     canChange,
     state,
+    emailNotifications,
   });
   let notificationBlurb: string | null = null;
   if (emailNotifications && canChange) {
@@ -209,8 +215,6 @@ function RideDetails({ id, code }: { id: string; code: string }) {
     } else if (isRider) {
       notificationBlurb =
         "You’ll get emails when someone joins or leaves, the route or departure time changes, or the ride is canceled.";
-    } else if (state === "open") {
-      notificationBlurb = "You and the other riders will get an email when you join.";
     }
   }
   const pending = join.isPending || leave.isPending || cancel.isPending;

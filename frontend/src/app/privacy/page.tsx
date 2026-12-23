@@ -10,18 +10,29 @@ export const metadata: Metadata = {
     "What information Rice Carpool collects, who can see it and how to delete it.",
 };
 
+function Heading({ children }: { children: string }) {
+  return <h2 className="mt-8 border-b pb-2">{children}</h2>;
+}
+
 export default function PrivacyPage() {
   return (
     <PageShell>
       <PageHeading title="Privacy Policy">Last updated December 23, 2026</PageHeading>
-      <article className="mt-5 space-y-3 px-4 text-pretty text-[15px] leading-6 sm:px-0 [&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_h2]:mt-6 [&_li]:mt-1 [&_ul]:list-disc [&_ul]:pl-5">
-        <p>
+      <article
+        className={[
+          "mt-4 px-4 text-pretty text-[15px] leading-[22px] sm:px-0",
+          "[&>*+p]:mt-3 [&>*+ul]:mt-3 [&>p]:max-w-prose [&>ul]:max-w-prose",
+          "[&_li]:mt-1 [&_ul]:list-disc [&_ul]:pl-5",
+          "[&_a]:font-medium [&_a]:text-accent [&_a]:underline [&_a]:decoration-accent/40 [&_a]:decoration-1 [&_a]:transition-colors [&_a:hover]:decoration-accent",
+        ].join(" ")}
+      >
+        <p className="text-[16px] leading-6">
           This policy explains what information Rice Carpool collects, who
           can see it and how to delete it. RiceApps, a student organization
           at Rice University, runs Rice Carpool.
         </p>
 
-        <h2>What information do we collect?</h2>
+        <Heading>What information do we collect?</Heading>
         <ul>
           <li>
             <strong>When you sign in with Google:</strong> your Google account
@@ -38,7 +49,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2>Who can see your information?</h2>
+        <Heading>Who can see your information?</Heading>
         <ul>
           <li>
             <strong>Anyone</strong> can see the route, departure time and
@@ -57,7 +68,7 @@ export default function PrivacyPage() {
         </ul>
         <p>You only need a phone number to post a ride.</p>
 
-        <h2>How do we use and share your information?</h2>
+        <Heading>How do we use and share your information?</Heading>
         <p>
           We use Google sign-in to confirm you have a Rice account. We follow
           the{" "}
@@ -87,7 +98,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2>How do we protect your information?</h2>
+        <Heading>How do we protect your information?</Heading>
         <ul>
           <li>We encrypt all connections to the site with HTTPS.</li>
           <li>
@@ -105,7 +116,7 @@ export default function PrivacyPage() {
           </li>
         </ul>
 
-        <h2>How long do we keep your information?</h2>
+        <Heading>How long do we keep your information?</Heading>
         <p>
           We keep your account and profile until you delete your account.
           Ride history doesn’t expire. Signing out doesn’t delete your
@@ -116,7 +127,7 @@ export default function PrivacyPage() {
           .
         </p>
 
-        <h2>How can you get, correct or delete your information?</h2>
+        <Heading>How can you get, correct or delete your information?</Heading>
         <p>
           You can change your name and phone number on your Profile page. For
           anything else, email{" "}

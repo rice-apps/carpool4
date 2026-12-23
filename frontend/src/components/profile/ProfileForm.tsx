@@ -155,7 +155,7 @@ function ProfileFields({
           <ReadOnlyField label="Rice email" value={session?.user.email || ""} />
           <TextField
             label="Phone number"
-            help="People on your rides, including past and canceled ones, can see this number."
+            help="Visible to people on the rides you post or join."
             type="tel"
             value={phone}
             onChange={(event) => setPhone(event.target.value)}

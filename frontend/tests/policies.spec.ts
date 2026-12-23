@@ -7,8 +7,8 @@ test.describe("public privacy policy", () => {
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("main")).toContainText("Rice Carpool helps");
     const footer = page.getByRole("contentinfo");
+    await expect(footer).toContainText("Rice Carpool helps");
     const link = footer.getByRole("link", { name: "Privacy Policy" });
     await expect(link).toHaveAttribute("href", "/privacy");
     await link.click();
@@ -29,11 +29,11 @@ test("sign-in links the privacy policy before Google opens", async ({
   page,
 }) => {
   await page.goto("/login?next=%2Frides%2Fnew");
-  const main = page.getByRole("main");
   await expect(
-    main.getByRole("button", { name: "Sign in with Google" }),
+    page.getByRole("main").getByRole("button", { name: "Sign in with Google" }),
   ).toBeVisible();
-  await expect(main.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
     "href",
     "/privacy",
   );

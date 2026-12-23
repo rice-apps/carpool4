@@ -141,7 +141,7 @@ export function RideForm({
   let notificationMessage: string | null = null;
   if (emailNotifications) {
     notificationMessage = ride
-      ? "Riders will be notified if you change the route or departure time."
+      ? "Riders will get an email if you change the route or departure time."
       : "You’ll get an email when someone joins or leaves your ride.";
   }
   const showNotice = !ride || Boolean(notificationMessage);
@@ -201,7 +201,7 @@ export function RideForm({
           />
           <TextAreaField
             label="Notes for riders (optional)"
-            help={`Anyone signed in can read these notes. ${notes.length}/500 characters`}
+            help={`Visible to anyone with a Rice account. ${notes.length}/500 characters`}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             maxLength={500}
@@ -211,7 +211,7 @@ export function RideForm({
           {needsPhone && (
             <TextField
               label="Phone number"
-              help="Saved to your profile. People on your rides, including past and canceled ones, can see it."
+              help="We’ll save this number to your profile."
               type="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
@@ -245,7 +245,7 @@ export function RideForm({
         {showNotice && (
           <div className="space-y-1 px-4 pt-5 text-[14px] leading-5 text-t2 sm:px-0">
             {!ride && (
-              <p>People who join can see your Rice email and phone number.</p>
+              <p>Once riders join, you’ll see each other’s contact info on the ride page.</p>
             )}
             {notificationMessage && <p>{notificationMessage}</p>}
           </div>

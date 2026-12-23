@@ -114,26 +114,41 @@ export function AppShell({ children }: { children: ReactNode }) {
         }`}
       >
         <p>
-          Have an idea or found a bug?{" "}
-          <a
-            href="https://forms.gle/9sqL5NAwcmEwp8267"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block py-1 font-medium text-accent hover:underline"
-          >
-            Send feedback
-          </a>
+          Rice Carpool helps the Rice community share rides and split costs.
         </p>
-        <div className="flex flex-wrap items-center gap-x-4">
-          <span>Built by RiceApps.</span>
-          <nav
-            aria-label="About and privacy"
-            className="flex flex-wrap gap-x-4 font-medium text-accent [&_a]:py-1 [&_a:hover]:underline"
-          >
-            <Link href="/about">About</Link>
-            <Link href="/privacy">Privacy Policy</Link>
-          </nav>
+        {/*
+          Each item carries its separator in a left gap that the wrapper
+          clips, so a link that wraps to a new line doesn't start with a dot.
+        */}
+        <div className="overflow-x-clip">
+          <p className="-ml-4 flex flex-wrap">
+            <span className="pl-4">
+              Have an idea or found a bug?{" "}
+              <a
+                href="https://forms.gle/9sqL5NAwcmEwp8267"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 font-medium text-accent hover:underline"
+              >
+                Send feedback
+              </a>
+            </span>
+            <span className="pl-4">
+              <span aria-hidden="true" className="-ml-4 inline-block w-4 text-center">
+                ·
+              </span>
+              <Link href="/privacy" className="inline-block py-1 font-medium text-accent hover:underline">
+                Privacy Policy
+              </Link>
+            </span>
+          </p>
         </div>
+        <p>
+          Built by RiceApps.{" "}
+          <Link href="/about" className="inline-block py-1 font-medium text-accent hover:underline">
+            About
+          </Link>
+        </p>
       </footer>
 
       {!tabless && (

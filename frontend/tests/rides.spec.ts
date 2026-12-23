@@ -149,8 +149,8 @@ test("mobile posting validates the route and saves the form fields", async ({
   await expect(
     page.getByRole("heading", { name: "Post a ride", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/Anyone signed in can read these notes/)).toBeVisible();
-  await expect(page.getByText(/People who join can see your Rice email/)).toBeVisible();
+  await expect(page.getByText(/Visible to anyone with a Rice account/)).toBeVisible();
+  await expect(page.getByText(/Once riders join, you’ll see each other’s contact info/)).toBeVisible();
   await page.getByLabel("Leaving from").selectOption(rice.id);
   await page.getByLabel("Going to").selectOption(rice.id);
   await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
@@ -221,7 +221,7 @@ test("joining shows contact details and allows leaving", async ({ page }) => {
   await signInAsFixture(page);
   await page.goto(ridePath);
   await expect(page.getByText("(713) 555-0199")).toHaveCount(0);
-  await expect(page.getByText(/If you join, people on this ride can see/)).toBeVisible();
+  await expect(page.getByText(/see each other’s contact info on this page/)).toBeVisible();
   await page.getByRole("button", { name: "Join this ride" }).click();
   await expect(page.getByText("You joined this ride.")).toBeVisible();
   await expect(page.getByText("(713) 555-0199")).toBeVisible();
@@ -291,7 +291,7 @@ test("posting requires a phone number and profile updates unblock it", async ({
   // stays enabled on purpose: the reason is given on submit, where it can be
   // read, rather than by a dead button that explains nothing.
   await expect(page.getByLabel("Phone number")).toBeVisible();
-  await expect(page.getByText(/Saved to your profile/)).toBeVisible();
+  await expect(page.getByText(/We’ll save this number to your profile/)).toBeVisible();
   await page.getByLabel("Leaving from").selectOption(rice.id);
   await page.getByLabel("Going to").selectOption(airport.id);
   await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
@@ -310,7 +310,7 @@ test("posting requires a phone number and profile updates unblock it", async ({
   await expect(
     page.getByRole("heading", { name: "Your profile" }),
   ).toBeVisible();
-  await expect(page.getByText(/including past and canceled ones, can see this number/)).toBeVisible();
+  await expect(page.getByText(/Visible to people on the rides you post or join/)).toBeVisible();
   await page.getByLabel("Phone number").fill("7135550123");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");
