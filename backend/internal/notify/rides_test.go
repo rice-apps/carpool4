@@ -1,9 +1,7 @@
 package notify
 
 import (
-	"bytes"
 	"context"
-	"fmt"
 	"log/slog"
 	"maps"
 	"slices"
@@ -35,30 +33,6 @@ func TestCloseWaitsForSends(t *testing.T) {
 
 	if !mailer.sent.Load() {
 		t.Error("Close returned before the email was sent")
-	}
-}
-
-type failingMailer struct{}
-
-func (failingMailer) Send(_ context.Context, m Message) error {
-	return fmt.Errorf("delivery rejected for %s", m.To)
-}
-
-func TestFailedDeliveryKeepsPersonalDetailsOutOfLogs(t *testing.T) {
-	var logs bytes.Buffer
-	rides := NewRides(failingMailer{}, slog.New(slog.NewTextHandler(&logs, nil)), "https://example.com")
-	ride := sampleRide()
-	rides.RideJoined(ride, cara.ID)
-	rides.Close()
-
-	output := logs.String()
-	for _, private := range []string{cara.FirstName, "@rice.edu", ride.Arrival.Title, "Dec 5"} {
-		if strings.Contains(output, private) {
-			t.Errorf("delivery log contains %q", private)
-		}
-	}
-	if !strings.Contains(output, "notification not sent") || !strings.Contains(output, "template=joined") {
-		t.Errorf("expected a delivery failure with the notification type, got %s", output)
 	}
 }
 

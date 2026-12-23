@@ -16,7 +16,7 @@ test.describe("public privacy policy", () => {
     await expect(
       page.getByRole("heading", { name: "Privacy Policy", level: 1 }),
     ).toBeVisible();
-    await expect(page.getByRole("article")).toContainText("past or canceled rides");
+    await expect(page.getByRole("article")).toContainText("past and canceled rides");
     const email = "team.riceapps@gmail.com";
     await expect(page.getByRole("link", { name: email })).toHaveAttribute(
       "href",

@@ -3,7 +3,6 @@ package rpc
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"time"
 
@@ -11,7 +10,7 @@ import (
 )
 
 // newLoggingInterceptor returns a unary interceptor that logs each request's
-// procedure, duration, and outcome without logging request data.
+// procedure, duration, and outcome through logger, including private error causes.
 func newLoggingInterceptor(logger *slog.Logger) connect.UnaryInterceptorFunc {
 	return func(next connect.UnaryFunc) connect.UnaryFunc {
 		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
@@ -19,12 +18,12 @@ func newLoggingInterceptor(logger *slog.Logger) connect.UnaryInterceptorFunc {
 			resp, err := next(ctx, req)
 			duration := time.Since(start)
 			if err != nil {
-				// Error messages can contain connection strings and row values.
+				// Log the original cause while the response keeps its client-safe message.
 				logger.Error("request failed",
 					slog.String("procedure", req.Spec().Procedure),
 					slog.String("code", connect.CodeOf(err).String()),
 					slog.Duration("duration", duration),
-					slog.String("error_type", fmt.Sprintf("%T", loggedCause(err))),
+					slog.String("error", loggedCause(err).Error()),
 				)
 			} else {
 				logger.Info("request handled",

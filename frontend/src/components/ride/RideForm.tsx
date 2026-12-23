@@ -211,7 +211,7 @@ export function RideForm({
           {needsPhone && (
             <TextField
               label="Phone number"
-              help="We’ll save this number to your profile. People on your past and canceled rides can see it too."
+              help="Saved to your profile. People on your rides, including past and canceled ones, can see it."
               type="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}

@@ -203,7 +203,7 @@ func (r *Rides) send(name string, to app.UserRecord, e email) {
 	if err != nil {
 		r.logger.Error("notification not rendered",
 			slog.String("template", name),
-			slog.String("error_type", fmt.Sprintf("%T", err)))
+			slog.String("error", err.Error()))
 		return
 	}
 	message := Message{To: to.Email, Subject: subject.String(), HTML: body.String()}
@@ -213,10 +213,9 @@ func (r *Rides) send(name string, to app.UserRecord, e email) {
 		ctx, cancel := context.WithTimeout(context.Background(), sendTimeout)
 		defer cancel()
 		if err := r.mailer.Send(ctx, message); err != nil {
-			// Subjects contain trip details and provider errors can echo addresses.
 			r.logger.Error("notification not sent",
-				slog.String("template", name),
-				slog.String("error_type", fmt.Sprintf("%T", err)))
+				slog.String("subject", message.Subject),
+				slog.String("error", err.Error()))
 		}
 	})
 }

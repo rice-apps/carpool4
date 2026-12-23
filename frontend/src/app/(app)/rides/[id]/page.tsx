@@ -75,7 +75,7 @@ function actionNote({
       : "This ride has departed, so it can no longer be changed.";
   if (state === "past") return "This ride is in the past.";
   if (state === "open")
-    return "When you join, others on this ride can see your Rice email and current phone number, even after the ride ends or is canceled.";
+    return "If you join, people on this ride can see your Rice email and phone number, even after the ride ends or is canceled.";
   return null;
 }
 

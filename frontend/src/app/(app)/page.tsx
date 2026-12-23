@@ -137,12 +137,10 @@ export default function HomePage() {
   return (
     <div className="mx-auto w-full max-w-measure sm:px-4">
       <h1 className="sr-only">Find a ride</h1>
-      {!session && (
-        <p className="px-4 pt-4 text-pretty text-[15px] leading-[22px] text-t2 sm:px-0 sm:pt-6">
-          Rice Carpool helps the Rice University community find rides, post
-          trips and split travel costs.
-        </p>
-      )}
+      <p className="px-4 pt-4 text-pretty text-[15px] leading-[22px] text-t2 sm:px-0 sm:pt-6">
+        Rice Carpool helps the Rice University community find rides, post
+        trips and split travel costs.
+      </p>
 
       <RouteControl
         locations={locations.data?.locations ?? []}

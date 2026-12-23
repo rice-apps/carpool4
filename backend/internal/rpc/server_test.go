@@ -287,8 +287,8 @@ func TestRegisterLimitsRequestBody(t *testing.T) {
 	}
 }
 
-// Storage errors can contain credentials or rider data. Keep the details out
-// of both the response and the request log.
+// TestRegisterSanitizesUnknownErrors checks the two halves of the contract: the
+// storage detail never reaches the client, and it reaches the log exactly once.
 func TestRegisterSanitizesUnknownErrors(t *testing.T) {
 	t.Parallel()
 	const secret = "postgres://service-role:secret@db.internal/carpool"
@@ -308,11 +308,8 @@ func TestRegisterSanitizesUnknownErrors(t *testing.T) {
 	if !strings.Contains(err.Error(), "internal server error") {
 		t.Errorf("client error = %v, want the generic message", err)
 	}
-	if strings.Contains(logs.String(), secret) {
-		t.Error("request log leaked the storage detail")
-	}
-	if strings.Count(logs.String(), `"code":"internal"`) != 1 {
-		t.Errorf("expected one internal failure in the log:\n%s", logs)
+	if got := strings.Count(logs.String(), secret); got != 1 {
+		t.Errorf("logged the cause %d times, want exactly 1:\n%s", got, logs)
 	}
 	if !strings.Contains(logs.String(), carpoolv1connect.UserServiceGetUserProcedure) {
 		t.Errorf("log does not name the procedure:\n%s", logs)

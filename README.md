@@ -2,8 +2,6 @@
 
 Rice Carpool is a ridesharing platform built for the Rice University community. It connects students to coordinate shared travel, making it simple to organize and join rides between Rice, Houston airports, and surrounding areas.
 
-Maintainers can find the [signup checks and privacy request procedure](supabase/privacy.md) alongside the database migrations.
-
 ---
 
 ## Getting Started
