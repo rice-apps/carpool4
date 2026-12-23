@@ -80,9 +80,10 @@ function SignIn() {
         type="button"
         onClick={() => void signIn()}
         disabled={pending}
-        className="mt-5 rounded-full hover:shadow-sm disabled:opacity-60"
+        className="mt-5 rounded-full enabled:hover:shadow-sm disabled:opacity-60"
       >
         <img
+          className="block"
           src="/sign-in-with-google.png"
           width={180}
           height={40}

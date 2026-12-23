@@ -66,7 +66,7 @@ function EditRide({ id, code }: { id: string; code: string }) {
     return (
       <CannotEdit
         code={code}
-        reason="This ride was cancelled, so it can’t be changed."
+        reason="This ride was canceled, so it can’t be changed."
       />
     );
   if (!acceptsChanges(data.ride))

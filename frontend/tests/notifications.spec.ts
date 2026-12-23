@@ -21,7 +21,7 @@ test("organizers see email information when posting, editing, and cancelling", a
 
   await page.goto(ridePath);
   await page.getByRole("button", { name: "Cancel ride", exact: true }).click();
-  await expect(page.getByRole("alertdialog")).toContainText("Riders will be notified about the cancellation");
+  await expect(page.getByRole("alertdialog")).toContainText("Riders will get an email about the cancellation");
 });
 
 test("joining explains which ride events send emails", async ({ page }) => {
@@ -61,6 +61,7 @@ for (const unavailable of ["disabled", "failed", "missing", "invalid", "loading"
     await expect(page.getByRole("alertdialog")).toBeVisible();
     await expect(page.getByRole("alertdialog")).not.toContainText("Contact riders directly about the cancellation.");
     await expect(page.getByRole("alertdialog")).not.toContainText("will be notified");
+    await expect(page.getByRole("alertdialog")).not.toContainText("will get an email");
     await expect(page.getByRole("alertdialog")).not.toContainText("will be emailed");
   });
 }

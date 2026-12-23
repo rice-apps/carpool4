@@ -163,7 +163,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
           ? "You joined this ride."
           : action === "leave"
             ? "You left this ride."
-            : "Ride cancelled.",
+            : "Ride canceled.",
       );
     } catch (cause) {
       setActionError(
@@ -173,7 +173,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
             ? "Joining rides"
             : action === "leave"
               ? "Leaving rides"
-              : "Cancelling rides",
+              : "Canceling rides",
           "The ride couldn’t be updated. Try again.",
         ),
       );
@@ -368,7 +368,7 @@ function RideDetails({ id, code }: { id: string; code: string }) {
                         <AlertDialogTitle>Cancel this ride?</AlertDialogTitle>
                         {emailNotifications && (
                           <AlertDialogDescription>
-                            Riders will be notified about the cancellation.
+                            Riders will get an email about the cancellation.
                           </AlertDialogDescription>
                         )}
                       </AlertDialogHeader>

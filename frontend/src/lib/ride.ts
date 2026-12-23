@@ -101,7 +101,7 @@ export function acceptsChanges(ride: Ride): boolean {
  */
 export function rideStateWord(ride: Ride): string | null {
   const state = rideState(ride);
-  if (state === "cancelled") return "Cancelled";
+  if (state === "cancelled") return "Canceled";
   if (state === "past") return "Departed";
   return null;
 }

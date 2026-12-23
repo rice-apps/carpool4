@@ -261,7 +261,7 @@ test("owners edit rides and must confirm cancellation; history is keyboard acces
   await dialog
     .getByRole("button", { name: "Cancel ride", exact: true })
     .click();
-  await expect(page.getByText("Ride cancelled.")).toBeVisible();
+  await expect(page.getByText("Ride canceled.")).toBeVisible();
   expect(calls.cancelCalls()).toBe(1);
 
   await page.getByRole("link", { name: "My rides", exact: true }).click();
@@ -271,9 +271,9 @@ test("owners edit rides and must confirm cancellation; history is keyboard acces
   await page.getByRole("tab", { name: "Upcoming", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("tab", { name: "Past & cancelled" }),
+    page.getByRole("tab", { name: "Past & canceled" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("Cancelled");
+  await expect(page.getByRole("tabpanel")).toContainText("Canceled");
   await expect(
     page.getByRole("link", { name: "View ride from Rice to IAH" }),
   ).toBeVisible();
@@ -337,7 +337,7 @@ for (const state of ["full", "cancelled", "past"] as const) {
       await expect(
         page.getByRole("button", { name: "Join this ride" }),
       ).toHaveCount(0);
-      await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+      await expect(page.getByText("Canceled", { exact: true })).toBeVisible();
       await expect(page.getByText("1 of 3 open")).toBeVisible();
     } else {
       const name = state === "full" ? "Ride is full" : "Join this ride";
