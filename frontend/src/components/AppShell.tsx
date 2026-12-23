@@ -124,12 +124,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             Send feedback
           </a>
         </p>
-        <p>
-          Built by RiceApps.{" "}
-          <Link href="/about" className="font-medium text-accent hover:underline">
-            About
-          </Link>
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <span>Built by RiceApps.</span>
+          <nav
+            aria-label="About and privacy"
+            className="flex flex-wrap gap-x-4 font-medium text-accent [&_a]:py-1 [&_a:hover]:underline"
+          >
+            <Link href="/about">About</Link>
+            <Link href="/privacy">Privacy Policy</Link>
+          </nav>
+        </div>
       </footer>
 
       {!tabless && (

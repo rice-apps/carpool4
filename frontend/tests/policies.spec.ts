@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("public privacy policy", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("guests can reach the policy from the homepage without scripts", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("main")).toContainText("Rice Carpool helps");
+    const footer = page.getByRole("contentinfo");
+    const link = footer.getByRole("link", { name: "Privacy Policy" });
+    await expect(link).toHaveAttribute("href", "/privacy");
+    await link.click();
+    await expect(page).toHaveURL("/privacy");
+    await expect(
+      page.getByRole("heading", { name: "Privacy Policy", level: 1 }),
+    ).toBeVisible();
+    await expect(page.getByRole("article")).toContainText("past or canceled rides");
+    const email = "team.riceapps@gmail.com";
+    await expect(page.getByRole("link", { name: email })).toHaveAttribute(
+      "href",
+      `mailto:${email}`,
+    );
+  });
+});
+
+test("sign-in links the privacy policy before Google opens", async ({
+  page,
+}) => {
+  await page.goto("/login?next=%2Frides%2Fnew");
+  const main = page.getByRole("main");
+  await expect(
+    main.getByRole("button", { name: "Sign in with Google" }),
+  ).toBeVisible();
+  await expect(main.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
+    "href",
+    "/privacy",
+  );
+});

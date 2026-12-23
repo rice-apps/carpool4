@@ -74,6 +74,8 @@ function actionNote({
       ? null
       : "This ride has departed, so it can no longer be changed.";
   if (state === "past") return "This ride is in the past.";
+  if (state === "open")
+    return "When you join, others on this ride can see your Rice email and current phone number, even after the ride ends or is canceled.";
   return null;
 }
 
@@ -203,12 +205,12 @@ function RideDetails({ id, code }: { id: string; code: string }) {
   let notificationBlurb: string | null = null;
   if (emailNotifications && canChange) {
     if (isOwner) {
-      notificationBlurb = "You’ll be notified when someone joins your ride.";
+      notificationBlurb = "You’ll get an email when someone joins or leaves your ride.";
     } else if (isRider) {
       notificationBlurb =
-        "You’ll get emails when someone joins, the route or departure time changes, or the ride is cancelled.";
+        "You’ll get emails when someone joins or leaves, the route or departure time changes, or the ride is canceled.";
     } else if (state === "open") {
-      notificationBlurb = "People on this ride will be emailed when you join.";
+      notificationBlurb = "You and the other riders will get an email when you join.";
     }
   }
   const pending = join.isPending || leave.isPending || cancel.isPending;

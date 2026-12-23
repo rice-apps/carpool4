@@ -142,8 +142,9 @@ export function RideForm({
   if (emailNotifications) {
     notificationMessage = ride
       ? "Riders will be notified if you change the route or departure time."
-      : "You’ll be notified when someone joins your ride.";
+      : "You’ll get an email when someone joins or leaves your ride.";
   }
+  const showNotice = !ride || Boolean(notificationMessage);
 
   return (
     <PageShell>
@@ -200,7 +201,7 @@ export function RideForm({
           />
           <TextAreaField
             label="Notes for riders (optional)"
-            help={`${notes.length}/500 characters`}
+            help={`Anyone signed in can read these notes. ${notes.length}/500 characters`}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             maxLength={500}
@@ -210,7 +211,7 @@ export function RideForm({
           {needsPhone && (
             <TextField
               label="Phone number"
-              help="Only people on your ride can see this."
+              help="We’ll save this number to your profile. People on your past and canceled rides can see it too."
               type="tel"
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
@@ -241,13 +242,16 @@ export function RideForm({
         )}
         {error && <FormError>{error}</FormError>}
 
-        {notificationMessage && (
-          <p className="px-4 pt-5 text-[14px] leading-5 text-t3 sm:px-0">
-            {notificationMessage}
-          </p>
+        {showNotice && (
+          <div className="space-y-1 px-4 pt-5 text-[14px] leading-5 text-t2 sm:px-0">
+            {!ride && (
+              <p>People who join can see your Rice email and phone number.</p>
+            )}
+            {notificationMessage && <p>{notificationMessage}</p>}
+          </div>
         )}
         <div
-          className={`flex flex-wrap items-center gap-3 px-4 sm:px-0 ${notificationMessage ? "pt-3" : "pt-5"}`}
+          className={`flex flex-wrap items-center gap-3 px-4 sm:px-0 ${showNotice ? "pt-3" : "pt-5"}`}
         >
           <Button
             type="submit"
