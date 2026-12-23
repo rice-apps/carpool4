@@ -116,11 +116,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p>
           Rice Carpool helps the Rice community share rides and split costs.
         </p>
-        {/*
-          Each item carries its separator in a left gap that the wrapper
-          clips, so a link that wraps to a new line doesn't start with a dot.
-          The wrapper's 4px of padding leaves room for a focus outline.
-        */}
         <div className="-ml-1 overflow-x-clip pl-1">
           <p className="-ml-4 flex flex-wrap">
             <span className="pl-4">
