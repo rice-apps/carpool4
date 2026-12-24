@@ -57,7 +57,7 @@ test("a gated page reached without a session asks you to sign in, and remembers 
 
   await expect(page).toHaveURL("/login?next=%2Fprofile");
   await expect(
-    page.getByRole("button", { name: "Continue with Rice Google" }),
+    page.getByRole("button", { name: "Sign in with Google" }),
   ).toBeVisible();
 
   await expect(
@@ -129,7 +129,7 @@ test("guests filter rides, recover from an empty result, and sign in to join", a
     new RegExp("/login\\?next=" + encodeURIComponent(ridePath)),
   );
   await expect(
-    page.getByRole("button", { name: "Continue with Rice Google" }),
+    page.getByRole("button", { name: "Sign in with Google" }),
   ).toBeVisible();
 });
 
@@ -149,6 +149,8 @@ test("mobile posting validates the route and saves the form fields", async ({
   await expect(
     page.getByRole("heading", { name: "Post a ride", exact: true }),
   ).toBeVisible();
+  await expect(page.getByText(/Visible to anyone with a Rice account/)).toBeVisible();
+  await expect(page.getByText(/Once riders join, you’ll see each other’s contact info/)).toBeVisible();
   await page.getByLabel("Leaving from").selectOption(rice.id);
   await page.getByLabel("Going to").selectOption(rice.id);
   await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
@@ -219,6 +221,7 @@ test("joining shows contact details and allows leaving", async ({ page }) => {
   await signInAsFixture(page);
   await page.goto(ridePath);
   await expect(page.getByText("(713) 555-0199")).toHaveCount(0);
+  await expect(page.getByText(/see each other’s contact info on this page/)).toBeVisible();
   await page.getByRole("button", { name: "Join this ride" }).click();
   await expect(page.getByText("You joined this ride.")).toBeVisible();
   await expect(page.getByText("(713) 555-0199")).toBeVisible();
@@ -258,7 +261,7 @@ test("owners edit rides and must confirm cancellation; history is keyboard acces
   await dialog
     .getByRole("button", { name: "Cancel ride", exact: true })
     .click();
-  await expect(page.getByText("Ride cancelled.")).toBeVisible();
+  await expect(page.getByText("Ride canceled.")).toBeVisible();
   expect(calls.cancelCalls()).toBe(1);
 
   await page.getByRole("link", { name: "My rides", exact: true }).click();
@@ -268,9 +271,9 @@ test("owners edit rides and must confirm cancellation; history is keyboard acces
   await page.getByRole("tab", { name: "Upcoming", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("tab", { name: "Past & cancelled" }),
+    page.getByRole("tab", { name: "Past & canceled" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("Cancelled");
+  await expect(page.getByRole("tabpanel")).toContainText("Canceled");
   await expect(
     page.getByRole("link", { name: "View ride from Rice to IAH" }),
   ).toBeVisible();
@@ -288,6 +291,9 @@ test("posting requires a phone number and profile updates unblock it", async ({
   // stays enabled on purpose: the reason is given on submit, where it can be
   // read, rather than by a dead button that explains nothing.
   await expect(page.getByLabel("Phone number")).toBeVisible();
+  await expect(
+    page.getByText(/save this number to your profile.*past and canceled rides/),
+  ).toBeVisible();
   await page.getByLabel("Leaving from").selectOption(rice.id);
   await page.getByLabel("Going to").selectOption(airport.id);
   await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
@@ -305,6 +311,9 @@ test("posting requires a phone number and profile updates unblock it", async ({
   // wait for the profile to arrive before typing into it.
   await expect(
     page.getByRole("heading", { name: "Your profile" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/latest number.*past and canceled rides/),
   ).toBeVisible();
   await page.getByLabel("Phone number").fill("7135550123");
   await page.getByRole("button", { name: "Save changes" }).click();
@@ -332,7 +341,7 @@ for (const state of ["full", "cancelled", "past"] as const) {
       await expect(
         page.getByRole("button", { name: "Join this ride" }),
       ).toHaveCount(0);
-      await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+      await expect(page.getByText("Canceled", { exact: true })).toBeVisible();
       await expect(page.getByText("1 of 3 open")).toBeVisible();
     } else {
       const name = state === "full" ? "Ride is full" : "Join this ride";

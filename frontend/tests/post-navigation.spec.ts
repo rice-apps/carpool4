@@ -60,7 +60,7 @@ test("search context survives the sign-in handoff with posting instructions", as
   await page.goto(destination);
   await expect(page).toHaveURL(login);
   await expect(page.getByText("Use your Rice Google account to post a ride.")).toBeVisible();
-  await page.getByRole("button", { name: "Continue with Rice Google" }).click();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
   await expect(page).toHaveURL(/\/mock-auth\/auth\/v1\/authorize/);
   await page.goto(login);
   expect(await page.evaluate(() => sessionStorage.getItem("carpool-return-to"))).toBe(destination);
@@ -93,7 +93,7 @@ test("Find a ride works after the sign-in handoff", async ({ page }) => {
 test("signing in from the board sends a new student to onboarding", async ({ page }) => {
   await mockServices(page, { value: false });
   await page.goto("/login");
-  await page.getByRole("button", { name: "Continue with Rice Google" }).click();
+  await page.getByRole("button", { name: "Sign in with Google" }).click();
   await expect(page).toHaveURL(/\/mock-auth\/auth\/v1\/authorize/);
   await page.goto("/login");
   await setFixtureSession(page);

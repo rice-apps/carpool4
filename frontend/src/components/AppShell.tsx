@@ -114,19 +114,34 @@ export function AppShell({ children }: { children: ReactNode }) {
         }`}
       >
         <p>
-          Have an idea or found a bug?{" "}
-          <a
-            href="https://forms.gle/9sqL5NAwcmEwp8267"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block py-1 font-medium text-accent hover:underline"
-          >
-            Send feedback
-          </a>
+          Rice Carpool helps the Rice community share rides and split costs.
         </p>
+        <div className="-ml-1 overflow-x-clip pl-1">
+          <p className="-ml-4 flex flex-wrap">
+            <span className="pl-4">
+              Have an idea or found a bug?{" "}
+              <a
+                href="https://forms.gle/9sqL5NAwcmEwp8267"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 font-medium text-accent hover:underline"
+              >
+                Send feedback
+              </a>
+            </span>
+            <span className="pl-4">
+              <span aria-hidden="true" className="-ml-4 inline-block w-4 text-center">
+                ·
+              </span>
+              <Link href="/privacy" className="inline-block py-1 font-medium text-accent hover:underline">
+                Privacy Policy
+              </Link>
+            </span>
+          </p>
+        </div>
         <p>
           Built by RiceApps.{" "}
-          <Link href="/about" className="font-medium text-accent hover:underline">
+          <Link href="/about" className="inline-block py-1 font-medium text-accent hover:underline">
             About
           </Link>
         </p>

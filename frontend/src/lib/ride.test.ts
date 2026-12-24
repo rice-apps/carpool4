@@ -75,7 +75,7 @@ test("seat words say the same thing on every surface", () => {
   assert.equal(seatWords(rideAt("2020-01-01T14:00")), "Departed");
   assert.equal(
     seatWords(rideAt("2099-03-01T14:00", { cancelled: true })),
-    "Cancelled",
+    "Canceled",
   );
 });
 

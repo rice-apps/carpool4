@@ -10,7 +10,6 @@ import { supabase } from "@/lib/supabase";
 
 import { BackLink } from "@/components/BackLink";
 import { LoadingScreen } from "@/components/LoadingScreen";
-import { Button } from "@/components/ui/button";
 
 function reasonFor(next: string): string {
   const pathname = next.split(/[?#]/, 1)[0];
@@ -77,14 +76,26 @@ function SignIn() {
         {reasonFor(next)}
       </p>
 
-      <Button
-        size="lg"
+      <button
+        type="button"
         onClick={() => void signIn()}
         disabled={pending}
-        className="mt-6 w-full sm:w-auto"
+        className="mt-5 rounded-full enabled:hover:shadow-sm disabled:opacity-60"
       >
-        {pending ? "Opening Google…" : "Continue with Rice Google"}
-      </Button>
+        <img
+          className="block"
+          src="/sign-in-with-google.png"
+          width={180}
+          height={40}
+          alt="Sign in with Google"
+        />
+      </button>
+
+      {pending && (
+        <p className="mt-3 text-[14px] text-t2" role="status">
+          Opening Google…
+        </p>
+      )}
 
       {error && (
         <p className="mt-3 text-[14px] leading-6 text-destructive" role="alert">

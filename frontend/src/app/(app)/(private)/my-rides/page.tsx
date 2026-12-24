@@ -61,7 +61,7 @@ export default function MyRidesPage() {
       <Tabs value={view} onValueChange={setView}>
         <TabsList className="mx-4 mt-4 sm:mx-0" aria-label="Ride history">
           <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-          <TabsTrigger value="history">Past &amp; cancelled</TabsTrigger>
+          <TabsTrigger value="history">Past &amp; canceled</TabsTrigger>
         </TabsList>
         <TabsContent value={view}>
           {isLoading ? (
