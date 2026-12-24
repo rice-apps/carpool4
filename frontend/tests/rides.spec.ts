@@ -291,7 +291,9 @@ test("posting requires a phone number and profile updates unblock it", async ({
   // stays enabled on purpose: the reason is given on submit, where it can be
   // read, rather than by a dead button that explains nothing.
   await expect(page.getByLabel("Phone number")).toBeVisible();
-  await expect(page.getByText(/We’ll save this number to your profile/)).toBeVisible();
+  await expect(
+    page.getByText(/save this number to your profile.*past and canceled rides/),
+  ).toBeVisible();
   await page.getByLabel("Leaving from").selectOption(rice.id);
   await page.getByLabel("Going to").selectOption(airport.id);
   await page.getByLabel("Departure date and time").fill("2099-11-20T14:00");
@@ -310,7 +312,9 @@ test("posting requires a phone number and profile updates unblock it", async ({
   await expect(
     page.getByRole("heading", { name: "Your profile" }),
   ).toBeVisible();
-  await expect(page.getByText(/Visible to people on the rides you post or join/)).toBeVisible();
+  await expect(
+    page.getByText(/latest number.*past and canceled rides/),
+  ).toBeVisible();
   await page.getByLabel("Phone number").fill("7135550123");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toHaveText("Profile saved.");

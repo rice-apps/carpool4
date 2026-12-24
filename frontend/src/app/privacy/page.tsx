@@ -27,97 +27,79 @@ export default function PrivacyPage() {
         ].join(" ")}
       >
         <p className="text-[16px] leading-6">
-          RiceApps, a student organization at Rice University, maintains Rice
-          Carpool.
+          RiceApps, a Rice University student organization, runs Rice Carpool.
         </p>
 
-        <Heading>What information do we collect?</Heading>
+        <Heading>What do we collect?</Heading>
         <p>
-          When you sign in with Google, we receive your Google account ID, your
-          Rice email address and whether Google verified it. Google may also
-          send your name and profile photo. We store these but don’t display
-          them.
+          To verify your Rice account at sign-in, Supabase stores your Google
+          ID, email, verification status and Google Workspace domain (rice.edu).
+          It may also store your Google name and photo, which we don’t display.
         </p>
         <p>
-          We also store the name and phone number on your profile, and the
-          rides you post or join, with their route, departure time, seats and
-          notes.
+          Supabase stores profiles and rides. Your browser saves your
+          session, filters and return page.
         </p>
         <p>
-          Our server logs record the type of each request, how long it took
-          and any error message. Your browser stores your sign-in session, your
-          search filters and the page to return to after you sign in.
+          We log request types, timing and errors. When email delivery fails,
+          we also log the subject, which can include names, destinations
+          and dates.
         </p>
 
-        <Heading>Who can see your information?</Heading>
+        <Heading>Who sees what?</Heading>
         <ul>
           <li>
-            Anyone, even without signing in, can see the route, departure time
-            and open seats of upcoming rides.
+            Public listings show routes, times and seat counts up to an
+            hour after departure.
           </li>
           <li>
-            Signed-in users can also see the names of people on each ride and
-            the organizer’s notes, on upcoming, past and canceled rides.
+            Signed-in users also see profile names and ride notes, even
+            after departure or cancellation.
           </li>
           <li>
-            People on a ride with you can also see your Rice email and your
-            current phone number, on upcoming, past and canceled rides.
+            People on your rides see your Rice email and current phone
+            number. Updates apply to past and canceled rides too.
           </li>
         </ul>
 
-        <Heading>How do we use and share your information?</Heading>
+        <Heading>How do we share and protect data?</Heading>
         <p>
-          We use Google sign-in to check that you have a Rice account, and we
-          follow the{" "}
+          We use HTTPS and check ride membership before showing contact
+          details. We follow the{" "}
           <a href="https://developers.google.com/terms/api-services-user-data-policy">
             Google API Services User Data Policy
           </a>
-          . We don’t sell your information or use it for ads.
+          . We don’t sell data or use it for ads.
         </p>
-        <p>We use these services to run the site:</p>
         <ul>
-          <li>Supabase hosts our database of accounts, profiles and rides.</li>
           <li>
-            Resend sends our ride emails, which include your Rice email
-            address, riders’ names and trip details.
+            For ride emails, Resend uses Rice email addresses, names and
+            trip details.
           </li>
           <li>
-            Umami Cloud counts site visits. It records the pages you visit, the site that linked you, your browser
-            and device type, and your approximate location based on your IP
+            When enabled, Umami Cloud measures visits using URLs, referrers,
+            browser and device details, and approximate location from your IP
             address.
           </li>
-          <li>Google Forms collects any feedback you send us.</li>
+          <li>Google Forms collects feedback.</li>
         </ul>
 
-        <Heading>How do we protect your information?</Heading>
-        <ul>
-          <li>All connections to the site use HTTPS.</li>
-          <li>
-            Only people on the same ride can see each other’s email and phone
-            number.
-          </li>
-        </ul>
-
-        <Heading>How long do we keep your information?</Heading>
+        <Heading>How can you manage your data?</Heading>
         <p>
-          We store your account and profile until you delete your account.
-          Ride history doesn’t expire. Signing out or{" "}
-          <a href="https://myaccount.google.com/connections">
-            removing Rice Carpool’s access in your Google account
-          </a>{" "}
-          doesn’t delete your information.
+          We keep sign-in details and profiles until account deletion.
+          Ride history doesn’t expire automatically. Signing out or{" "}
+          <a href="https://myaccount.google.com/connections">disconnecting Google</a>{" "}
+          doesn’t erase records.
         </p>
-
-        <Heading>How can you get, correct or delete your information?</Heading>
         <p>
-          You can change your name and phone number on your Profile page. To
-          get a copy of your information, make other corrections or delete
-          your account, email{" "}
+          Edit your name or phone number in Profile. For access, corrections
+          or deletion, email{" "}
           <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
+          We verify requests.
         </p>
         <p>
-          Deleting your account also deletes the rides you organized, for
-          everyone on those rides. We can’t recall emails we’ve already sent.
+          Deleting your account removes rides you organized from everyone’s
+          history. Delivered emails and others’ copies remain.
         </p>
       </article>
     </PageShell>
